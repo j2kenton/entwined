@@ -137,12 +137,12 @@ class RecUI(UI):
         self.press(keys + ["enter"])
         return UI.menu(self, draw, head, options, cols, desc, start, blocked, col_width, tag)
 
-    def pager(self, draw, rows, n, start=0, blocked=None, cancel=False, tag=None):
+    def pager(self, draw, rows, n, start=0, blocked=None, cancel=False, tag=None, jump=None):
         want = self.next()                                  # a look at the next one along, then the one wanted
         look = ["right", "left"] if n > 1 else []
         for i, k in enumerate(look + ["right"] * ((want - start) % n) + ["enter"]):
             self.keys.after(34 if i == 0 else 22, k)        # a page wants longer to take in than a menu
-        return UI.pager(self, draw, rows, n, start, blocked, cancel, tag)
+        return UI.pager(self, draw, rows, n, start, blocked, cancel, tag, jump)
 
     def grid_menu(self, draw, head, rows, desc=None, start=(0, 0), blocked=None, tag=None):
         want = self.next()

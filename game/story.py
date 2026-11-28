@@ -16,6 +16,8 @@ from . import rules as R
 from . import state as S
 from . import world as W
 from . import choose
+from . import heropick
+from . import timeline
 from .art import backdrops, creatures, trainers
 from .battle import Battle, el_colour, sparks
 from .engine import sound
@@ -60,13 +62,13 @@ class Stage:
 
 
 class Game:
-    def __init__(self, ui, rng=None, save_path=None):
+    def __init__(self, ui, rng=None, save_dir=None):
         self.ui = ui
         self.rng = rng or random.Random()
-        self.save_path = save_path
+        self.save_dir = save_dir   # where the journeys are kept (the usual place if None)
         self.st = None
         self.trial = False
-        self.journal = None        # the journey's rest points
+        self.journal = None        # every save of the journey
         self.entry = None          # which border you last came through ("west" / "east")
         self.pilot = None          # tests: a function (world) -> key, to walk the maps
 
@@ -96,7 +98,7 @@ class Game:
         who("sw", "m" if h["sex"] == "f" else "f")
         beater = R.beater_of(st.hero)
         ctx.update(hero=h["name"], land=h["land"], folk=h["folk"], element=R.el_name(st.hero),
-                   creature=R.SPECIES[R.CREATURES["starter"][st.hero]]["name"],
+                   creature=R.SPECIES[st.partner]["name"],
                    nemesis=h["nemesis"]["name"], nem_first=h["nemesis"]["first"],
                    sweetheart=h["sweetheart"]["name"], sw_element=R.el_name(beater),
                    beater=R.el_name(beater), Beater=R.el_name(beater),
@@ -106,9 +108,9 @@ class Game:
 
     no_save = False                # previews started from the command line don't touch your save
 
-    def save(self):
-        """Make (or replace) the rest point for where you are."""
-        self.journal.put(self.st)
+    def save(self, what):
+        """Save the journey as it is now. `what`: what just happened (see timeline.happened)."""
+        self.journal.put(self.st, what)
 
     def speaker(self, who, **alt):
         if who == "narr":
@@ -137,7 +139,7 @@ class Game:
             elif n == "sweetheart":
                 out.append(("trainer", self.hero_data["sweetheart"]["look"]))
             elif n == "creature":
-                out.append(("creature", R.CREATURES["starter"][self.hero]))
+                out.append(("creature", self.st.partner))
             elif n in ("ally", "ally2") and self.st.allies:        # the last to join, and the first
                 out.append(("trainer", self.st.allies[-1 if n == "ally" else 0].data["look"]))
         return out
@@ -286,66 +288,74 @@ class Game:
         st = Stage(self.ui, "title", title=("ENTWINED", 2, 20, (255, 214, 120)))
         sound.music("title")
         m = STORY["menu"]
-        journal = S.load(self.save_path)
+        journeys = S.journeys(self.save_dir)
         while True:
-            keys = ["continue"] if journal else []
-            if journal and journal.earlier(journal.current):
+            keys = ["continue"] if journeys else []
+            if any(len(j.saves) > 1 for j in journeys.values()):
                 keys.append("earlier")
             keys += ["new", "trial"]
-            opts = [[(WHITE, m[k])] for k in keys]
+            opts = [[(WHITE, m[k] if k != "continue" or len(journeys) == 1 else m["continue_which"])] for k in keys]
 
             def desc(i):
+                if keys[i] == "continue" and len(journeys) == 1:
+                    return [(GREY, "  " + self.journey_line(next(iter(journeys.values()))))]
                 if keys[i] == "continue":
-                    d = journal.points[journal.current]
-                    where, who = S.describe(d)
-                    return [(GREY, "  %s: %s, %s." % (R.HEROES[d["hero"]]["name"], where, who))]
+                    names = [R.HEROES[el]["name"] for el in R.ORDER if el in journeys]
+                    return [(GREY, "  Journeys under way: %s and %s." % (", ".join(names[:-1]), names[-1]))]
                 return [(DIM, "  " + m["hint"])]
             head = [(GREY, "  A creature-battling adventure, in your terminal.")]
             if self.ui.display.mode == "blocks":            # the coarse pictures: say there are better ones
                 head.append((DIM, "   Retro pictures. For HD, see the README."))
             pick = keys[self.ui.menu(st.draw, head, opts, cols=2 if len(keys) > 3 else 1, desc=desc)]
-            if pick == "new" and journal:
-                if self.ask(st.draw, m["new_warning"], ["Begin again", "Go back"], start=1) == 1:
+            if pick in ("continue", "earlier"):
+                journal = self.pick_journey(st.draw, journeys, earlier=pick == "earlier")
+                if journal is None:
                     continue
-            if pick == "earlier":
-                key = self.choose_point(st.draw, journal, journal.earlier(journal.current))
-                if key is None:
-                    continue
-                journal.current = key
-                journal.write()
-                pick = "continue"
-            return pick, journal
+                if pick == "earlier" or journal.finished:   # a finished journey: back to one of its saves
+                    i = self.choose_point(journal)
+                    if i is None:
+                        continue
+                    journal.go_back(i)
+                return "continue", journal
+            return pick, journeys
 
-    def choose_point(self, draw, journal, keys):
-        """Pick a rest point to go back to, most recent first. Returns its key, or None."""
-        keys = list(reversed(keys))
-        page = 0
-        while True:
-            shown = keys[page * 4:page * 4 + 4]
-            more = len(keys) > (page + 1) * 4
-            cells = [[(WHITE, S.describe(journal.points[k])[0])] for k in shown]
-            cells += ([[(GREY, "Further back")]] if more else []) + [[(GREY, "Never mind")]]
+    def journey_line(self, journal):
+        """A journey in a line: whose, where, who with, and when it was last played."""
+        d = journal.saves[journal.current]["state"]
+        where, who = S.describe(d)
+        when = S.last_played(journal)
+        if journal.finished:
+            return "%s: journey's end. Go back to any of its saves.%s" % (
+                R.HEROES[d["hero"]]["name"], "  Last played %s." % when if when else "")
+        return "%s: %s, %s.%s" % (R.HEROES[d["hero"]]["name"], where, who, "  Last played %s." % when if when else "")
 
-            def desc(i):
-                if i < len(shown):
-                    return [(GREY, "  %s." % S.describe(journal.points[shown[i]])[1].capitalize())]
-                return [(GREY, "  ")]
-            i = self.ui.menu(draw, [(GREY, "  " + STORY["menu"]["earlier_ask"])], cells, cols=2, desc=desc,
-                             tag=("point", shown))
-            if i < len(shown):
-                return shown[i]
-            if more and i == len(shown):
-                page += 1
-                continue
-            return None
+    def pick_journey(self, draw, journeys, earlier=False):
+        """Whose journey: skipped when there's only one. Returns a Journal, or None."""
+        els = [el for el in R.ORDER if el in journeys and (not earlier or len(journeys[el].saves) > 1)]
+        if len(els) == 1:
+            return journeys[els[0]]
+        cells = []
+        for el in els:
+            j = journeys[el]
+            where = "journey's end" if j.finished else S.describe(j.saves[j.current]["state"])[0]
+            cells.append([(el_colour(el), R.HEROES[el]["name"].upper().ljust(9)), (GREY, where)])
+        cells.append([(GREY, "Back")])
+        i = self.ui.menu(draw, [(GREY, "  " + STORY["menu"]["which"])], cells, cols=3, col_width=32,
+                         desc=lambda i: [(GREY, "  " + (self.journey_line(journeys[els[i]]) if i < len(els) else "Go back."))],
+                         tag=("journey", els))
+        return journeys[els[i]] if i < len(els) else None
 
-    def load_point(self, key):
-        """Go back to a rest point. (What it cost you to learn better isn't forgotten.)"""
+    def choose_point(self, journal, start=None):
+        """Pick a save to go back to, on the timeline. Returns its number, or None."""
+        return timeline.choose(self.ui, journal, STORY["menu"]["earlier_ask"], start=start,
+                               tag=("point", journal))
+
+    def load_point(self, i):
+        """Go back to a save. (What it cost you to learn better isn't forgotten.)"""
         old = self.st
-        st = self.journal.get(key)
+        st = self.journal.get(i)
         st.losses, st.turns = old.losses, old.turns
-        self.journal.current = key
-        self.journal.write()
+        self.journal.go_back(i)
         self.setup(st)
 
     def intro(self):
@@ -354,40 +364,9 @@ class Game:
             self.ui.say(st.draw, text)
 
     def choose_hero(self):
-        ui = self.ui
-        order = R.ORDER
-        sel = 0
-        stages = {}
-        ui.take()
-        while True:
-            el = order[sel]
-            h = R.HEROES[el]
-            if el not in stages:
-                st = Stage(ui, el)
-                st.show(("trainer", h["look"]), ("creature", R.CREATURES["starter"][el]))
-                stages[el] = st
-            col = el_colour(el)
-            journey = " > ".join(R.HEROES[o]["land"] for o in R.land_order(el))
-            blink = (ui.tick // 8) % 2 == 0
-            rows = [
-                [(GREY, "  " + STORY["choose_hero"]), (GOLD, "      ◀ " if blink else "        "),
-                 (WHITE, "%d of 6" % (sel + 1)), (GOLD, " ▶" if blink else "  "),
-                 (DIM, "      Left / Right to look, Enter to choose")],
-                [(col, "  " + h["name"].upper()), (WHITE, ", %s of %s" % (h["title"], h["land"]))],
-                [(GREY, "  Nature: "), (col, R.el_name(el)), (GREY, "     Creature: "),
-                 (col, R.SPECIES[R.CREATURES["starter"][el]]["name"]), (GREY, "     " + h["about"])],
-                [(GREY, "  Strong against "), (el_colour(order[(sel + 1) % 6]), R.el_name(order[(sel + 1) % 6])),
-                 (GREY, ".  Weak against "), (el_colour(R.beater_of(el)), R.el_name(R.beater_of(el))), (GREY, ".")],
-                [(DIM, "  Road: " + journey)],
-            ]
-            ui.frame(stages[el].draw(), rows)
-            for k in ui.take():
-                if k == "left":
-                    sel = (sel - 1) % 6
-                elif k == "right":
-                    sel = (sel + 1) % 6
-                elif k == "enter":
-                    return el
+        """Each hero and the creature they start with, as a pair (see heropick).
+        Returns (hero element, creature species)."""
+        return heropick.pick(self.ui, STORY["choose_hero"])
 
     # =====================================================================
     # Walking the lands
@@ -409,13 +388,13 @@ class Game:
             sid = self.rng.choice(R.CREATURES["by_element"][el])
             world.wild.append(W.Wild(x, y, R.Mon(sid, self.rng.randint(lo, hi))))
 
-    def new_day(self, world):
-        """A rest: everyone heals, the wild fills up again, the weather turns."""
+    def new_day(self, world, what):
+        """A rest: everyone heals, the wild fills up again, the weather turns. Then a save."""
         st = self.st
         st.rest()
         st.weather = self.rng.choice(R.ORDER + [None, None])
         self.spawn_wild(world)
-        self.save()
+        self.save(what)
 
     def forecast(self, world):
         st = self.st
@@ -478,9 +457,9 @@ class Game:
         for k, v in zip(("they", "them", "their"), PRONOUNS[lord["sex"]]):
             extra["Lord_" + k] = v.capitalize()
             extra["lord_" + k] = v
-        if first_visit:                                # reaching a land makes its rest point
+        if first_visit:                                # reaching a land saves the journey
             st.pos = land.start
-            self.new_day(world)
+            self.new_day(world, "begin" if home else "arrive")
             if not home and not st.lord_beaten:        # what every traveller is told at the border
                 ui.say(world.draw, self.fmt(STORY["arrive"], **extra))
             self.forecast(world)
@@ -501,7 +480,7 @@ class Game:
             elif kind == "inn":
                 if self.ask(world.draw, STORY["inn_ask"], ["Rest", "Not now"]) == 0:
                     st.pos = land.inn_door
-                    self.new_day(world)
+                    self.new_day(world, "inn")
                     sound.fx("rest")
                     ui.say(world.draw, STORY["inn_done"])
                     self.forecast(world)
@@ -762,7 +741,7 @@ class Game:
                 else:
                     st.here["camp_used"] = True
                     st.pos = (world.x, world.y)
-                    self.new_day(world)
+                    self.new_day(world, "camp")
                     ui.say(world.draw, STORY["camp"] if self.voice("soil") else STORY["camp_self"])
                     self.forecast(world)
             elif pick == "Forge a charm":
@@ -1007,7 +986,7 @@ class Game:
         st.party.append(S.Member(lord_el, lord_team))
         st.coins += 30 + 10 * i
         st.rest()
-        self.save()
+        self.save("joined:" + lord_el)
         return True
 
     # =====================================================================
@@ -1037,7 +1016,7 @@ class Game:
                         tag=("citadel", doubt)) == 0
 
     def citadel(self):
-        """The climb. True once the top is won; False if you went back to a rest point in the lands."""
+        """The climb. True once the top is won; False if you went back to a save in the lands."""
         ui = self.ui
         cfg = T["trial"] if self.trial else T["citadel"]
         sound.music("citadel")
@@ -1051,7 +1030,7 @@ class Game:
         while self.st.floor < 6:
             st = self.st
             k = st.floor
-            self.save()                                # reaching a floor makes its rest point
+            self.save("floor")                         # reaching a floor saves the journey
             if self.trial and k == 1:
                 self.play("trial_top", stage=Stage(ui, "rooftop"))
                 st.floor = 5
@@ -1068,19 +1047,12 @@ class Game:
             sound.fx("lose")
             hall = Stage(ui, "hall")
             hall.show(("trainer", self.hero_data["look"]))
-            here = st.key()
-            earlier = self.journal.earlier(here)
-            lower = [e for e in earlier if e.startswith("floor")]
-            opts = [("Try this floor again", here)]
-            if lower:
-                opts.append(("Go back down a floor", lower[-1]))
-            if len(earlier) > len(lower[-1:]):
-                opts.append(("Go back further", None))
+            here = self.journal.current
+            opts = ["Try this floor again"] + (["Go back to an earlier save"] if here else [])
             while True:
-                pick = opts[self.ask(hall.draw, "What now?", [o[0] for o in opts],
-                                     tag=("after_loss", [o[0] for o in opts]))][1]
-                if pick is None:
-                    pick = self.choose_point(hall.draw, self.journal, earlier)
+                pick = here
+                if self.ask(hall.draw, "What now?", opts, tag=("after_loss", opts)) == 1:
+                    pick = self.choose_point(self.journal, start=here - 1)
                 if pick is not None:
                     break
             self.load_point(pick)
@@ -1335,7 +1307,7 @@ class Game:
             pet(sid, px, py, ph, left)
         person(hero_look, 45, 45.5, 0.46, False)
         person(other_look, 55, 45.5, 0.46, True)
-        mine, theirs = R.CREATURES["starter"][self.hero], self.hero_data["sweetheart"]["creature"]
+        mine, theirs = self.st.partner, self.hero_data["sweetheart"]["creature"]
         pet(mine, 36.5, 46, 8, False)
         pet(theirs, 63.5, 46, 8, True)
         # and at the foot of the steps, a young one that takes after both of them
@@ -1385,13 +1357,13 @@ class Game:
     # =====================================================================
     # The two ways to play
     # =====================================================================
-    def play_trial(self, hero):
+    def play_trial(self, hero, partner=None):
         self.trial = True
         self.journal = S.Journal()                     # kept in memory only
         try:
-            st = S.State(hero)
+            st = S.State(hero, partner)
             cfg = T["trial"]
-            st.party[0].team = [R.make_mon(hero, level=cfg["hero_level"])]
+            st.party[0].team = [R.Mon(st.partner, cfg["hero_level"])]
             self.setup(st)
             sound.music("road")
             stg = Stage(self.ui, hero)
@@ -1411,8 +1383,8 @@ class Game:
             self.trial = False
 
     def play_journey(self, journal, st=None, intro=False):
-        """journal: where the rest points are kept. st: a journey to start from
-        (otherwise carry on from the journal's current rest point)."""
+        """journal: where the saves are kept. st: a journey to start from
+        (otherwise carry on from the journal's current save)."""
         self.trial = False
         self.journal = journal
         self.entry = None
@@ -1427,8 +1399,8 @@ class Game:
                 break
         self.outro()
         self.end()
-        if journal.path:
-            S.erase(journal.path)
+        journal.finished = True                        # its saves stay, to go back to
+        journal.write()
 
     def run(self):
         """One visit to the title screen and whatever is chosen there."""
@@ -1436,8 +1408,21 @@ class Game:
         if pick == "continue":
             self.play_journey(journal)
         elif pick == "trial":
-            self.play_trial(self.choose_hero())
+            self.play_trial(*self.choose_hero())
         else:
+            journeys = journal
             self.intro()
-            fresh = S.Journal(None if self.no_save else (self.save_path or S.SAVE_PATH))
-            self.play_journey(fresh, S.State(self.choose_hero()), intro=True)
+            while True:
+                el, sid = self.choose_hero()
+                if el not in journeys or self.no_save:
+                    break
+                stg = Stage(self.ui, el)
+                stg.show(("trainer", R.HEROES[el]["look"]))
+                name = R.HEROES[el]["name"]
+                old = journeys[el]
+                where = "finished" if old.finished else S.describe(old.saves[old.current]["state"])[0]
+                q = STORY["menu"]["replace"].format(hero=name, where=where)
+                if self.ask(stg.draw, q, ["Begin again as %s" % name, "Choose someone else"], start=1) == 0:
+                    break
+            fresh = S.Journal(None if self.no_save else S.journey_path(el, self.save_dir))
+            self.play_journey(fresh, S.State(el, sid), intro=True)

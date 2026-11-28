@@ -456,6 +456,7 @@
  "species": {
   "ripplefin": {
    "name": "RIPPLEFIN",
+   "about": "Rides the swell beside Tidewell's boats. Even-tempered, quick and strong.",
    "shadow": "MURKFIN",
    "element": "wave",
    "role": "starter",
@@ -484,6 +485,7 @@
   },
   "emberkit": {
    "name": "EMBERKIT",
+   "about": "Sleeps curled in the forge embers. Quick and fierce, but it can't take many knocks.",
    "shadow": "ASHKIT",
    "element": "flame",
    "role": "starter",
@@ -512,6 +514,7 @@
   },
   "bramblehog": {
    "name": "BRAMBLEHOG",
+   "about": "Lives in Thornwood's hedgerows. Sturdy and patient, but it rarely moves first.",
    "shadow": "BLIGHTHOG",
    "element": "root",
    "role": "starter",
@@ -540,6 +543,7 @@
   },
   "gustwing": {
    "name": "GUSTWING",
+   "about": "Nests on Skyreach's high ledges. The fastest of them all, but the frailest.",
    "shadow": "DIREWING",
    "element": "breeze",
    "role": "starter",
@@ -568,6 +572,7 @@
   },
   "loamkin": {
    "name": "LOAMKIN",
+   "about": "Burrows under Stonehollow's red rock. Slow, but very hard to knock down.",
    "shadow": "GRAVELKIN",
    "element": "soil",
    "role": "starter",
@@ -596,6 +601,7 @@
   },
   "nimbleat": {
    "name": "NIMBLEAT",
+   "about": "Its wool crackles before a storm. Quick and hard-hitting, but light.",
    "shadow": "GLOOMBLEAT",
    "element": "lightning",
    "role": "starter",
@@ -624,6 +630,7 @@
   },
   "glidefin": {
    "name": "GLIDEFIN",
+   "about": "Skims the waves faster than any boat. Hard to catch, but easily knocked over.",
    "shadow": "DUSKRAY",
    "element": "wave",
    "role": "quick",
@@ -652,6 +659,7 @@
   },
   "shellby": {
    "name": "SHELLBY",
+   "about": "Clings to the harbour rocks through any storm. Slow, but very hard to budge.",
    "shadow": "GRIMSHELL",
    "element": "wave",
    "role": "sturdy",
@@ -680,6 +688,7 @@
   },
   "flaremoth": {
    "name": "FLAREMOTH",
+   "about": "Darts around the forge lanterns all night. Very quick, but fragile.",
    "shadow": "SOOTMOTH",
    "element": "flame",
    "role": "quick",
@@ -708,6 +717,7 @@
   },
   "coalback": {
    "name": "COALBACK",
+   "about": "Sleeps for days in warm ash, its shell glowing. Slow, but shrugs off most blows.",
    "shadow": "SLAGBACK",
    "element": "flame",
    "role": "sturdy",
@@ -736,6 +746,7 @@
   },
   "twigtail": {
    "name": "TWIGTAIL",
+   "about": "Scampers along the branches of Thornwood. Gone before you see it, but frail.",
    "shadow": "ROTTAIL",
    "element": "root",
    "role": "quick",
@@ -764,6 +775,7 @@
   },
   "stumpkin": {
    "name": "STUMPKIN",
+   "about": "Taken for an old stump until it walks off. Slow, but as tough as oak.",
    "shadow": "DEADWOOD",
    "element": "root",
    "role": "sturdy",
@@ -792,6 +804,7 @@
   },
   "whirlet": {
    "name": "WHIRLET",
+   "about": "Spins through Skyreach's passes like a little gust. Very fast, but very light.",
    "shadow": "SQUALLET",
    "element": "breeze",
    "role": "quick",
@@ -820,6 +833,7 @@
   },
   "driftpuff": {
    "name": "DRIFTPUFF",
+   "about": "Drifts on the high winds like thistledown. Slow, but surprisingly hard to hurt.",
    "shadow": "CHOKEPUFF",
    "element": "breeze",
    "role": "sturdy",
@@ -848,6 +862,7 @@
   },
   "dusthop": {
    "name": "DUSTHOP",
+   "about": "Bounds across Stonehollow's canyons in long leaps. Quick, but easily knocked down.",
    "shadow": "GRITFANG",
    "element": "soil",
    "role": "quick",
@@ -876,6 +891,7 @@
   },
   "pebblit": {
    "name": "PEBBLIT",
+   "about": "Looks like a heap of pebbles until it blinks. Slow, but as hard as stone.",
    "shadow": "SHARDLIT",
    "element": "soil",
    "role": "sturdy",
@@ -904,6 +920,7 @@
   },
   "flashfly": {
    "name": "FLASHFLY",
+   "about": "Glows before a storm and zips between the clouds. Fast, but frail.",
    "shadow": "BLIGHTFLY",
    "element": "lightning",
    "role": "quick",
@@ -932,6 +949,7 @@
   },
   "rumblehorn": {
    "name": "RUMBLEHOOF",
+   "about": "Its hooves sound like thunder across the plateau. Slow to start, but very tough.",
    "shadow": "DOOMHORN",
    "element": "lightning",
    "role": "sturdy",

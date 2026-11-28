@@ -458,10 +458,12 @@
     "continue": "Carry on your journey",
     "new": "Begin a new journey",
     "trial": "A quick taste (about ten minutes)",
-    "new_warning": "Beginning again will replace the journey you have saved.",
     "hint": "Arrow keys or WASD choose.  Enter confirms.  Esc leaves.",
-    "earlier": "Go back to an earlier rest point",
-    "earlier_ask": "Go back to where? Later rest points stay as they are until you reach them again."
+    "earlier": "Go back to an earlier save",
+    "earlier_ask": "Go back to which save?",
+    "continue_which": "Carry on a journey",
+    "which": "Whose journey?",
+    "replace": "Beginning again replaces {hero}'s journey ({where}). Other heroes' journeys are kept."
   },
   "home": [
     [

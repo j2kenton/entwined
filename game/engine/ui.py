@@ -290,7 +290,7 @@ class UI:
         finally:
             self.cancel = was
 
-    def pager(self, draw, rows, n, start=0, blocked=None, cancel=False, tag=None):
+    def pager(self, draw, rows, n, start=0, blocked=None, cancel=False, tag=None, jump=None):
         """A full page for each choice. Left / Right flips through them, Enter picks,
         Esc backs out (when `cancel`). Returns the index chosen, or None for "back".
 
@@ -298,6 +298,7 @@ class UI:
         rows     function (sel, blink, note) -> the text rows under it
         blocked  function (sel) -> message if that choice can't be picked
         tag      what is being chosen; only test robots look at it
+        jump     function (sel, -1 or 1) -> sel, for Up / Down (otherwise they step like Left / Right)
         """
         sel = start
         note = None
@@ -311,7 +312,10 @@ class UI:
                     if k == "back" and cancel:
                         sound.fx("next")
                         return None
-                    if k in ("left", "up"):
+                    if k in ("up", "down") and jump:
+                        sel, note = jump(sel, -1 if k == "up" else 1), None
+                        sound.fx("move")
+                    elif k in ("left", "up"):
                         sel, note = (sel - 1) % n, None
                         sound.fx("move")
                     elif k in ("right", "down"):

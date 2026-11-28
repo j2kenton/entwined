@@ -44,9 +44,9 @@ Then:
 
 The title screen offers:
 
-- **Begin a new journey:** the full game.
-- **Carry on your journey:** appears once you've rested somewhere.
-- **Go back to an earlier rest point:** appears once you have more than one.
+- **Begin a new journey:** the full game. Each hero has a journey of their own, so several people can play side by side; beginning again as a hero who already has one replaces only that hero's, after asking.
+- **Carry on a journey:** pick whose, when there's more than one.
+- **Go back to an earlier save:** appears once you have more than one.
 - **A quick taste:** one Master, one floor of the Citadel and what waits at the top. About ten minutes, with no walking and nothing to learn first.
 
 ### Controls
@@ -58,7 +58,9 @@ The title screen offers:
 | Enter / Down | Move the text along |
 | M | Open your pack: team, satchel, companions |
 | V | Sound: normal, quiet, off |
-| Esc | Leave (it asks first) |
+| Esc | Back out of a menu or page; elsewhere, leave (it asks first) |
+
+When you choose your hero, you also choose the creature they set out with: Left and Right look through the heroes, Up and Down through the three creatures of their nature. Each hero's usual creature is an all-rounder; the other two are quick but fragile, or slow but tough.
 
 ### Sound
 
@@ -98,7 +100,11 @@ If the window is too small, the game says how to fix it, then starts by itself o
   <img src="screens/choose_creature.png" width="45%" alt="Choosing which creature goes first: the one under the cursor shown large, the rest of the team listed beside it, one of them fainted">
 </p>
 
-**Rest points.** The game remembers one rest point for each land and one for each floor of the Citadel. Arriving makes it; resting there again replaces it. You can go back to an earlier one from the title screen, or after losing a floor. They're kept in a file called `journey.json`, in a folder named `.entwined` in your home folder. Delete it to forget the journey.
+<p align="center">
+  <img src="screens/timeline.png" width="45%" alt="Going back to a save: the Citadel's second floor, with each companion and their creatures as they were, and a timeline of saves along the bottom">
+</p>
+
+**Saves.** The game saves whenever you arrive somewhere new, rest, gain a companion or reach a Citadel floor, and it keeps every save in the order you made it. To go back, pick one from a timeline. Your latest save is number 1, on the left, and older ones run to the right: Left and Right step one save at a time, Up and Down jump a whole place. Each save shows where it was made, who was with you, and when ("Saved Saturday, 4:10 pm"), so it's easy to find where someone left off. Going back deletes nothing: playing on from an old save just adds new ones at the end, and a small arrow on the timeline marks where you went back. You can do it from the title screen, or after losing a floor. Each hero's journey is kept in its own file (`journey-flame.json` for Kael, and so on), in a folder named `.entwined` in your home folder. A finished journey keeps its saves, so you can go back into it. Delete a file to forget that journey.
 
 ## Under the hood
 

@@ -1,19 +1,21 @@
 """What a journey remembers: the party, the satchel, where you are.
 
-A journey keeps one rest point for each land and one for each floor of the
-Citadel. Reaching a place makes its rest point; resting there again replaces
-it. You can always go back to an earlier one. They all live in one JSON file.
+Every save is kept, in the order it was made: arriving somewhere, resting,
+a Master joining, reaching a Citadel floor. Going back to an old save deletes
+nothing; playing on from it just adds new saves at the end. They all live in
+one JSON file.
 """
 import json
 import os
+import time
 
 from . import rules as R
 
 SAVE_DIR = os.path.join(os.path.expanduser("~"), ".entwined")
-SAVE_PATH = os.path.join(SAVE_DIR, "journey.json")
+SAVE_PATH = os.path.join(SAVE_DIR, "journey.json")     # where everything was kept before each hero had a file
 SATCHEL_SLOTS = 8
 PER_SLOT = 3
-VERSION = 2
+VERSION = 3
 
 
 class Member:
@@ -37,10 +39,11 @@ class Member:
 
 
 class State:
-    def __init__(self, hero):
+    def __init__(self, hero, partner=None):
         self.hero = hero
+        self.partner = partner or R.CREATURES["starter"][hero]     # the creature you set out with
         self.order = R.land_order(hero)
-        self.party = [Member(hero, [R.make_mon(hero)], is_hero=True)]
+        self.party = [Member(hero, [R.Mon(self.partner, R.TUNING["start_level"])], is_hero=True)]
         self.stage = 0            # 0 = home land, 1-5 = the five lands, 6 = the Citadel
         self.reached = 0          # the furthest stage you've got to
         self.floor = 0            # Citadel floor reached (0-5)
@@ -125,12 +128,12 @@ class State:
 
     # ----- saving ---------------------------------------------------------
     def key(self):
-        """The name of the rest point you're at."""
+        """The place you're at: "land:N" or "floor:N"."""
         return "floor:%d" % self.floor if self.stage >= 6 else "land:%d" % self.stage
 
     def to_dict(self):
         return {
-            "hero": self.hero, "stage": self.stage, "reached": self.reached, "floor": self.floor,
+            "hero": self.hero, "partner": self.partner, "stage": self.stage, "reached": self.reached, "floor": self.floor,
             "climbing": self.climbing, "bag": self.bag, "coins": self.coins, "lands": self.lands,
             "lead": self.lead, "weather": self.weather, "losses": self.losses, "turns": self.turns,
             "party": [{"element": m.element, "heals": m.heals, "team": [mon.to_dict() for mon in m.team]}
@@ -139,8 +142,8 @@ class State:
 
     @classmethod
     def from_dict(cls, d):
-        d = json.loads(json.dumps(d))            # a copy, so the stored rest point isn't touched
-        s = cls(d["hero"])
+        d = json.loads(json.dumps(d))            # a copy, so the stored save isn't touched
+        s = cls(d["hero"], d.get("partner"))      # (journeys saved before you could choose: the usual one)
         s.party = [Member(p["element"], [R.Mon.from_dict(m) for m in p["team"]], is_hero=(i == 0), heals=p["heals"])
                    for i, p in enumerate(d["party"])]
         for k in ("stage", "reached", "floor", "climbing", "bag", "coins", "lands", "lead",
@@ -150,7 +153,7 @@ class State:
 
 
 def describe(d):
-    """A rest point in a few words, for the "go back" list."""
+    """Where a save was made, and who was with you, in a few words."""
     hero = d["hero"]
     best = max(m["level"] for p in d["party"] for m in p["team"])
     with_ = len(d["party"]) - 1
@@ -164,30 +167,39 @@ def describe(d):
 
 
 class Journal:
-    """Every rest point of one journey. With no path it only lives in memory
-    (the quick taste, and previews started from the command line)."""
+    """Every save of one journey, oldest first. With no path it only lives in memory
+    (the quick taste, and previews started from the command line).
+
+    Each save is {"state": ..., "what": what happened there, "back": None, or the
+    save you had gone back to when this one was made, "when": the time it was made}."""
 
     def __init__(self, path=None):
         self.path = path
-        self.points = {}
-        self.current = None
+        self.saves = []
+        self.current = None           # the save you're playing on from
+        self.finished = False         # the journey reached its end (its saves are kept)
 
-    def put(self, st):
-        self.points[st.key()] = st.to_dict()
-        self.current = st.key()
+    def put(self, st, what):
+        """Save the journey as it is now. `what` says what just happened (see timeline.EVENTS)."""
+        d = st.to_dict()
+        if self.current is not None:
+            last = self.saves[self.current]
+            if last["what"] == what and _same(last["state"], d):
+                return self.write()   # nothing has changed since (trying a floor again, say)
+        back = self.current if self.current is not None and self.current != len(self.saves) - 1 else None
+        self.saves.append({"state": d, "what": what, "back": back, "when": time.time()})
+        self.current = len(self.saves) - 1
+        self.finished = False
         return self.write()
 
-    def get(self, key=None):
-        return State.from_dict(self.points[key or self.current])
+    def get(self, i=None):
+        return State.from_dict(self.saves[self.current if i is None else i]["state"])
 
-    def keys(self):
-        """Rest points in the order of the journey."""
-        return sorted(self.points, key=lambda k: (k.startswith("floor"), int(k.split(":")[1])))
-
-    def earlier(self, key):
-        """The rest points before this one."""
-        ks = self.keys()
-        return ks[:ks.index(key)] if key in ks else ks
+    def go_back(self, i):
+        """Play on from an older save. Nothing is deleted."""
+        self.current = i
+        self.finished = False
+        return self.write()
 
     def write(self):
         if not self.path:
@@ -196,27 +208,93 @@ class Journal:
             os.makedirs(os.path.dirname(self.path), exist_ok=True)
             tmp = self.path + ".tmp"
             with open(tmp, "w", encoding="utf-8") as f:
-                json.dump({"version": VERSION, "current": self.current, "points": self.points}, f)
+                json.dump({"version": VERSION, "current": self.current, "saves": self.saves,
+                           "finished": self.finished}, f)
             os.replace(tmp, self.path)
             return True
         except OSError:
             return False
 
 
+def _same(a, b):
+    """Two saved journeys alike in everything but the running totals."""
+    skip = ("losses", "turns")
+    return {k: v for k, v in a.items() if k not in skip} == {k: v for k, v in b.items() if k not in skip}
+
+
+def _from_v2(d):
+    """A journey saved before every save was kept: its rest points up to where you were, in order."""
+    points, current = d["points"], d["current"]
+
+    def order(k):
+        return (k.startswith("floor"), int(k.split(":")[1]))
+    keys = [k for k in sorted(points, key=order) if order(k) < order(current)] + [current]
+    return [{"state": points[k], "what": "saved", "back": None} for k in keys]
+
+
 def load(path=None):
-    """The saved journey's rest points, or None if there aren't any (or they can't be read)."""
+    """The saved journey, or None if there isn't one (or it can't be read)."""
     path = path or SAVE_PATH
     try:
         with open(path, encoding="utf-8") as f:
             d = json.load(f)
-        if d.get("version") != VERSION or d["current"] not in d["points"]:
-            return None
         j = Journal(path)
-        j.points, j.current = d["points"], d["current"]
+        if d.get("version") == 2 and d["current"] in d["points"]:
+            j.saves = _from_v2(d)
+            j.current = len(j.saves) - 1
+        elif d.get("version") == VERSION:
+            j.saves, j.current = d["saves"], d["current"]
+            j.finished = bool(d.get("finished"))
+        else:
+            return None
         j.get()                                  # make sure it can be read
         return j
-    except (OSError, ValueError, KeyError, TypeError, StopIteration):
+    except (OSError, ValueError, KeyError, TypeError, IndexError, StopIteration):
         return None
+
+
+def journey_path(hero, folder=None):
+    """Each hero's journey has a file of its own."""
+    return os.path.join(folder or SAVE_DIR, "journey-%s.json" % hero)
+
+
+def journeys(folder=None):
+    """Every hero's journey on this computer: {hero element: Journal}.
+
+    A journey saved before each hero had a file of their own is first moved into
+    its hero's place; the old file is kept beside it, renamed journey-old.json."""
+    folder = folder or SAVE_DIR
+    old = os.path.join(folder, "journey.json")
+    if os.path.exists(old):
+        j = load(old)
+        if j is not None:
+            new = journey_path(j.get().hero, folder)
+            moved = os.path.exists(new)
+            if not moved:
+                j.path = new
+                moved = j.write()
+            if moved:
+                try:
+                    os.replace(old, os.path.join(folder, "journey-old.json"))
+                except OSError:
+                    pass
+    out = {}
+    for el in R.ORDER:
+        j = load(journey_path(el, folder))
+        if j is not None:
+            out[el] = j
+    return out
+
+
+def last_played(journal):
+    """When a journey was last saved, in words: "today", "yesterday", "3 days ago"."""
+    import datetime
+    try:
+        then = datetime.date.fromtimestamp(os.path.getmtime(journal.path))
+    except (OSError, TypeError):
+        return ""
+    days = (datetime.date.today() - then).days
+    return "today" if days <= 0 else "yesterday" if days == 1 else "%d days ago" % days
 
 
 def erase(path=None):

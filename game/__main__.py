@@ -100,7 +100,7 @@ def play(ui, argv):
         g.no_save = True
         g.play_journey(S.Journal(), preview_state(find_hero(hero), where))
     elif "--trial" in argv:
-        g.play_trial(find_hero(hero) if hero else g.choose_hero())
+        g.play_trial(*((find_hero(hero), None) if hero else g.choose_hero()))
     else:
         g.run()
 

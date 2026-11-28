@@ -438,13 +438,15 @@ Decided together after the first full journey. These replace the matching rules 
 
 **A healing touch.** Each master can mend a creature of their own nature, three times between rests, for half its health. It can't wake a fainted creature (only rest does) and can't be used mid-fight. An elixir restores one master's touches.
 
-**Rest points**
-- One for each land and one for each Citadel floor. Arriving makes it; resting there again (the inn, or Bram's camp) replaces it.
-- You can go back to any earlier one: from the title screen, or after losing a Citadel floor. Later rest points stay as they are until you reach those places again.
+**Saves**
+- Made on arriving somewhere new, resting (the inn, or Bram's camp), a Master joining, and reaching each Citadel floor. Every save is kept, in the order it was made.
+- Going back is a timeline, the latest save first (it is save 1): one dot per save, coloured by place, bigger for arrivals, Masters joining and floors. Left / Right step a save, Up / Down jump a place. From the title screen, or after losing a Citadel floor.
+- Going back deletes nothing. Playing on from an old save adds new saves at the end; a small arrow marks where you went back. "Carry on" continues from wherever you last saved or went back to.
+- One journey per hero, each in its own file, so several people can play side by side. Beginning again as a hero who already has a journey replaces only that one, after asking. A finished journey keeps its saves. The single journey saved before this is moved into its hero's place (the old file kept as journey-old.json).
 
 **The Citadel**
 - **Fixed levels.** It doesn't adjust to you. Train well and you match it; rush and you're behind.
-- **No rest and no way out.** If you can't win, go back to an earlier rest point and prepare better.
+- **No rest and no way out.** If you can't win, go back to an earlier save and prepare better.
 - **A warning at the border.** If the party plainly isn't ready, your latest companion says so strongly; if it's borderline or anyone is hurt, they say there'll be no resting inside; otherwise nothing. You can always go in anyway.
 - **Team sizes:** floors one to five have 1, 2, 3, 4, 5 creatures, each followed by the one more. Your nemesis at the top has five, then the hybrid. Levels are about the same throughout; it's the numbers that grow.
 - **The matching hero goes first.** Whatever a nemesis sends out, their old friend must be the first to meet it, with **any creature of theirs they like**: each time a new one comes out, you choose which of that hero's creatures faces it. Once one of that hero's creatures has fallen to it, anyone may step in, and from then on you can hand the fight to a companion whenever you like (it uses your turn, as any swap does). The same holds at the top, for you. The exception is the one more and the hybrid: you see those before you choose.

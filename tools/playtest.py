@@ -167,22 +167,34 @@ class RobotUI(UI):
                 robot.floor_losses[k] = robot.floor_losses.get(k, 0) + 1
                 total = sum(robot.floor_losses.values())
                 note("lost on floor", k + 1, "(%d losses in the Citadel since training)" % total)
-                if "Go back further" in names and total >= 4:
-                    return names.index("Go back further")
-                if "Go back down a floor" in names and robot.floor_losses[k] >= 2:
-                    return names.index("Go back down a floor")
+                if len(names) > 1 and total >= 4:
+                    robot.want_back = "land"
+                    return 1
+                if len(names) > 1 and robot.floor_losses[k] >= 2 and k > 0:
+                    robot.want_back = "floor"
+                    return 1
                 return 0
             robot.lord_losses[st.stage] = robot.lord_losses.get(st.stage, 0) + 1
             note("lost to the Lord of stage", st.stage, "(%d times)" % robot.lord_losses[st.stage])
             return 1 if (n > 1 and robot.lord_losses[st.stage] % 2 == 1) else 0     # an ally tries once, then train
         if kind == "point":
-            lands = [i for i, k in enumerate(tag[1]) if k.startswith("land")]
-            if lands:
-                robot.floor_losses.clear()
-                robot.extra += 1
-                note("going back to", tag[1][lands[0]], "to train harder (+%d)" % robot.extra)
-                return lands[0]
-            return n - 2 if n - 2 >= len(tag[1]) else n - 1          # "Further back", else never mind
+            journal, at = tag[1], tag[2]             # (`at`: a save's place on the page)
+            saves, here = journal.saves, journal.current
+            want, robot.want_back = getattr(robot, "want_back", None), None
+            if want == "land":                      # the latest save out in the lands
+                lands = [i for i in range(here) if saves[i]["state"]["stage"] < 6]
+                if lands:
+                    robot.floor_losses.clear()
+                    robot.extra += 1
+                    note("going back to save", lands[-1] + 1, "to train harder (+%d)" % robot.extra)
+                    return at(lands[-1])
+            if want == "floor":                     # the floor below
+                floor = saves[here]["state"]["floor"]
+                lower = [i for i in range(here) if saves[i]["state"]["stage"] >= 6 and saves[i]["state"]["floor"] < floor]
+                if lower:
+                    note("going back down to save", lower[-1] + 1)
+                    return at(lower[-1])
+            return n - 1                            # never mind
         if kind == "citadel":
             return 0 if (tag[1] < 2 and sensible) or r.random() < 0.03 else 1
         if kind == "west":
@@ -199,10 +211,10 @@ class RobotUI(UI):
             return 0
         return r.choice(valid)
 
-    def pager(self, draw, rows, n, start=0, blocked=None, cancel=False, tag=None):
+    def pager(self, draw, rows, n, start=0, blocked=None, cancel=False, tag=None, jump=None):
         r = self.keys.r
-        if r.random() < 0.06:                       # now and then, through the real page with real keys
-            return UI.pager(self, draw, rows, n, start, blocked, cancel, tag)
+        if r.random() < 0.06 and not (tag and tag[0] == "point"):     # now and then, with real keys
+            return UI.pager(self, draw, rows, n, start, blocked, cancel, tag, jump)
         for i in (range(n) if r.random() < 0.1 else [start]):
             cv = draw(i)
             rows(i, True, blocked(i) if blocked else None)
@@ -335,7 +347,7 @@ def make_pilot(game, robot):
 def run_trial(hero, scale, seed, limit=2_000_000):
     robot = Robot(seed, limit)
     ui = RobotUI(Display("null", None, scale=scale), robot, headless=True)
-    g = Game(ui, rng=random.Random(seed), save_path=os.path.join(tempfile.gettempdir(), "entwined_test_none.json"))
+    g = Game(ui, rng=random.Random(seed), save_dir=tempfile.gettempdir())
     robot.game = g
     g.intro()
     g.choose_hero()
@@ -349,7 +361,7 @@ def run_journey(hero, scale, seed, limit=40_000_000):
     S.erase(path)
     robot = Robot(seed, limit)
     ui = RobotUI(Display("null", None, scale=scale), robot, headless=True)
-    g = Game(ui, rng=random.Random(seed), save_path=path)
+    g = Game(ui, rng=random.Random(seed), save_dir=tempfile.gettempdir())
     g.pilot = make_pilot(g, robot)
     g.journal = S.Journal(path)
     g.setup(S.State(hero))
@@ -359,11 +371,11 @@ def run_journey(hero, scale, seed, limit=40_000_000):
     note("reloading from the save file at stage", g.st.stage)
     journal = S.load(path)                       # carry on from the save file, as "Carry on" would
     assert journal is not None and journal.get().hero == hero, "save file missing"
-    assert len(journal.points) >= 3 and len(journal.get().party) >= 2, "save file out of date"
-    g2 = Game(ui, rng=random.Random(seed + 1), save_path=path)
+    assert len(journal.saves) >= 3 and len(journal.get().party) >= 2, "save file out of date"
+    g2 = Game(ui, rng=random.Random(seed + 1), save_dir=tempfile.gettempdir())
     g2.pilot = make_pilot(g2, robot)
     g2.play_journey(journal)
-    assert S.load(path) is None, "finished journey should clear its save"
+    assert S.load(path).finished, "a finished journey should be marked so, its saves kept"
     return g2, ui.tick
 
 
