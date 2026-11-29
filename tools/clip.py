@@ -3,8 +3,8 @@
     python tools/clip.py                 # writes screens/clip.gif
 
 It runs the game's own code with scripted key presses: a wild creature is
-worn down and befriended with a lure, then a companion faces a dark creature
-inside the Citadel. The picture is exactly what the HD mode draws; the text
+worn down and befriended with a lure, then a companion meets their old friend at
+the stairs of their floor of the Citadel, and faces a dark creature. The picture is exactly what the HD mode draws; the text
 box underneath is redrawn in the game's built-in font, so it's in capitals.
 """
 import os
@@ -24,7 +24,7 @@ from game.battle import Battle                   # noqa: E402
 from game.engine import canvas as C              # noqa: E402
 from game.engine.display import Display          # noqa: E402
 from game.engine.ui import BORDER, BOX_BG, UI    # noqa: E402
-from game.story import Game, Stage               # noqa: E402
+from game.story import STORY, Game               # noqa: E402
 import game.__main__ as M                        # noqa: E402
 
 ART_SCALE = 3                 # the picture is 200 x 120 real pixels; shown at 600 x 360
@@ -204,10 +204,14 @@ def citadel(ui, seed):
     g.setup(st)
     ally = st.party[1]
     nem = ally.data["nemesis"]
-    stg = Stage(ui, "hall")
-    stg.show(("trainer", g.hero_data["look"]), ("trainer", ally.data["look"]), ("trainer", nem["look"]))
-    ui.say(stg.draw, "Floor 1. %s is waiting." % nem["name"])
-    ui.say(stg.draw, g.fmt(nem["taunt"], ally=ally.name), speaker=g.villain(ally.element))
+    extra = dict(floor=1, ally=ally.name, nemesis=nem["name"], nem_first=nem["first"])
+    sc = g.floor_scene(0, ally, nem, [], extra)             # the floor's own map, walked by the companion whose it is
+    sc.pilot = None
+    ui.say(sc.draw, g.fmt(STORY["floor_map"]["lead"], **extra), speaker=ally.speaker)
+    g.to_the_stairs(sc)                                     # ...and up at the stairs, where their old friend waits
+    sc.seen_by_master()
+    sc.face_the_master()
+    ui.say(sc.draw, g.fmt(nem["taunt"], **extra), speaker=g.villain(ally.element))
     b = Battle(ui, "hall", g.rng)
     b.open()
     foe = R.make_team(ally.element, R.TUNING["citadel"]["nemesis_level"], 1, "shadow")[0]

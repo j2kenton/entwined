@@ -4,12 +4,12 @@ A classic-style creature-battling adventure that plays entirely in the terminal,
 
 <p align="center">
   <img src="screens/battle.png" width="32%" alt="A wild Gustwing, worn down, facing your Emberkit among the spires">
-  <img src="screens/land.png" width="32%" alt="Walking through long growth where wild creatures roam">
-  <img src="screens/citadel.png" width="32%" alt="Inside the Citadel: a dark Deadwood glares down at your Emberkit">
+  <img src="screens/land.png" width="32%" alt="Walking through long growth where wild creatures roam, two companions following behind">
+  <img src="screens/citadel.png" width="32%" alt="Inside the Citadel: Soren crosses the Gale Hall, holding on to vines in a gust a pillar has calmed, under a loose creature's watch">
 </p>
 
 <p align="center">
-  <img src="screens/clip.gif" width="70%" alt="A clip of the game: a wild Flaremoth is worn down and befriended with a lure, then a companion faces a dark creature inside the Citadel">
+  <img src="screens/clip.gif" width="70%" alt="A clip of the game: a wild Flaremoth is worn down and befriended with a lure, then a companion meets their old friend at the stairs of their floor of the Citadel and faces a dark creature">
 </p>
 
 You were about to be married to the Master of the Citadel. Then word came down the road: the Citadel has been taken, and its Master with it. You know who leads the six who took it: your oldest friend, turned rival.
