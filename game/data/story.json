@@ -471,8 +471,8 @@
       "nemesis",
       [
         [
-          12,
-          5
+          11,
+          4
         ]
       ]
     ],
@@ -481,64 +481,64 @@
       "All right. All right! I'll tell you. Just..."
     ],
     [
-      "@focus",
-      "nemesis"
-    ],
-    [
       "@run",
       "nemesis",
       [
         [
-          13,
-          5
+          11,
+          3
         ],
         [
-          17,
-          5
+          11,
+          2
         ]
       ]
     ],
     [
-      "narr",
-      "{nem_first} runs for the battlements, and jumps."
+      "hero",
+      "Stop! {nem_first}!"
     ],
     [
       "@jump",
       "nemesis",
       [
-        18,
-        5
+        11,
+        1
       ]
     ],
     [
       "@pause",
-      24
+      12
+    ],
+    [
+      "hero",
+      "No! {nem_first} jumped!"
     ],
     [
       "@focus",
       "hero"
     ],
     [
-      "@run",
+      "@dash",
       "hero",
       [
         [
-          13,
-          8
+          10,
+          7
         ],
         [
-          17,
-          8
+          10,
+          3
         ],
         [
-          17,
-          6
+          11,
+          3
+        ],
+        [
+          11,
+          2
         ]
       ]
-    ],
-    [
-      "hero",
-      "No!"
     ],
     [
       "@still"
@@ -546,11 +546,15 @@
     [
       "@face",
       "hero",
-      "right"
+      "up"
     ],
     [
-      "narr",
-      "You reach the edge. Just below it, a narrow ledge. Below that, a ladder, and {nem_first} already halfway down the tower."
+      "hero",
+      "There's a balcony down there! {nem_first}'s on it... through a door, into the floor below!"
+    ],
+    [
+      "hero",
+      "Gone."
     ],
     [
       "hero",
@@ -562,23 +566,15 @@
       [
         [
           9,
-          7
+          3
         ],
         [
-          9,
-          8
+          10,
+          3
         ],
         [
-          15,
-          8
-        ],
-        [
-          16,
-          8
-        ],
-        [
-          16,
-          6
+          10,
+          2
         ]
       ]
     ],
@@ -636,8 +632,8 @@
       "hero",
       [
         [
-          17,
-          8
+          12,
+          2
         ],
         [
           12,
@@ -656,7 +652,7 @@
     [
       "@face",
       "hero",
-      "right"
+      "up"
     ],
     [
       "sweetheart",
@@ -667,12 +663,12 @@
       "hero",
       [
         [
-          15,
-          8
+          12,
+          2
         ],
         [
-          15,
-          6
+          11,
+          2
         ]
       ]
     ],
@@ -690,7 +686,7 @@
     [
       "@face",
       "hero",
-      "right"
+      "left"
     ],
     [
       "sweetheart",
@@ -912,7 +908,11 @@
       "hero",
       [
         [
-          15,
+          12,
+          2
+        ],
+        [
+          12,
           8
         ],
         [

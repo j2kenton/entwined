@@ -9,6 +9,7 @@ A scene's script is a list of lines from the story file. Most are things said
     ["@shadow", who, true/false]    only a dark shape (someone you can't make out yet)
     ["@walk", who, [[x, y], ...]]   walk there, corner by corner (they keep going while people talk)
     ["@run", who, [[x, y], ...]]    the same, at a run
+    ["@dash", who, [[x, y], ...]]   flat out
     ["@face", who, dir]             turn to face up, down, left or right
     ["@still"]                      wait until nobody is moving
     ["@pause", frames]              wait a moment
@@ -165,7 +166,9 @@ class Cut:
                 a.steps += a.speed
             elif a.hop > 0:                                  # over the edge: a hop, then gone below
                 a.hop -= 1
-                a.x += 0.09
+                hx, hy = DIRS.get(a.facing, (1, 0))      # over the edge the way they were running
+                a.x += hx * 0.09
+                a.y += hy * 0.09
                 a.fall += 0.6 if a.hop < 10 else -0.3
                 if a.hop == 0:
                     a.shown = False
@@ -253,9 +256,9 @@ class Cut:
                 self.actors[entry[1]].shown = False
             elif kind == "@shadow":
                 self.actors[entry[1]].shadow = entry[2]
-            elif kind in ("@walk", "@run"):
+            elif kind in ("@walk", "@run", "@dash"):
                 if entry[1] in self.actors and self.actors[entry[1]].shown:
-                    self.walk(entry[1], entry[2], 1 / 6 if kind == "@walk" else 1 / 3)
+                    self.walk(entry[1], entry[2], {"@walk": 1 / 6, "@run": 1 / 3, "@dash": 1 / 2}[kind])
             elif kind == "@face":
                 if entry[1] in self.actors:
                     self.actors[entry[1]].facing = entry[2]
