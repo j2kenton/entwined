@@ -76,6 +76,7 @@ class Game:
         self.journal = None        # every save of the journey
         self.entry = None          # which border you last came through ("west" / "east")
         self.pilot = None          # tests: a function (world) -> key, to walk the maps
+        self.news = False          # a new journey: the news is still to reach you, at home
 
     # =====================================================================
     # Text
@@ -153,6 +154,8 @@ class Game:
             return self.villain(self.hero)
         if who == "sweetheart":
             return (self.hero_data["sweetheart"]["name"].upper(), el_colour(R.beater_of(self.hero)))
+        if who == "messenger":
+            return ("MESSENGER", (214, 204, 186))
         raise KeyError(who)
 
     def villain(self, element):
@@ -178,6 +181,8 @@ class Game:
         """Run a list of story lines, on a Stage, inside a Battle, or over any picture (draw)."""
         speakers = speakers or {}
         for entry in (STORY[key] if isinstance(key, str) else key):
+            if entry[0].startswith("@"):               # a scene's stage directions: only the words, here
+                continue
             who, text = entry[0], self.fmt(entry[1], **extra)
             sp = self.speaker(who, **speakers)
             if draw:
@@ -226,6 +231,15 @@ class Game:
         """How a gift's owner speaks up: by name if an ally, as narration if it's you."""
         m = next(m for m in self.st.party if m.element == element)
         return None if m.is_hero else m.speaker
+
+    def said_by(self, element):
+        """Who says a gift's line out loud: its owner, ally or you."""
+        return next(m for m in self.st.party if m.element == element).speaker
+
+    def chat(self, draw, lines, voice, **extra):
+        """A townsperson's line, or a few lines back and forth with you."""
+        for who, text in ([["folk", lines]] if isinstance(lines, str) else lines):
+            self.ui.say(draw, self.fmt(text, **extra), speaker=voice if who == "folk" else self.speaker(who))
 
     # =====================================================================
     # Shortcuts for testers (`play --test`, then T)
@@ -452,31 +466,41 @@ class Game:
             ui.frame(cv, [])
 
     # ----- tips: each once a journey, at the moment it's useful -----
-    def tip(self, key, draw, text, speaker=None):
+    def tip_line(self, key, **extra):
+        """A tip in words: said by your latest companion if you have one, otherwise told plainly.
+        Returns (text, speaker)."""
+        st = self.st
+        if st.allies and key in STORY["tips_ally"]:
+            return self.fmt(STORY["tips_ally"][key], **extra), st.allies[-1].speaker
+        return self.fmt(STORY["tips"][key], **extra), None
+
+    def tip(self, key, draw, text=None, speaker=None):
         st = self.st
         if self.trial or key in st.tips:
             return False
         st.tips.append(key)
-        self.ui.say(draw, self.fmt(text), speaker=speaker)
+        text, speaker = self.tip_line(key) if text is None else (self.fmt(text), speaker)
+        self.ui.say(draw, text, speaker=speaker)
         return True
 
-    def battle_tip(self, b, key, text):
+    def battle_tip(self, b, key, **extra):
         """For the fight on screen (see Battle.tip)."""
         st = self.st
         if self.trial or key in st.tips:
             return
         st.tips.append(key)
-        b.say(self.fmt(text), wait=True)
+        text, speaker = self.tip_line(key, **extra)
+        b.say(text, speaker=speaker, wait=True)
 
     def road_tips(self, world, won=False, team_size=1):
         """After a fight, back on the road: what you might not know you can do."""
         st = self.st
         t = STORY["tips"]
         if won and team_size > 1:
-            self.tip("training", world.draw, t["training"])
+            self.tip("training", world.draw)
         down = any(not c.alive for p in st.party for c in p.team if p.heals > 0)
         if down:
-            self.tip("touch", world.draw, t["touch"])
+            self.tip("touch", world.draw)
         door = world.land.inn_door
         far = abs(world.x - door[0]) + abs(world.y - door[1]) > 14
         worn = sum(1 for p in st.party for c in p.team if not c.alive or c.ratio < 0.5) >= max(1, len(st.party))
@@ -494,7 +518,7 @@ class Game:
     def forecast(self, world):
         st = self.st
         if st.weather and st.has("lightning"):
-            self.ui.say(world.draw, STORY["forecast"][st.weather], speaker=self.voice("lightning"))
+            self.ui.say(world.draw, STORY["forecast"][st.weather], speaker=self.said_by("lightning"))
 
     def hud(self, world):
         st = self.st
@@ -557,9 +581,19 @@ class Game:
             extra["lord_" + k] = v
         if first_visit:                                # reaching a land saves the journey
             st.pos = land.start
+            news, self.news = home and self.news, False
+            if news:                                   # at dusk, the news reaches you; then night falls
+                self.home_news(world)
             self.new_day(world, "begin" if home else "arrive")
-            if not home and not st.lord_beaten:        # what every traveller is told at the border
-                ui.say(world.draw, self.fmt(STORY["arrive"], **extra))
+            if news:                                   # and in the morning, you set about getting ready
+                world.light = None
+                self.night(world, waking=True)
+                self.play("home", draw=world.draw)
+            if not home and not st.lord_beaten:        # who keeps this land, said as you cross into it
+                if st.allies:
+                    ui.say(world.draw, self.fmt(STORY["arrive_ally"], **extra), speaker=st.allies[-1].speaker)
+                else:
+                    ui.say(world.draw, self.fmt(STORY["arrive"], **extra), speaker=st.me.speaker)
             self.forecast(world)
         while True:
             ev = world.run(rows, self.rng)
@@ -590,24 +624,27 @@ class Game:
             elif kind == "market":
                 self.market(world)
             elif kind == "sign":
-                key = "sign_home" if home else ("sign_open" if st.lord_beaten else "sign")
-                ui.say(world.draw, self.fmt(STORY[key], **extra))
+                text = STORY["sign"][el]
+                if home or st.lord_beaten:             # and what's been added: the way ahead, or news of the Master
+                    text += " " + STORY["sign_home" if home else "sign_open"]
+                ui.say(world.draw, self.fmt(text, LORD=lord["name"].upper(), **extra))
             elif kind == "folk":
                 folk = STORY["folk"]
                 if home:
                     line = folk["home"][ev[1] % len(folk["home"])]
                 elif ev[1] == 0:                           # one of them always knows about the Master
                     line = folk["master_gone" if st.lord_beaten else "master"]
-                else:
-                    line = folk["away"][st.stage % len(folk["away"])]
-                ui.say(world.draw, self.fmt(line, **extra))
+                else:                                      # the other saw the six go through
+                    line = folk["away"][el]
+                names = folk["names"][el]
+                self.chat(world.draw, line, (names[ev[1] % len(names)], (214, 204, 186)), **extra)
             elif kind == "pickup":
                 self.pickup(world, ev[1], ev[2])
             elif kind == "hidden":
-                ui.say(world.draw, STORY["navigator"], speaker=self.voice("wave"))
+                ui.say(world.draw, STORY["navigator"], speaker=self.said_by("wave"))
             elif kind == "warn":
                 if st.has("breeze"):
-                    ui.say(world.draw, STORY["lookout"], speaker=self.voice("breeze"))
+                    ui.say(world.draw, STORY["lookout"], speaker=self.said_by("breeze"))
             elif kind == "gate_shut":
                 ui.say(world.draw, self.fmt(STORY["gate_shut"], **extra))
             elif kind == "map":
@@ -630,6 +667,43 @@ class Game:
                 st.stage -= 1
                 self.entry = "east"
                 return
+
+    def home_news(self, world):
+        """Dusk at home: a messenger comes running down the road from the Citadel with the news,
+        then hurries on. Night falls at the end of it."""
+        world.light = W.DUSK
+        look = dict(self.hero_data["look"], hair=(70, 56, 44), coat=(150, 136, 112), scarf=(190, 160, 110),
+                    hat=None, hat_style="none", hair_style="short", skin=(222, 182, 150), trim=(200, 190, 160))
+        cut = cutscene.Cut(self.ui, {"messenger": look}, world=world)
+        cut.paths["messenger"] = self.way_in(world)
+        world.facing = "right"
+        self.ui.pause(world.draw, 20, [])                # a moment of evening first
+        cut.play(STORY["news"], lambda draw, text, who: self.ui.say(draw, text, speaker=self.speaker(who)), self.fmt)
+        self.night(world)
+
+    def way_in(self, world):
+        """The way someone comes along the road from the east, out of sight, to stop beside you."""
+        from collections import deque
+        here = (world.x, world.y)
+        came = {here: None}
+        todo = deque([here])
+        while todo:
+            x, y = todo.popleft()
+            for dx, dy in W.DIRS.values():
+                n = (x + dx, y + dy)
+                if n not in came and world.can_walk(*n) and world.thing_at(*n) is None and world.land.tile(*n) != "W":
+                    came[n] = (x, y)
+                    todo.append(n)
+
+        def back(t):                                   # from t, back to you
+            way = []
+            while t is not None:
+                way.append(t)
+                t = came[t]
+            return way
+        far = [t for t in came if t[0] - here[0] >= 14]   # out of view, to the east
+        start = min(far, key=lambda t: len(back(t))) if far else max(came, key=lambda t: (t[0], -len(back(t))))
+        return back(start)[:-1]                        # stopping beside you, not on you
 
     def pickup(self, world, kind, pos):
         st, ui = self.st, self.ui
@@ -674,7 +748,7 @@ class Game:
         while True:
             asked = sum(1 for m in members if m.standing) > 1
             member = self.choose_trainer(None, members, foe, head, why=why)
-            lead = self.choose_lead(member, foe, wild=why == "wild", back=asked)
+            lead = self.choose_lead(member, foe, wild=why.startswith("wild"), back=asked)
             if lead or not asked:
                 st.lead = st.party.index(member)
                 return member, lead
@@ -688,6 +762,31 @@ class Game:
         return choose.creature(self.ui, member.team, foe, head, owner=member, wild=wild, cancel=back,
                                tag=("teammate", member.team, None, not back))
 
+    def fight_on(self, b, member, lead, foes, why, **kw):
+        """A wild creature: anyone can fend it off. TEAM can hand the fight to anyone in the party (whose team,
+        then which creature), which uses your turn unless you choose the one already out there; and if the team
+        fighting is knocked out, anyone still standing steps in. Returns (result, who finished it)."""
+        st = self.st
+        foe_first = False
+        while True:
+            result = b.fight(member.team, foes, controller=self.controller(member), party=st.party, can_call=True,
+                             foe_first=foe_first, lead=lead, **kw)
+            if result == "lose" and any(m.standing for m in st.party):
+                head = self.fmt(STORY["takes_over"], creature=b.player.mon.name)
+                member, lead = self.pick_side(b.enemy.mon, head, why + "_call",
+                                              members=[m for m in st.party if m.standing])
+                foe_first = False                      # stepping in for one that fell costs nothing
+                continue
+            if result != "call":
+                return result, member
+            out = b.player.mon if b.player.on else None
+            nxt, lead = self.pick_side(b.enemy.mon, STORY["call_who"], why + "_call")
+            same = nxt is member and (lead is None or lead is out)
+            foe_first = not same
+            if same:
+                lead = None
+            member = nxt
+
     def wild_battle(self, world, w):
         st = self.st
         told = st.here.setdefault("told", [])
@@ -695,15 +794,13 @@ class Game:
             told.append(w.mon.element)
             keeper = st.member(w.mon.element)
             key = "stranger" if keeper is None else ("yours" if keeper.is_hero else "theirs")
-            self.ui.say(world.draw, STORY["wild_note"][key].format(
-                El=R.el_name(w.mon.element), name=keeper.name if keeper else "",
-                them=PRONOUNS[keeper.data["sex"]][1] if keeper else ""))
+            self.ui.say(world.draw, STORY["wild_note"][key].format(El=R.el_name(w.mon.element)),
+                        speaker=keeper.speaker if key == "theirs" else None)   # a companion knows their own kind
         fighter, lead = self.pick_side(w.mon, self.fmt(STORY["who_wild"], creature=w.mon.name), "wild")
         b = Battle(self.ui, world.land.element, self.rng, weather=st.weather)
-        b.tip = lambda key, text: self.battle_tip(b, key, text)
+        b.tip = lambda key, **extra: self.battle_tip(b, key, **extra)
         b.open()
-        result = b.fight(fighter.team, [w.mon], controller=self.controller(fighter), wild=True, bag=st.bag,
-                         party=st.party, xp=True, lead=lead)
+        result, fighter = self.fight_on(b, fighter, lead, [w.mon], "wild", wild=True, bag=st.bag, xp=True)
         st.turns += b.stats["turns"]
         if result == "bonded":
             keeper = st.member(w.mon.element)
@@ -989,6 +1086,8 @@ class Game:
         st, ui = self.st, self.ui
         name = R.ITEMS[key]["name"].lower()
         left = n - st.add(key, n)
+        if not left:                                   # it all fitted: nothing to say
+            return
         while left:
             room = STORY["room"]
             if ui.menu(draw, [(WHITE, "  " + room["ask"].format(n=COUNT[left], what=name + ("s" if left > 1 else "")))],
@@ -1183,7 +1282,7 @@ class Game:
         ready = [m for m in members if m.standing]
         if len(ready) <= 1:
             return (ready or members)[0]
-        return choose.master(self.ui, members, foe, head, party=self.st.party, wild=why == "wild",
+        return choose.master(self.ui, members, foe, head, party=self.st.party, wild=why.startswith("wild"),
                              tag=("trainer", members, foe, why))
 
     def controller(self, member):
@@ -1212,19 +1311,20 @@ class Game:
             fighter, lead = self.pick_side(lord_team[0], self.fmt(STORY["who_lord"], **extra), "lord")
         while True:
             b = Battle(ui, lord_el, self.rng, weather=st.weather)
-            b.tip = lambda key, text, b=b: self.battle_tip(b, key, text)
+            b.tip = lambda key, b=b, **extra: self.battle_tip(b, key, **extra)
             b.open()
             for m in lord_team:
                 m.restore()
             result = b.fight(fighter.team, lord_team, controller=self.controller(fighter), foe_owner=lord["name"],
-                             bag=None if self.trial else st.bag, party=st.party, xp=not self.trial, lead=lead)
+                             bag=None if self.trial else st.bag, party=st.party, xp=not self.trial, lead=lead,
+                             duel=True)               # a duel: whoever takes it on fights it alone
             st.turns += b.stats["turns"]
             if result == "win":
                 break
             st.losses += 1
-            self.play("lord_wins", battle=b, speakers={"lord": lord_sp}, **extra)
+            b.say(lord["wins"], speaker=lord_sp, wait=True)
             if world is not None and st.stage > 1:
-                self.battle_tip(b, "west", STORY["tips"]["west"])
+                self.battle_tip(b, "west")
             b.close()
             st.rest()
             fighter, lead = st.me, None
@@ -1234,7 +1334,8 @@ class Game:
             pick = self.ui.menu(stg.draw, [(WHITE, "  %s is still in the way." % lord["name"])],
                                 [[(WHITE, c)] for c in choices], cols=1, tag=("after_loss", choices))
             if pick == 1:
-                fighter, lead = self.pick_side(lord_team[0], "Who takes on %s?" % lord["name"], "lord", members=st.allies)
+                fighter, lead = self.pick_side(lord_team[0], self.fmt(STORY["who_lord"], **extra), "lord",
+                                               members=st.allies)
                 ui.say(stg.draw, self.fmt(STORY["ally_offers"][0][1], **extra), speaker=fighter.speaker)
             elif world is not None:
                 return False
@@ -1249,7 +1350,10 @@ class Game:
             self.play("win_by_ally", battle=b, speakers={"lord": lord_sp}, ally=fighter.name,
                       ally_they=PRONOUNS[fighter.data["sex"]][0], ally_s="s", **extra)
         self.play("tell_quest", battle=b, **extra)
+        if st.allies:
+            self.play("tell_quest_ally", battle=b, speakers={"ally": st.allies[-1].speaker}, **extra)
         b.say(lord["join"], speaker=lord_sp, wait=True)
+        b.say(lord["motive"], speaker=lord_sp, wait=True)   # and they saw who was among the six
         sound.fx("fanfare")
         b.banner = (self.fmt(STORY["joined"], **extra), (255, 200, 90))
         for _ in range(3):
@@ -1260,30 +1364,24 @@ class Game:
         hint = STORY["lord_hints"].get(str(i))
         if hint:
             b.say(self.fmt(hint[1], **extra), speaker=lord_sp, wait=True)
-        if not self.trial:
-            gift = STORY["gifts"][lord_el]
-            b.say(self.fmt(STORY["gift_joins"], lord=lord["name"], gift=gift[0].lower(), what=gift[1]), wait=True)
-            left = R.TEAM_MAX - len(lord_team)
-            b.say(STORY["joins_kind" if left else "joins_kind_full"].format(
-                El=R.el_name(lord_el), land=lord["land"], lord=lord["name"], left=COUNT[left]), wait=True)
         st.party.append(S.Member(lord_el, lord_team))   # (their pack joins yours, too)
         coins = 30 + 10 * i
-        if not self.trial:                             # they pool what they have: a gift that suits them, and money
+        if not self.trial:                             # their talent, then they pool what they have: a gift that suits them, and money
+            b.say(self.fmt(STORY["gift_say"][lord_el], **extra), speaker=lord_sp, wait=True)
             pool = STORY["pool"][lord_el]
             b.say(self.fmt(pool["say"], **extra), speaker=lord_sp, wait=True)
             items = pool.get("items", {})
             worth = sum(R.ITEMS[k]["price"] * n for k, n in items.items())
             coins = max(10, coins - worth)             # a gift comes out of the money, not on top of it
-            if items:
-                b.say(STORY["pool_adds"].format(lord=lord["name"], what=pool["what"], coins=coins), wait=True)
-                for k, n in items.items():
-                    self.take_in(b.draw, k, n)
-            else:
-                b.say(STORY["pool_adds_money"].format(lord=lord["name"], coins=coins), wait=True)
-            key, n = "lure_%s_2" % lord_el, 3          # three Sweet lures, for their land's creatures
-            b.say(STORY["joins_lures"].format(lord=lord["name"], El=R.el_name(lord_el), land=lord["land"]), wait=True)
-            self.take_in(b.draw, key, n)
-            b.say(STORY["pool_room"].format(n=st.slots), wait=True)
+            left = R.TEAM_MAX - len(lord_team)         # the wild creatures here will follow them now
+            b.say(STORY["joins_kind" if left else "joins_kind_full"].format(El=R.el_name(lord_el), left=COUNT[left]),
+                  speaker=lord_sp, wait=True)
+            items = dict(items, **{"lure_%s_2" % lord_el: 3})     # and three Sweet lures, for their land's creatures
+            what = pool.get("what", []) + [STORY["pool_lures"].format(El=R.el_name(lord_el)), "%d coins" % coins]
+            b.say(STORY["pool_adds"].format(lord=lord["name"], what=", ".join(what[:-1]) + " and " + what[-1],
+                                            n=st.slots), wait=True)
+            for k, n in items.items():                 # (if the satchel is full, you choose what to throw out)
+                self.take_in(b.draw, k, n)
         b.close()
         st.coins += coins
         st.rest()
@@ -1347,7 +1445,11 @@ class Game:
             st = self.st
             st.stage = st.reached = 6
             st.climbing, st.floor = True, 0
-            self.play("citadel_intro", stage=Stage(ui, "title"))
+            if st.allies:
+                self.play("citadel_intro", stage=Stage(ui, "title"),
+                          speakers=dict(ally=st.allies[-1].speaker, ally2=st.allies[0].speaker))
+            else:
+                self.play([e for e in STORY["citadel_intro"] if e[0] not in ("ally", "ally2")], stage=Stage(ui, "title"))
         while self.st.floor < 6:
             st = self.st
             k = st.floor
@@ -1389,7 +1491,7 @@ class Game:
         hall.show(("trainer", self.hero_data["look"]))
         t = STORY["breather"]
         if last:
-            ui.say(hall.draw, self.fmt(t["last"]))
+            ui.say(hall.draw, self.fmt(t["last"]), speaker=st.allies[-1].speaker if st.allies else None)
         opts = [t["satchel"], t["heal"], t["teams"], t["go_last"] if last else t["go"]]
         sel = 3
         while True:
@@ -1445,6 +1547,14 @@ class Game:
                 lead = None
             member = nxt
 
+    @staticmethod
+    def nem_pronouns(ally):
+        """{nem_they} and the rest for a companion's old friend (the same sex as they are)."""
+        out = {}
+        for k, v in zip(("they", "them", "their"), PRONOUNS[ally.data["sex"]]):
+            out["nem_" + k], out["Nem_" + k] = v, v.capitalize()
+        return out
+
     def floor(self, k, cfg):
         st, ui = self.st, self.ui
         ally = st.party[k + 1]
@@ -1453,7 +1563,7 @@ class Game:
         beater = R.beater_of(ally.element)
         extra = dict(floor=k + 1, ally=ally.name, nemesis=nem["name"], nem_first=nem["first"],
                      element=R.el_name(ally.element), beater=R.el_name(beater), Beater=R.el_name(beater),
-                     creature=ally.team[0].name)
+                     creature=ally.team[0].name, **self.nem_pronouns(ally))
         speakers = {"ally": ally.speaker, "nemesis": nem_sp}
         size = 1 if self.trial else cfg["nemesis_sizes"][k]
         team = R.make_team(ally.element, cfg["nemesis_level"], 5, "shadow")
@@ -1507,7 +1617,7 @@ class Game:
         else:                                          # each ally takes it in their own way
             lines = STORY["sixth_reveal_floor"].get(str(k + 1))
             self.play(lines if lines else "sixth_reveal_later", battle=b, speakers=speakers, **extra)
-        b.say(self.fmt(STORY["sixth_hint"], **extra), wait=True)
+        b.say(self.fmt(STORY["sixth_hint"], **extra), speaker=ally.speaker, wait=True)
         choice, lead = self.pick_side(sixth, self.fmt(
             STORY["choose_sender"], enemy=sixth.name, enemy_element=R.el_name(sixth.element)), "citadel")
         if not self.face(b, sixth, nem["first"], member=choice, lead=lead):
@@ -1516,7 +1626,7 @@ class Game:
         hint = STORY["floor_hints"].get(str(k))       # something noticed on the way up
         if hint and not self.trial:
             b.say(self.fmt(hint[1], **extra), speaker=speakers[hint[0]], wait=True)
-        self.play("floor_clear", battle=b, **extra)
+        self.play(STORY["floor_clear"][ally.element], battle=b, speakers=speakers, **extra)   # a word about their old friend
         b.close()
         return True
 
@@ -1564,8 +1674,8 @@ class Game:
         t = STORY["floor_map"]
         loose, wisps = [c for c in sc.loose], sc.wisps
         who = ally.speaker
-        ui.say(sc.draw, self.fmt(t["lead"], **extra), speaker=who)
-        ui.say(sc.draw, self.fmt(t["arrive"][ally.element], **extra), speaker=who)
+        ui.say(sc.draw, self.fmt(t["arrive"][ally.element], **extra), speaker=who)    # they know whose floor it is...
+        ui.say(sc.draw, self.fmt(t["lead"], **extra), speaker=who)                    # ...and so they go first
         if "floor_powers" not in st.tips:              # the first floor you walk: how it works
             st.tips.append("floor_powers")
             for line in t["powers"]:
@@ -1573,7 +1683,7 @@ class Game:
         if loose:
             ui.say(sc.draw, self.fmt(t["loose"], n=t["numbers"][str(len(loose))], **extra), speaker=who)
         if wisps:
-            ui.say(sc.draw, self.fmt(t["wisps"], **extra), speaker=who)
+            ui.say(sc.draw, self.fmt(t["wisps"][ally.element], **extra), speaker=who)
         while True:
             ev = sc.run()
             while ev:
@@ -1750,9 +1860,8 @@ class Game:
             b.send_player(first, ("Go, %s!" if choice.is_hero else choice.name + " sends in %s!") % first.name)
         lines = STORY["hybrid_reveal"]
         natures = dict(nature_a=R.el_name(hybrid.forms[0]), nature_b=R.el_name(hybrid.forms[1]))
-        b.say(self.fmt(lines[0][1], **natures), wait=True)
-        b.morph_enemy(hybrid.best_form(first.element))
-        for who, text in lines[1:]:
+        b.morph_enemy(hybrid.best_form(first.element))    # it changes before your eyes, and you say what you see
+        for who, text in lines:
             b.say(self.fmt(text, **natures), speaker=self.speaker(who, **speakers), wait=True)
         if st.allies:
             b.say(self.fmt(STORY["final_ally_cheer"][0][1]), speaker=st.allies[-1].speaker, wait=True)
@@ -1920,7 +2029,8 @@ class Game:
             sound.music("road")
             stg = Stage(self.ui, hero)
             self.play("trial_start", stage=stg)
-            self.play("hero_intro", stage=stg)
+            for key in ("hero_intro", "news_still", "news"):     # the news, told over still pictures
+                self.play(key, stage=stg)
             self.lord_encounter(0, st.order[0])
             st.party[1].team = [R.make_mon(st.order[0], level=cfg["hero_level"])]
             for el in st.order[1:]:
@@ -1944,7 +2054,7 @@ class Game:
         if intro:
             stg = Stage(self.ui, self.st.hero)
             self.play("hero_intro", stage=stg)
-            self.play("home", stage=stg)
+            self.news = True                           # the news comes to you at home, on the map
         while True:
             self.explore()
             if self.citadel():

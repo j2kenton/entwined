@@ -252,8 +252,9 @@ class RobotUI(UI):
                 return min(soft, key=lambda ca: R.expected(p, e, ca[1]))[0]
         # a much weaker creature leads only to earn its share: swap in someone who can win
         stronger = [m for m in b.team if m.alive and m is not p and m.level >= p.level + 2]
-        if cell("team") and stronger and p.level + 2 <= e.level and (b.wild or p.ratio < 0.5):
-            return cell("team")
+        swap = cell("team") or cell("call")          # (with companions along, TEAM can hand the fight over too)
+        if swap and stronger and p.level + 2 <= e.level and (b.wild or p.ratio < 0.5):
+            return swap
         want = R.choose_ai(p, e, r, careful=True)
         for c, a in acts.items():
             if a[0] == "move" and a[1] is want:
@@ -368,6 +369,7 @@ def run_journey(hero, scale, seed, limit=40_000_000):
     g.journal = S.Journal(path)
     g.setup(S.State(hero))
     g.play("hero_intro", stage=Stage(ui, hero))
+    g.news = True                                # as a new journey does: the news reaches you at home
     while g.st.reached <= 2:                     # home and the first two lands
         g.land_loop()
     note("reloading from the save file at stage", g.st.stage)

@@ -587,6 +587,22 @@ def paint_land(land, S, navigator, gate_open):
 walker = tiles.walker
 item_sprite = tiles.item_sprite
 
+DUSK = ((46, 32, 92), 0.5)               # the evening light: everything leans towards this, this far
+_tinted = {}
+
+
+def tint(cv, light):
+    """Light a picture differently (dusk, say). Each colour always becomes the same one, so it adds no new shades."""
+    colour, k = light
+    done = _tinted.setdefault(light, {})
+    for row in cv.px:
+        for i, c in enumerate(row):
+            if c is not None:
+                t = done.get(c)
+                if t is None:
+                    t = done[c] = mix(c, colour, k)
+                row[i] = t
+
 
 class Wild:
     def __init__(self, x, y, mon):
@@ -616,6 +632,7 @@ class World:
         self.wild = []
         self.picked = set(tuple(p) for p in picked)
         self.banner = 60                    # frames to show the land's name for
+        self.light = None                   # a different light over everything (DUSK), or None for day
         self.pilot = None                   # tests: a function (world) -> key
         self.followers = []                 # companions' looks, in the order they follow you
         self.trail = [(self.x, self.y)]     # tiles you've just left, newest last (each follower takes one)
@@ -673,9 +690,8 @@ class World:
         return None
 
     # ----- drawing --------------------------------------------------------
-    def draw(self):
-        S = self.S
-        tick = self.ui.tick
+    def view(self):
+        """Where you're drawn (in tiles, between two while moving) and the corner of the view, in pixels."""
         fx, fy = float(self.x), float(self.y)
         if self.slide:
             ox, oy, left = self.slide
@@ -683,7 +699,13 @@ class World:
             fx, fy = self.x + (ox - self.x) * t, self.y + (oy - self.y) * t
         cam_x = max(0, min(MW * T - VIEW_W, fx * T + T / 2 - VIEW_W / 2))
         cam_y = max(0, min(MH * T - VIEW_H, fy * T + T / 2 - VIEW_H / 2))
-        x0, y0 = int(round(cam_x * S)), int(round(cam_y * S))
+        return fx, fy, int(round(cam_x * self.S)), int(round(cam_y * self.S))
+
+    def draw(self, lit=True):
+        """The view. lit=False leaves out the light (for someone drawing more on top first)."""
+        S = self.S
+        tick = self.ui.tick
+        fx, fy, x0, y0 = self.view()
         cv = Canvas.__new__(Canvas)
         cv.S, cv.lw, cv.lh = S, VIEW_W, VIEW_H
         cv.w, cv.h = int(VIEW_W * S), int(VIEW_H * S)
@@ -716,6 +738,8 @@ class World:
             w = mini_width(name)
             cv.rect(2, 2, 6 + w, 10, (20, 16, 30))
             draw_mini(cv, 4, 4, name, (255, 230, 170))
+        if lit and self.light:
+            tint(cv, self.light)
         return cv
 
     title = ""

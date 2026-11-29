@@ -17,16 +17,9 @@
   "hero_intro": [
     [
       "narr",
-      "You are {hero} of {land}. This spring you were to marry {sweetheart}.",
+      "You are {hero} of {land}. This spring you were to marry {sweetheart}, Master of the Citadel.",
       [
         "hero",
-        "sweetheart"
-      ]
-    ],
-    [
-      "narr",
-      "{sweetheart} worked {sw_their} way up to become Master of the Citadel.",
-      [
         "sweetheart"
       ]
     ],
@@ -36,37 +29,42 @@
       [
         "sweetheart"
       ]
-    ],
+    ]
+  ],
+  "news_still": [
     [
       "narr",
-      "Then word came down the road at dusk: six Masters who answer to nobody now hold the Citadel - and {sweetheart}!",
+      "At dusk, a messenger comes running down the road from the Citadel, grey with dust.",
       [
         "hero"
       ]
-    ],
+    ]
+  ],
+  "news": [
+    ["@arrive", "messenger"],
+    ["messenger", "{hero}! I've run all the way from the Citadel. It's fallen!"],
+    ["messenger", "Six Masters hold it, and they answer to nobody. And {sweetheart}'s still in there."],
+    ["hero", "Who are they?"],
+    ["messenger", "The one leading them is a {element}master. From round here, they say."],
     [
       "narr",
-      "You know who leads them. You taught {nem_first} to hold out {nem_their} first lure.",
+      "You know who that is. You taught {nem_first} to hold out {nem_their} first lure.",
       [
         "hero",
         "nemesis"
       ]
     ],
+    ["messenger", "I can't stop. There are others who need to hear it."],
+    ["@leave", "messenger"],
     [
-      "narr",
-      "Five lands lie between {land} and the Citadel. Each has a Master of its own, and none of them lets a stranger through without a fight.",
-      [
-        "hero"
-      ]
-    ],
-    [
-      "narr",
-      "You set out, with {creature} at your side.",
+      "hero",
+      "Five lands between us and the Citadel, {creature}. A Master in every one, and not one of them lets a stranger through without a fight.",
       [
         "hero",
         "creature"
       ]
-    ]
+    ],
+    ["hero", "We leave at first light."]
   ],
   "land_enter": [
     [
@@ -78,12 +76,6 @@
     [
       "narr",
       "{master} {lord} steps into the road!"
-    ]
-  ],
-  "lord_wins": [
-    [
-      "lord",
-      "Not today. Come back when you're stronger."
     ]
   ],
   "ally_offers": [
@@ -115,8 +107,14 @@
   ],
   "tell_quest": [
     [
-      "narr",
-      "You tell {lord} that the Citadel has been taken, and its Master with it."
+      "hero",
+      "I'm not here for your land, {lord}. The Citadel's been taken. Six Masters hold it, and {sweetheart}, its Master, is in there with them. I'm going to get {sw_them} out."
+    ]
+  ],
+  "tell_quest_ally": [
+    [
+      "ally",
+      "We all are."
     ]
   ],
   "joined": "{LORD} JOINS YOU!",
@@ -145,22 +143,22 @@
       "The Citadel stands on the lip of the Rift. Up here the creatures won't settle. They feel it too."
     ],
     [
-      "narr",
-      "Its gates stand open. Nothing is broken. Nothing is burned."
+      "ally",
+      "The gates are open. Look at them: not a scorch mark, not a splinter."
+    ],
+    [
+      "ally2",
+      "Six of them. I'll wager they've taken a floor each, and {nem_first} the top."
     ],
     [
       "hero",
       "Once we're inside, there's no resting. Whatever hurts us on one floor, we carry to the next."
-    ],
-    [
-      "narr",
-      "Each of the six holds a floor."
     ]
   ],
   "floor_enter": [
     [
       "narr",
-      "Floor {floor}. {nemesis} is waiting somewhere up ahead, at the stairs."
+      "Floor {floor}."
     ]
   ],
   "ally_claims": [
@@ -222,12 +220,32 @@
     ]
   ],
   "choose_sender": "Who faces {enemy} ({enemy_element})?",
-  "floor_clear": [
-    [
-      "narr",
-      "Floor {floor} is clear. There's no time to rest."
+  "floor_clear": {
+    "wave": [
+      ["ally", "{nem_first} always beat me to the horizon. Not today."],
+      ["ally", "Come on. There's no time to rest."]
+    ],
+    "flame": [
+      ["ally", "{nem_first} and I learned at the same forge. {Nem_they} was always the better smith. I never told {nem_them} that."],
+      ["ally", "...Let's keep moving."]
+    ],
+    "root": [
+      ["ally", "Little {ally}. {Nem_they}'s called me that since we were small. It still gets under my skin."],
+      ["ally", "Come on, before {nem_they} gets back up."]
+    ],
+    "breeze": [
+      ["ally", "{nem_first} always said I ran because I couldn't stand and fight. Well. I stood."],
+      ["ally", "Now let's run. No time to rest!"]
+    ],
+    "soil": [
+      ["ally", "{nem_first} and I built a wall together, once. Took all summer. It's still standing."],
+      ["ally", "Come on."]
+    ],
+    "lightning": [
+      ["ally", "{nem_first} taught me to count from the flash to the thunder, to tell how far off a storm was. {Nem_they}'s a long way off now."],
+      ["ally", "Come on, no time to rest!"]
     ]
-  ],
+  },
   "floor_lost": [
     [
       "narr",
@@ -304,10 +322,6 @@
       "@shadow",
       "sweetheart",
       false
-    ],
-    [
-      "narr",
-      "You come closer. It isn't {nem_first}."
     ],
     [
       "hero",
@@ -394,12 +408,12 @@
   ],
   "hybrid_reveal": [
     [
-      "narr",
-      "{hybrid} ripples, and its whole body changes. Half of it is {nature_a}; half is {nature_b}."
+      "hero",
+      "It's changing! Half {nature_a}, half {nature_b}... both at once?"
     ],
     [
       "nemesis",
-      "The others each brought a creature of another nature. I went further. This is one creature with two natures in it."
+      "The others each brought a creature of another nature. I went further. One creature, two natures."
     ],
     [
       "nemesis",
@@ -460,11 +474,11 @@
     ],
     [
       "hero",
-      "It's over, {nem_first}. A sixth creature, every one of you, and never one of your own nature."
+      "It's over, {nem_first}."
     ],
     [
       "hero",
-      "How? How did you get them to follow you?"
+      "Every one of you had a sixth creature, and not one of them your own nature. How? How did you get them to follow you?"
     ],
     [
       "@walk",
@@ -642,8 +656,8 @@
       ]
     ],
     [
-      "narr",
-      "It's done. Your companions turn for the stairs, and you with them."
+      "ally",
+      "It's done. Come on, {hero}. Let's go home."
     ],
     [
       "@stop",
@@ -671,10 +685,6 @@
           2
         ]
       ]
-    ],
-    [
-      "narr",
-      "You turn, and walk back to {sw_them}."
     ],
     [
       "@face",
@@ -708,35 +718,85 @@
   },
   "home": [
     [
-      "narr",
-      "But first, one last walk through {land}."
+      "hero",
+      "Before we go, {creature}: we'll need more than the two of us. There are wild {element} creatures out in the long growth. Let's see who'll come along.",
+      [
+        "hero",
+        "creature"
+      ]
     ],
     [
       "narr",
-      "The inn will see to your creatures. The market sells what a traveller needs. And in the long growth off the road, there are wild {element} creatures who might yet come with you."
-    ],
-    [
-      "narr",
-      "(Press M at any time to look over your creatures, your satchel and your coins.)"
+      "(Rest at the inn to heal your creatures and save your journey. Press M at any time for the map, your creatures and your satchel.)"
     ]
   ],
   "folk": {
+    "names": {
+      "wave": ["NET MENDER", "FERRY HAND"],
+      "flame": ["SMELTER", "CHARCOAL BURNER"],
+      "root": ["FORAGER", "WOODCUTTER"],
+      "breeze": ["ROPE MAKER", "KITE FLIER"],
+      "soil": ["QUARRIER", "POTTER"],
+      "lightning": ["HERDER", "STORM WATCHER"]
+    },
     "home": [
-      "One creature won't get you far. The wild ones out in the long growth trust a {element} hand, and they trust it sooner once they're tired.",
-      "Five's the most anyone keeps. My uncle tried for six. We don't talk about the barn."
+      [
+        ["folk", "I heard the news. You're going after them, aren't you?"],
+        ["hero", "Somebody has to."],
+        ["folk", "Then don't go with one creature. The wild ones out in the long growth trust a {element} hand, and they trust it sooner once they're tired."]
+      ],
+      [
+        ["folk", "Five's the most anyone keeps. My uncle tried for six."],
+        ["hero", "What happened?"],
+        ["folk", "We don't talk about the barn."]
+      ]
     ],
-    "away": [
-      "Everything that lives here is {land_element} through and through. They'll fight you, stranger. They'll never follow you.",
-      "Now and then a {element} creature strays over the border. Lost, mostly. It might be glad of a familiar face.",
-      "Six strangers came through last month, bound for the Citadel. Our creatures hit them with everything. It was like hitting a wall."
+    "away": {
+      "wave": [
+        ["folk", "Six of them came through last month, bound for the Citadel. Our creatures went for them at the landing, same as they'd go for anyone."],
+        ["hero", "And?"],
+        ["folk", "Came back with their tails down, every one. Never seen that before."]
+      ],
+      "flame": [
+        ["folk", "Six strangers came over the pass last month. Our creatures threw everything they had at them."],
+        ["hero", "What happened?"],
+        ["folk", "Nothing. It was like throwing sparks at a wall."]
+      ],
+      "root": [
+        ["folk", "See the dead trees along the road? That's where six strangers walked, last month. Nothing burned. Things just withered as they passed."]
+      ],
+      "breeze": [
+        ["folk", "Six of them crossed the rope bridges last month, in a wind that should have had them off. Not one of them so much as held on."]
+      ],
+      "soil": [
+        ["folk", "Six of them came down the canyon last month. {lord}'s kept the road shut ever since."],
+        ["hero", "Why?"],
+        ["folk", "Ask {lord_them}. {Lord_they} hasn't said a word about it."]
+      ],
+      "lightning": [
+        ["folk", "Six of them crossed the plateau last month, in the worst storm of the year. Not one bolt came near them."],
+        ["hero", "Lucky."],
+        ["folk", "Nobody's that lucky up here."]
+      ]
+    },
+    "master": [
+      ["folk", "Heading east? Then you'll meet {lord}. Not at the gate, mind: {lord_they} steps out on the road when you least expect it."],
+      ["hero", "And if I beat {lord_them}?"],
+      ["folk", "Then the road's yours. Stay in town till you're ready, though. Nobody will trouble you here."]
     ],
-    "master": "Stay by the inn and the stall and nobody will trouble you. Go on east, and sooner or later {lord} steps out to meet you. Nobody crosses {land} without beating {lord_them}.",
-    "master_gone": "{lord} is travelling with you? Then the road east is yours."
+    "master_gone": "{lord}'s travelling with you? Then the road east is yours. Never thought I'd see the day."
   },
-  "sign": "{land}. Travellers: the town is safe ground. East of it, {master} {lord} challenges all comers. Nobody crosses without beating {lord_them}.",
+  "sign": {
+    "wave": "{land}. Mind the tide on the causeways. Fish fresh every morning at the market.",
+    "flame": "{land}. Keep to the road. The black rock is hotter than it looks.",
+    "root": "{land}. Stay on the path. The path stays where it likes.",
+    "breeze": "{land}. One at a time on the rope bridges. No exceptions.",
+    "soil": "{land}. Falling rock. Don't stand under it. (The Quarriers)",
+    "lightning": "{land}. When the hair on your arms stands up, lie down."
+  },
   "inn_done": "Morning. Your creatures are rested, and the journey is saved.",
   "market_ask": "What'll it be, traveller?",
-  "market_full": "You've no room for that. Your satchel holds eight bundles of three.",
+  "market_full": "You've no room for that. Your satchel's full.",
   "market_poor": "You haven't the coins for that. Masters pay up when you beat them, and I buy any herbs or Rift shards you find.",
   "found": {
     "herb": "A fragrant herb, growing wild.",
@@ -755,9 +815,9 @@
     "wave": "Rain on the way. Wave moves will hit harder today.",
     "flame": "A dry, hot wind. Flame moves will hit harder today.",
     "root": "Warm and damp. Growing weather: Root moves will hit harder today.",
-    "breeze": "Gusts all day. Breeze moves will hit harder.",
+    "breeze": "Gusts all day. Breeze moves will hit harder today.",
     "soil": "Dust hanging in the air. Soil moves will hit harder today.",
-    "lightning": "There's a storm building. Lightning moves will hit harder."
+    "lightning": "There's a storm building. Lightning moves will hit harder today."
   },
   "blackout": "Your creatures can't go on. You carry them back to where you last rested.",
   "bonded": "{creature} joins your team.",
@@ -815,7 +875,14 @@
       "Reads the day's weather, and which nature it favours."
     ]
   },
-  "gift_joins": "{lord} is a {gift}. {what}",
+  "gift_say": {
+    "wave": "And I find ways through that most people walk straight past. Keep your eyes open, and I'll show you.",
+    "flame": "I'm a smith by trade. Bring me two Rift shards and a fire, and I'll forge you a charm.",
+    "root": "Any herb we find on the way, I'll brew into a remedy. Leave them to me.",
+    "breeze": "And nobody's jumping out on us again. Not with me watching the road.",
+    "soil": "I make camp. Anywhere, once in each land. Ask, when you need it.",
+    "lightning": "Oh, and I read the weather! Every morning I'll tell you which nature the day favours. It matters, trust me."
+  },
   "camp_self": "You find a sheltered hollow and build a fire. Everyone rests, and your journey so far is remembered.",
   "forge_self": "You work two shards over the fire until they run together. A charm.",
   "quit": {
@@ -832,7 +899,7 @@
   },
   "bonded_ally": "{creature} goes to {trainer}'s side.",
   "who_wild": "Who takes on the wild {creature}?",
-  "who_lord": "Who takes on {lord}?",
+  "who_lord": "Who takes on {lord}? It's a duel: one of you, alone.",
   "ready": {
     "no": "{hero}, I'll say it plainly. I don't think we're ready for that place. Not yet.",
     "maybe": "{hero}, before we go in. A few things.",
@@ -855,7 +922,7 @@
     "heal": "A healing touch",
     "teams": "Look over the teams",
     "go": "Climb on",
-    "last": "This is the last stair. Above is the roof, and {nem_first}: the final fight. There's no coming back down to get ready, so do it now.",
+    "last": "That's the roof up there, {hero}, and {nem_first} on it. Whatever we need to do to get ready, we do it here. There'll be no coming back down.",
     "ask_last": "Last chance before the roof. See to the creatures?",
     "go_last": "Climb to the roof"
   },
@@ -970,21 +1037,21 @@
   "wild_note": {
     "stranger": "A wild {El} creature. It'll fight, but it won't follow anyone travelling with you.",
     "yours": "A wild {El} creature: your kind. Wear it down, and it might take a lure.",
-    "theirs": "A wild {El} creature: one of {name}'s kind. Wear it down, and it might take a lure from {them}."
+    "theirs": "That one's {El}, like me! Wear it down, and I'll hold out a lure."
   },
   "lure_mine": "Here, let me. It's one of mine.",
-  "joins_kind": "The {El} creatures of {land} have someone to follow now. {lord} has room for {left} more.",
-  "joins_kind_full": "The {El} creatures of {land} have someone to follow now, though {lord} already keeps five.",
-  "sign_open": "{land}. The road east is open, by {master} {lord}'s word.",
-  "sign_home": "{land}. East: the border. Every land beyond has a Master of its own, and nobody crosses a land without beating its Master.",
-  "arrive": "{land}. The town ahead is safe ground. Somewhere east of it, {master} {lord} will step into the road, and nobody leaves {land} without beating {lord_them}.",
+  "joins_kind": "The wild creatures out there are {El}, like me. Wear one down, and it might come to me. I've room for {left} more.",
+  "joins_kind_full": "The wild creatures out there are {El}, like me. They'd come to me, if I'd room, but I keep five already.",
+  "sign_open": "Someone has chalked underneath: \"{LORD} LOST!\"",
+  "sign_home": "Five lands east: the Citadel.",
+  "arrive": "{land}. {master} {lord}'s land. Somewhere past the town, {lord_they}'ll step into the road, and nobody gets by without beating {lord_them}. Best rest up in town first.",
+  "arrive_ally": "{land}. That's {master} {lord}'s. {Lord_they}'ll be out on the road somewhere past the town, and won't let us by without a fight. We'd best rest up in town first.",
   "ally_out_answer": [
     [
       "nemesis",
       "A pity, {ally}. I wanted it to be you. Send me whoever you have left, then."
     ]
   ],
-  "joins_lures": "{lord} adds three Sweet {El} lures, for the creatures of {land}.",
   "room": {
     "ask": "Your satchel is full: {n} {what} won't fit. Throw something out to make room?",
     "throw": "Throw something out",
@@ -1005,10 +1072,17 @@
     "training": "Only creatures that take part in a fight grow stronger from it. To train one up, send it in first.",
     "west": "The road west is always open. You can go back to an earlier land to train, and come back stronger."
   },
+  "tips_ally": {
+    "touch": "One of ours is out cold. Each of us can bring one back with a healing touch, twice between rests: M, then Healing touch.",
+    "lure": "{creature}'s tiring! Now's your chance: hold out a lure. It's in the SATCHEL.",
+    "team": "{creature}'s in a bad way. Swap in someone fresh with TEAM. It'll cost you a turn, mind.",
+    "training": "Only the ones that fight learn anything from it. If you want to bring one on, send it in first.",
+    "west": "The road back west is always open. We could go back and train, and try again stronger."
+  },
   "floor_saved_first": "Your journey is saved at the start of every floor. If a floor beats you, you can take it on again from here.",
   "floor_saved": "Your journey is saved.",
   "sixth_banner": "One more - {Beater}!",
-  "sixth_hint": "A {Beater} creature: strong against {element}, so {ally}'s team is at a disadvantage. Anyone can face this one: choose who suits it.",
+  "sixth_hint": "My team would be fighting uphill against that one. It's anybody's: send whoever suits it best.",
   "sixth_reveal_floor": {
     "2": [
       [
@@ -1070,8 +1144,15 @@
       "3": "three",
       "4": "four"
     },
-    "loose": "And {nem_first} has let {n} of their creatures loose up here. If one sees you, it attacks. Keep out of their sight, or take them on one at a time.",
-    "wisps": "See those little whirlwinds riding the gusts? If one catches you, it'll throw you back to the last doorway.",
+    "loose": "And {nem_first} has let {n} of {nem_their} creatures loose up here. If one sees you, it attacks. Keep out of their sight, or take them on one at a time.",
+    "wisps": {
+      "breeze": "See those little whirlwinds riding the gusts? If one catches you, it'll throw you back to the last doorway.",
+      "wave": "Mind the whirlpools drifting on the currents. Get caught in one and it'll spit you out back at the last doorway.",
+      "flame": "Keep clear of those drifting embers. One in the face, and you'll be back at the last doorway before you know it.",
+      "root": "Mind the seed-puffs floating about. Walk into one and you'll be sneezing your way back to the last doorway.",
+      "soil": "See the dust devils? Get caught in one and it'll whirl you right back to the last doorway.",
+      "lightning": "Sparks, drifting in the dark. Touch one and you'll jump all the way back to the last doorway."
+    },
     "goal": "{nem_first} waits at the stairs up.",
     "loose_left": "Loose on this floor: {n} of {nem_first}'s creatures. Red floor: where they're looking.",
     "loose_none": "None of the Master's creatures are loose any more.",
@@ -1240,26 +1321,26 @@
       "sink": "The water goes still and deep under you. You swim back to the doorway.",
       "fall": "The floor gives way! You climb out and back to the doorway."
     },
-    "lead": "This is {nem_first}'s floor, and I know {nem_first} better than any of you. I'll go first. Stay close, and follow my lead."
+    "lead": "This is {nem_first}'s floor, then, and nobody knows {nem_them} like I do. {Nem_they}'ll be waiting at the stairs up. I'll go first: stay close, and follow my lead."
   },
   "pool": {
     "wave": {
       "say": "If we're sailing together, we share the hold. Here's my purse. Spend it well."
     },
     "flame": {
-      "say": "Charms are my trade. Take this one, and a couple of shards: I'll forge you more.",
+      "say": "Here: a charm I made earlier, and a couple of shards towards the next.",
       "items": {
         "charm": 1,
         "shard": 2
       },
-      "what": "a Charm, two Rift shards,"
+      "what": ["a Charm", "two Rift shards"]
     },
     "root": {
       "say": "If we're doing this together, we'd best pool what we have. Here: I brewed these myself.",
       "items": {
         "remedy": 3
       },
-      "what": "three Remedies, brewed herself,"
+      "what": ["three Remedies"]
     },
     "breeze": {
       "say": "I travel light. But what I have is yours."
@@ -1269,17 +1350,16 @@
       "items": {
         "elixir": 1
       },
-      "what": "an Elixir"
+      "what": ["an Elixir"]
     },
     "lightning": {
       "say": "Storms drain you dry. These put the spark back.",
       "items": {
         "tonic": 2
       },
-      "what": "two Tonics"
+      "what": ["two Tonics"]
     }
   },
-  "pool_adds": "{lord} adds {what} and {coins} coins to the purse.",
-  "pool_adds_money": "{lord} adds {coins} coins to the purse.",
-  "pool_room": "Between your packs, you can carry {n} bundles now."
+  "pool_adds": "{lord} adds {what}. Between your packs, you can carry {n} bundles now.",
+  "pool_lures": "three Sweet {El} lures"
 }

@@ -23,7 +23,6 @@ HEAL_SPARKS = [(150, 255, 170), (255, 255, 255), (110, 220, 140)]
 BOND_SPARKS = [(255, 170, 200), (255, 220, 235), (255, 255, 255), (255, 120, 170)]
 
 
-_TIPS = None              # the tips' words, read once
 
 
 def el_colour(element):
@@ -91,7 +90,7 @@ class Battle:
         self.enemy, self.player = Side(True), Side(False)
         self.parts = []
         self.lines = []           # [points, colour, frames left, thickness]
-        self.tip = None           # the story's way of giving a tip, once a journey: tip(key, text)
+        self.tip = None           # the story's way of giving a tip, once a journey: tip(key, creature=name)
         self.texts = []           # [x, y, text, colour, frames left, rise]
         self.shake = 0
         self.reveal = 1.0
@@ -102,6 +101,7 @@ class Battle:
         self.team, self.foes, self.wild, self.bag, self.party = [], [], False, None, None
         self.fought = []             # your creatures that have faced the foe now out
         self.can_call = False        # may a companion be called in mid-fight?
+        self.duel = False            # a land's Master: nobody else can step in
         self.reset_stats()
 
     def reset_stats(self):
@@ -592,7 +592,8 @@ class Battle:
                 a = act_at(r, c)
                 if a[0] == "move":
                     return [(GREY if p.can_use(a[1]) else DIM, "  " + self.describe(p, a[1], e))]
-                text = {"team": "Swap in another creature. It uses your turn.",
+                text = {"team": ("Swap in another creature from this team (it uses your turn). It's a duel: "
+                                 "nobody else can step in." if self.duel else "Swap in another creature. It uses your turn."),
                         "satchel": ("A remedy, a charm, or a lure to hold out to this creature. It uses your turn."
                                     if self.wild else
                                     "Use something from your satchel. It uses your turn."),
@@ -679,14 +680,10 @@ class Battle:
 
     def tips_now(self, p, e):
         """In the middle of a fight: what you might not know you can do right now."""
-        global _TIPS
-        if _TIPS is None:
-            _TIPS = R.load("story")["tips"]
-        t = _TIPS
         if self.wild and e.alive and e.ratio < 0.5 and self.lure_problem(e) is None:
-            self.tip("lure", t["lure"].replace("{creature}", e.name))
+            self.tip("lure", creature=e.name)
         if p.alive and p.ratio < 0.3 and len(R.living(self.team)) > 1:
-            self.tip("team", t["team"].replace("{creature}", p.name))
+            self.tip("team", creature=p.name)
 
     def satchel_keys(self):
         """What in the satchel could be used in this fight (lures only against a wild creature)."""
@@ -825,7 +822,7 @@ class Battle:
             self.fought.append(mon)
 
     def fight(self, team, foes, controller=None, foe_owner=None, wild=False, bag=None, party=None,
-              xp=False, stop_on_faint=False, can_call=False, foe_first=False, pick_fresh=False, lead=None):
+              xp=False, stop_on_faint=False, can_call=False, foe_first=False, pick_fresh=False, lead=None, duel=False):
         """Fight `foes` with `team` until one side has nobody left.
 
         controller     None for your own team; an ally's (NAME, colour) when
@@ -839,12 +836,13 @@ class Battle:
         pick_fresh     when the foe is newly out and one of yours is still standing there,
                        ask which of yours should meet it (changing costs nothing)
         lead           the creature already chosen to go in first
+        duel           a land's Master: whoever takes it on fights it alone (TEAM says so)
         Returns "win", "lose", "ran", "bonded", "fainted" or "call".
         """
-        self.team, self.foes, self.wild, self.bag, self.party = team, foes, wild, bag, party
+        self.team, self.foes, self.wild, self.bag, self.party, self.duel = team, foes, wild, bag, party, duel
         self.can_call = can_call and any(m.standing for m in (party or []) if m.team is not team)
         go = "Go, %s!" if controller is None else controller[0].title() + " sends in %s!"
-        new_foe = False
+        new_foe = entered = False
         if not (self.enemy.on and self.enemy.mon in foes and self.enemy.mon.alive):
             nxt = R.living(foes)[0]
             self.fought = []
@@ -860,24 +858,31 @@ class Battle:
             elif stop_on_faint and len(R.living(team)) > 1:
                 first = self.choose_teammate(forced=True)
             self.enter(first, go % first.name)
-            if foe_first:
-                p, e = self.player.mon, self.enemy.mon
-                self.act(R.use_move(e, p, R.choose_ai(e, p, self.rng), self.rng, self.weather))
-                e.guard = False
-                if not p.alive:
-                    self.stats["fainted"] += 1
-                    self.faint(self.player)
-                    self.say("%s passed out!" % p.name)
-                    return "fainted" if R.living(team) else "lose"
+            entered = True
         elif lead is not None and lead in team and lead.alive:
             if lead is not self.player.mon:                  # the creature already chosen goes in
                 self.recall_player("%s, come back!" % self.player.mon.name)
                 self.enter(lead, go % lead.name)
+                entered = True
         elif pick_fresh and new_foe and len(R.living(team)) > 1:
             first = self.choose_teammate(forced=True, stay=True)
             if first is not self.player.mon:
                 self.recall_player("%s, come back!" % self.player.mon.name)
                 self.enter(first, go % first.name)
+        if foe_first and entered:                            # the swap used your turn: the foe gets a blow in
+            p, e = self.player.mon, self.enemy.mon
+            self.act(R.use_move(e, p, R.choose_ai(e, p, self.rng), self.rng, self.weather))
+            e.guard = False
+            if not p.alive:
+                self.stats["fainted"] += 1
+                self.faint(self.player)
+                self.say("%s passed out!" % p.name)
+                if not R.living(team):
+                    return "lose"
+                if stop_on_faint:
+                    return "fainted"
+                nxt = self.choose_teammate(forced=True)
+                self.enter(nxt, go % nxt.name)
         if self.player.mon not in self.fought:
             self.fought.append(self.player.mon)
         while True:

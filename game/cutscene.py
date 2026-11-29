@@ -25,6 +25,13 @@ A scene's script is a list of lines from the story file. Most are things said
     ["@map", name]                  somewhere else: the screen fades, and the scene goes on there
 
 who: hero, sweetheart, nemesis, or ally1 .. ally5 (in the order they joined you).
+
+A scene can also be played out in one of the lands (Cut(..., world=a World)): the land is drawn
+as you'd walk it, you are its walker (only "@face hero" moves you), and anyone else comes and goes
+along a way worked out for them beforehand (Cut.paths[who], a list of tiles ending beside you):
+
+    ["@arrive", who]                they come running along their way, and stop beside you
+    ["@leave", who]                 they run back the way they came, and are gone
 """
 import math
 
@@ -108,15 +115,21 @@ class _Plan:
 
 
 class Cut:
-    def __init__(self, ui, looks, map_name="roof"):
-        """looks: {who: look} for everyone who may appear."""
+    def __init__(self, ui, looks, map_name="roof", world=None):
+        """looks: {who: look} for everyone who may appear. world: play it out in that land instead."""
         self.ui = ui
         self.S = ui.S
         self.actors = {who: Actor(look) for who, look in looks.items()}
         self.focus = "hero"
         self.fade = 0
         self.cam = None
-        self.use_map(map_name)
+        self.world = world
+        self.paths = {}
+        if world:
+            self.map_name, self.rows = "land", None
+            self.h, self.w = len(world.land.grid), len(world.land.grid[0])
+        else:
+            self.use_map(map_name)
         self.sprites = {}
 
     # ----- the map ----------------------------------------------------------------------
@@ -131,6 +144,8 @@ class Cut:
             a.route = []
 
     def tile(self, x, y):
+        if self.world:
+            return "."
         if 0 <= x < self.w and 0 <= y < self.h:
             return self.rows[int(y)][int(x)]
         return "v"
@@ -189,8 +204,26 @@ class Cut:
             self.sprites[key] = walker(look, facing, frame, self.S)
         return self.sprites[key]
 
+    def draw_land(self):
+        """The land as you'd walk it, with whoever else is in the scene, all in the land's light."""
+        w = self.world
+        cv = w.draw(lit=False)
+        _, _, x0, y0 = w.view()
+        S = self.S
+        for a in sorted((a for a in self.actors.values() if a.shown), key=lambda a: a.y):
+            frame = int(a.steps * 2) % 2 if a.route else 0
+            px = int(round((a.x * T + T / 2) * S)) - x0
+            py = int(round((a.y * T + T) * S)) - y0
+            self.sprite(a.look, a.facing, frame).blit(cv, px, py)
+        if w.light:
+            from .world import tint
+            tint(cv, w.light)
+        return cv
+
     def draw(self):
         self.step_people()
+        if self.world:
+            return self.draw_land()
         S = self.S
         tick = self.ui.tick
         f = self.focus
@@ -261,8 +294,17 @@ class Cut:
                 if entry[1] in self.actors and self.actors[entry[1]].shown:
                     self.walk(entry[1], entry[2], {"@walk": 1 / 6, "@run": 1 / 3, "@dash": 1 / 2}[kind])
             elif kind == "@face":
-                if entry[1] in self.actors:
+                if entry[1] == "hero" and self.world:
+                    self.world.facing = entry[2]
+                elif entry[1] in self.actors:
                     self.actors[entry[1]].facing = entry[2]
+            elif kind == "@arrive":
+                self.arrive(entry[1])
+            elif kind == "@leave":
+                way = self.paths[entry[1]][::-1]
+                self.walk(entry[1], way, 1 / 3)
+                self.wait_still()
+                self.actors[entry[1]].shown = False
             elif kind == "@still":
                 self.wait_still()
             elif kind == "@pause":
@@ -293,6 +335,17 @@ class Cut:
                     self.ui.frame(self.draw(), [])
             else:
                 raise ValueError(kind)
+
+    def arrive(self, who):
+        """In a land: they come running along their way and stop beside you, and you turn to each other."""
+        way = self.paths[who]
+        self.put(who, *way[0])
+        self.walk(who, way[1:], 1 / 3)
+        self.wait_still()
+        a, w = self.actors[who], self.world
+        dx, dy = round(a.x) - w.x, round(a.y) - w.y
+        w.facing = ("right" if dx > 0 else "left") if abs(dx) > abs(dy) else ("down" if dy > 0 else "up")
+        a.facing = {"right": "left", "left": "right", "up": "down", "down": "up"}[w.facing]
 
     def allies_do(self, what, arg=None):
         allies = self.allies()

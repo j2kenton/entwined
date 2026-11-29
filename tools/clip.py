@@ -204,7 +204,7 @@ def citadel(ui, seed):
     g.setup(st)
     ally = st.party[1]
     nem = ally.data["nemesis"]
-    extra = dict(floor=1, ally=ally.name, nemesis=nem["name"], nem_first=nem["first"])
+    extra = dict(floor=1, ally=ally.name, nemesis=nem["name"], nem_first=nem["first"], **g.nem_pronouns(ally))
     sc = g.floor_scene(0, ally, nem, [], extra)             # the floor's own map, walked by the companion whose it is
     sc.pilot = None
     ui.say(sc.draw, g.fmt(STORY["floor_map"]["lead"], **extra), speaker=ally.speaker)

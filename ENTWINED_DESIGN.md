@@ -453,6 +453,8 @@ Decided together after the first full journey. These replace the matching rules 
 
 **Fighting and growing**
 - **Anyone in your party can take a fight.** Meeting a wild creature or a Master, you choose whose team goes in.
+  - *(Added later:)* **A wild creature, anyone can fend off:** TEAM can hand the fight to a companion (it uses your turn), and if the team fighting is knocked out, anyone still standing steps in; it's lost only when the whole party is down.
+  - **A land's Master is a duel:** whoever takes it on fights it alone, swapping only among their own creatures. After a loss, another of you can take it on, as a new duel.
 - **Only creatures that took part in a fight earn experience** from it, and only if they're still standing at the end. Each one that did gets the full amount. *(So sending a weak creature in first and swapping it out trains it, as in the classics.)*
 - **Wild creatures in lands you've passed grow** as your journey goes on, so going back is still worth it.
 - **Borders open both ways.** You can always walk back along the road.
@@ -509,8 +511,8 @@ Decided together after the first full journey. These replace the matching rules 
 **How it's told.** Only your sweetheart ever explains it. On the first floor the ally can't believe it and asks how; the Master won't say. On each later floor that ally reacts in their own words. At the top, the hybrid is shown to be one creature with two natures, half of it from the nemesis's creature. When your nemesis is beaten, you demand to know how; they run. Then your sweetheart tells you all of it, the pull of opposites, the Rift, and the hybrid, and ends: "Opposites. Like us."
 
 **The story**
-1. You were to marry the Master of the Citadel. Word comes that the Citadel has fallen to six Masters who answer to nobody, led by your oldest friend and rival, with her inside.
-2. You cross five lands. Each land's Master blocks the road, is beaten, hears the news and joins you.
+1. You were to marry the Master of the Citadel. At dusk a messenger comes running down the road to your home town (played out on the map): the Citadel has fallen to six Masters who answer to nobody, and she's still inside. The one leading them is of your nature, from round here: you know who that is. They hurry on; you leave at first light.
+2. You cross five lands. Each land's Master blocks the road, is beaten, hears the news from you and joins you. Each also saw the six pass through, and their own old friend among them, and has a reason of their own to go: rivalry (Marisol), duty (Kael), a word about the trees (Willow), a sulk he blames himself for (Soren), wanting to be sure (Bram), a duel that would be rude to miss (Juno). After winning their floor, each says a word about that old friend.
 3. Hints along the way that nothing was taken by force: a Master who knows those gates can't be broken; the gates standing open, nothing burned; doors already unlocked; a beaten nemesis saying "ask yourself who opened the gates".
 4. Each floor: a companion's old friend, with one more creature than the floor below, then the one more that shouldn't be possible.
 5. The top is the rooftop, at night, under the Rift. A figure waits on the platform at its centre; you take it for your nemesis and demand to know where she is. A smothered laugh. Closer, and it is her, standing free. Your nemesis steps out beside her: she invited them; you're the one who broke in. "What can I say? They're very impressive." (Impressed, not in love.) "I could beat them any day." "We'll see about that." Then five creatures, and the hybrid, bred from the nemesis's strongest creature and hers.

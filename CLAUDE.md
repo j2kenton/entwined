@@ -86,7 +86,7 @@ game/townmap.py      the map pages (this land; your journey, drawn as one road)
 game/floors.py       the Citadel floors' rules, pure (Layout, Puzzle), and the solver (A*, room by room)
 game/floormaps.py    the six floors' layouts (built with build(): fill/put steps), creatures, wisps, rooms
 game/floorscene.py   walking a floor: drawing, loose creatures, wisps, darkness, the robot's pilot
-game/cutscene.py     scenes played out on a small map (the roof, the landing): people walk and talk
+game/cutscene.py     scenes played out on a small map (the roof, the landing) or in a land (the news at home, at dusk): people walk and talk
 game/timeline.py     going back to a save
 game/heropick.py     choosing a hero and their creature
 game/sim.py          balance simulation
@@ -114,8 +114,10 @@ then `outro()` (the roof scenes, the stairs, the wedding) and `end()`.
   Setting `ui.cancel` makes Esc produce `"back"` instead of asking to quit; any view that should close
   on Esc must set it. In headless mode (tests) battle drawing returns `None` except every 40th frame.
 - **Text.** Story lines are `[speaker, text]` (`narr`, `hero`, `nemesis`, `sweetheart`, `ally`,
-  `ally2`); `self.fmt` fills in names and pronouns (`{hero}`, `{nem_first}`, `{Nem_they}`,
-  `{sweetheart}`, `{sw_them}`...). Cutscene scripts mix lines with stage directions starting with
+  `ally2`, `messenger`); `self.fmt` fills in names and pronouns (`{hero}`, `{nem_first}`, `{Nem_they}`,
+  `{sweetheart}`, `{sw_them}`...). On a Citadel floor, `{nem_*}` means that floor's Master. A
+  townsperson's line (`folk` in the story file) is a string, or a short exchange with `folk` and
+  `hero` lines (`Game.chat`); each land's two townsfolk have names of their trade. Cutscene scripts mix lines with stage directions starting with
   `@` (documented at the top of `cutscene.py`).
 - **The Citadel floors.** Each floor's rule comes from its tiles (the key is at the top of
   `floors.py`). Powers are tools used on a neighbouring tile. `Layout.step/use/settle/hazard` are pure
@@ -131,6 +133,11 @@ then `outro()` (the roof scenes, the stairs, the wedding) and `end()`.
 The whole game plays from the title to THE END for every hero. Recent work, newest first (see
 `git log` for detail):
 
+- A pass over the words: characters say what the narrator used to (the news comes by a messenger
+  on your home map at dusk; Masters tell you their talent, and why they want to go; companions
+  say who keeps each land, give the tips, and have a line of their own after their floor);
+  townsfolk have trades and short exchanges with you; signs are local flavour. Wild fights:
+  anyone can step in (TEAM hands over; a knocked-out team is replaced). A Master's fight is a duel.
 - The ending: the Master escapes out of view over the far edge; your hero shouts what they see
   (a balcony, a door into the floor below); your companions wait at the top of the stairs and you
   catch them there. Your sweetheart alone explains the secret, ending "Opposites. Like us."
