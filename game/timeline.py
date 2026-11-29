@@ -1,4 +1,4 @@
-"""Going back to a save: every save of the journey on a timeline, oldest on the left.
+"""Going back to a save: every save of the journey on a timeline, the latest on the left.
 
 The page shows the place the save was made and your party as it was then, with
 the timeline along the bottom: one dot for each save, coloured by where it was

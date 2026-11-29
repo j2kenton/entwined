@@ -56,8 +56,7 @@ The title screen offers:
 | Arrow keys / WASD | Walk, and choose in menus |
 | Enter / Space | Talk, look, confirm |
 | Enter / Down | Move the text along |
-| M | Open your pack: team, satchel, companions |
-| N | The map: this land (where you are, the inn, the market, the Master's pass, the gates), and Left / Right for your whole journey |
+| M | Your pack: the map (this land, and Left / Right for your whole journey), your creatures, the satchel, healing. In the Citadel: the floor plan, a hint, your creatures, the satchel |
 | V | Sound: normal, quiet, off |
 | Esc | Back out of a menu or page; elsewhere, leave (it asks first) |
 
@@ -92,12 +91,13 @@ If the window is too small, the game says how to fix it, then starts by itself o
 - **Every move looks like what it does:** a wall of water crashes down, a thorny vine whips across, lightning forks out of the sky, a log or a rockfall drops from above. Any of them will fight you, which is how your creatures grow: only the ones that take part in a fight learn from it.
 - **Befriending.** A wild creature will only join a master of its own nature. Wear it down, then offer a lure. The weaker it is and the tastier the lure, the likelier it accepts. Each team holds up to five.
 - **Towns** have an inn and a market. Walk in through the inn's door to rest: the night passes, everyone is healed, and the journey is saved. The market sells remedies, tonics, charms and elixirs, and lures for the creatures of that land, in three grades. Your satchel only holds so much.
-- **Each land is kept by a Master of its nature,** and they don't wait at the gate. Beat them and they join you with their own creatures, a few lures for their land's creatures, and a gift: one spots hidden paths, one brews herbs, one makes camp, and so on. The first you meet has a single creature; the last has five. Once a Master is with you, the creatures of their nature will listen to them, so their team can grow too.
-- **Anyone in your party can take a fight.** When you meet a wild creature or a Master, you choose whose team goes in, and then which of their creatures goes first. Each choice has a page of its own, showing every creature's level and health; it's skipped when there is nothing to choose. Companions fight their own battles, but they'll suggest a move and wait for your say. Press Enter to agree, or pick another.
+- **Each land is kept by a Master of its nature,** and they don't wait at the gate. Beat them and they join you with their own creatures and a talent: one spots hidden paths, one brews herbs, one makes camp, and so on. They pool what they have: a gift that suits them (remedies, a charm, an elixir, tonics) and money, and a few lures for their land's creatures. Each companion's pack adds room to carry more. The first Master you meet has a single creature; the last has five. Once a Master is with you, the creatures of their nature will listen to them, so their team can grow too. Your companions walk behind you through the lands, and a wild creature that bumps into one of them attacks.
+- **Anyone in your party can take a fight.** When you meet a wild creature or a Master, you choose whose team goes in, and then which of their creatures goes first. Each choice has a page of its own, showing every creature's level and health; it's skipped when there is nothing to choose. Companions fight their own battles, but they'll suggest a move and wait for your say. Press Enter to agree, or pick another. In a fight you see each creature's health bar; INFO shows names, levels and how their natures fare, and TEAM swaps in another creature (in the Citadel, anyone's).
+- **Levels matter.** Each level makes a creature tougher and hit harder, and a creature whose nature has the edge can still lose to one far stronger.
 - **A healing touch.** Each master can bring one of their creatures back from passing out, at half its health, twice between rests. (Remedies heal a creature that's still on its feet.) An elixir restores a master's touches.
 - **Borders open both ways.** You can always walk back to a land you've already crossed, to train or to befriend.
-- **Each floor of the Citadel is its Master's home ground,** a map to walk through before you meet them at the stairs up: gusts in the Gale Hall, currents in the Flooded Halls, burning floor in the Furnace, briars in the Overgrowth, boulders and pits in the Quarry, live plates in the dark of the Dynamo. Up here your companions' creatures can use their natures outside a fight (press Enter): raise a pillar, grow vines, set things alight or put fires out, blow brush along, or start a machine. The Master's spare creatures are loose on the floor; the floor turns red where they're looking, and one that sees you attacks. Higher up, wisps drift about instead. Stuck? M has the floor plan, and a hint from the floor's companion.
-- **The Citadel has no rest and no way out.** On each floor one of your companions faces their own nemesis, who keeps more creatures the higher you climb. Whatever the nemesis sends out, their old friend must meet first; after that anyone can step in. Between floors there's time to use your satchel and your healing touches, and nothing else. The Citadel doesn't wait for you to be ready, though a companion will say so if they think you aren't.
+- **Each floor of the Citadel is its Master's home ground,** a map walked by the companion who knows that Master best, before they meet at the stairs up: gusts in the Gale Hall, currents in the Flooded Halls, burning floor in the Furnace, briars in the Overgrowth, boulders and pits in the Quarry, live plates in the dark of the Dynamo. Up here your companions' creatures can use their natures outside a fight (press Enter): raise a pillar, grow vines, set things alight or put fires out, blow brush along, or start a machine. The Master's spare creatures are loose on the floor; the floor turns red where they're looking, and one that sees you attacks. Higher up, wisps drift about instead. Stuck? M has the floor plan, and a hint from the floor's companion.
+- **The Citadel has no rest and no way out.** On each floor one of your companions faces their own nemesis, who keeps more creatures the higher you climb. Whatever the nemesis sends out, their old friend must meet first; after that anyone can step in. Between floors there's time to use your satchel and your healing touches, and nothing else (though a creature that knows a healing move can use it outside a fight, up here). The Citadel doesn't wait for you to be ready, though a companion will say so if they think you aren't.
 
 <p align="center">
   <img src="screens/choose_master.png" width="45%" alt="Choosing who fights: a master, with each of their creatures' level and health listed beside them, under a banner naming the creature they would face">
@@ -108,7 +108,7 @@ If the window is too small, the game says how to fix it, then starts by itself o
   <img src="screens/timeline.png" width="45%" alt="Going back to a save: the Citadel's second floor, with each companion and their creatures as they were, and a timeline of saves along the bottom">
 </p>
 
-**Saves.** The game saves whenever you arrive somewhere new, rest, gain a companion or reach a Citadel floor, and it keeps every save in the order you made it. To go back, pick one from a timeline. Your latest save is number 1, on the left, and older ones run to the right: Left and Right step one save at a time, Up and Down jump a whole place. Each save shows where it was made, who was with you, and when ("Saved Saturday, 4:10 pm"), so it's easy to find where someone left off. Going back deletes nothing: playing on from an old save just adds new ones at the end, and a small arrow on the timeline marks where you went back. You can do it from the title screen, or after losing a floor. Each hero's journey is kept in its own file (`journey-flame.json` for Kael, and so on), in a folder named `.entwined` in your home folder. A finished journey keeps its saves, so you can go back into it. Delete a file to forget that journey.
+**Saves.** The game saves whenever you arrive somewhere new, rest, gain a companion, or reach a Citadel floor or its Master, and it keeps every save in the order you made it. To go back, pick one from a timeline. Your latest save is number 1, on the left, and older ones run to the right: Left and Right step one save at a time, Up and Down jump a whole place. Each save shows where it was made, who was with you, and when ("Saved Saturday, 4:10 pm"), so it's easy to find where someone left off. Going back deletes nothing: playing on from an old save just adds new ones at the end, and a small arrow on the timeline marks where you went back. You can do it from the title screen, or after losing a floor. Each hero's journey is kept in its own file (`journey-flame.json` for Kael, and so on), in a folder named `.entwined` in your home folder. A finished journey keeps its saves, so you can go back into it. Delete a file to forget that journey.
 
 ## Under the hood
 
@@ -117,10 +117,15 @@ For anyone curious, or wanting to change things:
 | Path | What it is |
 |---|---|
 | [ENTWINED_DESIGN.md](ENTWINED_DESIGN.md) | The design: world rules, element chart, cast, story, and what's planned |
+| [CLAUDE.md](CLAUDE.md) | For whoever works on the code next (person or AI): how it fits together, how to test it, and how changes get made |
 | `game/` | The game (`python -m game`) |
 | `game/data/` | Everything editable without touching code: the element chart, creatures and moves, heroes, all the story text, and the balance numbers |
 | `python -m game.sim` | Simulates the battles for every hero, to show how hard each part is for parties of different strengths |
-| `tools/playtest.py` | A robot that plays the whole game for every hero, to catch errors |
+| `tools/playtest.py` | A robot that plays the whole game for every hero, to catch errors (a full journey takes a robot 10 to 45 minutes) |
+| `tools/climb.py` | The robot climbs the Citadel from its foot to the end, for one hero or all: a quick check of the floors, the roof and the ending |
+| `tools/floors.py` | Checks every Citadel floor can be finished, which powers each room needs, and that each can be crept through unseen; `--play` has the robot walk one |
+| `tools/screens.py` | Redraws the pictures on this page |
+| `tools/ending_clip.py` | Records the ending as a clip, for reviewing it (all spoilers, so never into the repository) |
 | `tools/tune.py` | Shows how hard the Citadel would be at different levels |
 | `tools/element_wheel.py` | Prints the element chart and checks it still suits the story |
 | `tools/termcheck.py` | Shows what your terminal reports (size, Sixel support) |

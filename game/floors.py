@@ -499,9 +499,8 @@ class Layout:
                     heapq.heappush(todo, (g + 1 + h(nxt[0]), g + 1, n, nxt))
             for d in DIRS:
                 path, z2 = self.step(z, p, d, others)
-                if path and watch and self.watched(z2, path, watch):
-                    continue
-                if path and ok(path[-1], z2) and not self.hazard(z2, path[-1]):
+                seen = bool(path) and bool(watch) and self.watched(z2, path, watch)
+                if path and not seen and ok(path[-1], z2) and not self.hazard(z2, path[-1]):
                     visit((path[-1], z2), ("go", d))
                 dx, dy = DIRS[d]
                 t = (p[0] + dx, p[1] + dy)

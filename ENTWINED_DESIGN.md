@@ -7,6 +7,11 @@
 
 ---
 
+> **How this document is laid out.** Sections 1 to 9 describe the design as it stands, and 11 holds the open
+> questions. Section 10 is a log of what was built, in the order it was built, with the calls made at the time:
+> where a later entry differs from an earlier one, the later one stands (and sections 1 to 9 follow it).
+> For how the code fits together and how changes are made, see [CLAUDE.md](CLAUDE.md).
+
 ## 1. The pitch
 
 A classic-era creature-collecting adventure. You pick one of six heroes, each bonded to one element. You travel through the five other lands, beating each land's ruler in creature battles. Each ruler is impressed enough to join your quest. Then the six of you storm the **Obsidian Citadel**, where six villains wait, one for each hero. Every hero has to defeat their own **nemesis**, ending with yours.
@@ -156,7 +161,7 @@ A short, somewhat dynamic comment on what impressed them **about you and your cr
 
 > Details to be worked out later. Possible tie-in: what a Master admired in you echoes back in the Citadel.
 
-### 4.4 Master gifts *(first draft)*
+### 4.4 Master gifts *(built)*
 Every hero has a personal **gift**: a down-to-earth talent, not magic and not game-breaking. You start with your own. **When a Master joins you, their gift becomes available to the party.** Because the land order depends on your hero, each playthrough gets the gifts in a different order.
 
 | Hero | Gift | What it does |
@@ -166,18 +171,21 @@ Every hero has a personal **gift**: a down-to-earth talent, not magic and not ga
 | Willow (Root) | **Herbalist** | Gathers herbs in the wild and brews remedies, so healing is cheaper |
 | Soren (Breeze) | **Lookout** | Spots rare creatures and ambushes before they spot you, including a moment's warning before a Master jumps out |
 | Bram (Soil) | **Campbuilder** | Makes camp on the road (once per land): a rest and save point anywhere outside the Citadel |
-| Juno (Lightning) | **Storm-reader** | Reads the weather, which gives small element boosts in battle (rain helps Wave, and so on) *(only if we add weather)* |
+| Juno (Lightning) | **Storm-reader** | Reads the day's weather, which gives a small boost to one nature in battle (it turns at every rest) |
 
-### 4.5 Items and the satchel *(first draft)*
-- You carry a **satchel** *(or pack or knapsack; something that fits the era)* with **limited slots** (say 8 slots, up to 3 of the same item per slot). Deciding what to bring is part of the strategy.
-- **Kinds of item:**
-  - **Remedies:** restore health. They're herbal, not magic, and **can't revive a fainted creature.** Nothing can, except rest.
-  - **Tonics:** clear effects like smoke or burns.
-  - **Charms:** a boost for one battle, e.g. a Wave charm makes Wave moves hit harder.
-  - **Lures:** attract particular wild creatures.
-  - **Curios:** quest items and keys.
-- **Using an item in battle takes your turn,** as in the classics.
-- **Getting items:** markets in each land's towns, Kael's forge, Willow's herbs, and loot. *(Open: what's the currency? Coins, traded materials, Rift shards…)*
+When a Master joins, they also **pool what they have**: a gift that suits them (Kael a Charm and two Rift shards, Willow three Remedies, Bram an Elixir, Juno two Tonics; Marisol and Soren money only), money (30 coins for the first Master, 10 more for each after, less the gift's shop worth, never below 10), and three Sweet lures for their land's creatures. Each companion's pack adds two bundles to what the party can carry.
+
+### 4.5 Items and the satchel *(built)*
+- You carry a **satchel** of **bundles**, up to 3 of the same item to a bundle: 8 bundles alone, and each companion's pack adds 2 (18 with all five). Deciding what to carry is part of the strategy; when something won't fit, you choose what to leave.
+- **Items:**
+  - **Remedy:** restores 40% of a creature's health. It can't wake one that has passed out: only a master's healing touch or a proper rest does that.
+  - **Tonic:** restores every use of a creature's moves.
+  - **Charm:** in battle, the creature's next attack hits half again as hard.
+  - **Elixir:** restores every use of one master's healing touch.
+  - **Lures:** three grades for each nature's wild creatures; the tastier, the likelier a worn-down creature joins.
+  - **Herbs and Rift shards**, found on the road: Willow brews herbs into remedies, Kael forges two shards into a charm.
+- **Using an item in battle takes your turn,** as in the classics. Outside a fight, a creature's page offers "Use an item on it" first.
+- **Getting items:** the market in each land's town (for coins), what Masters pool when they join, things found on the road, and Willow's and Kael's talents. Wild fights pay no coins; selling finds does.
 - **When it's too hard,** you go back and train, restock, or change tactics. That's the classic loop.
 
 ---
@@ -189,8 +197,8 @@ Every hero has a personal **gift**: a down-to-earth talent, not magic and not ga
 - On the journey there are **subtle hints** only.
 - **Reveal 1 (first Citadel fight):** the villains have learned to train a **sixth creature of a different element**, which breaks both "laws".
   - **Why the sixth works:** a creature of a *stronger* element becomes the **master creature**. It keeps the five same-element creatures in check, so the team doesn't burn itself apart.
-  - **How** they learned to train another element is still unknown. *(Open: we haven't decided this yet.)*
-- **Reveal 2 (the final fight):** your nemesis has gone further and **bred a hybrid**.
+  - **How** *(decided)*: a creature never follows a master of another nature, but one of the nature that dominates yours is drawn to a full five of the nature it dominates, its natural complement, the way opposites attract. It follows them, not you. The pull is too faint to notice out in the lands; on the Rift, which strengthens every bond, it holds. Only your sweetheart ever explains it (see "The secret" in 10.5).
+- **Reveal 2 (the final fight):** your nemesis has gone further and **bred a hybrid**: two creatures drawn together like that and raised side by side can have young with both natures. Half of it is your nemesis's creature, half your sweetheart's.
 
 ---
 
@@ -204,9 +212,10 @@ Every hero has a personal **gift**: a down-to-earth talent, not magic and not ga
 ### 6.2 No rest
 - **Health carries over from floor to floor.** You can't rest once you're inside.
 - Allies can **step in** to help, as often as needed, but every step-in leaves the party weaker for later floors, including the final floor.
+- What there is: the satchel, each master's healing touches (two between rests: they bring a creature back from passing out at half health), and a creature's own healing move, which can be used outside a fight up here. Between floors there's a moment to use them.
 
 ### 6.3 Each floor's fight
-1. The ally fights their nemesis's **five same-element creatures**, which go as expected.
+1. The ally fights their nemesis's **same-element creatures**, which go as expected: one on the first floor, rising to five on the fifth (the rest are loose on the floor, 6.4).
 2. When the ally thinks they've won, the nemesis brings out a **hidden sixth creature** of the element that **beats** that ally (home advantage; they prepared a surprise).
 3. For the sixth creature, **another ally can step in**: ideally one whose element beats it.
 
@@ -283,12 +292,12 @@ Every hero has a personal **gift**: a down-to-earth talent, not magic and not ga
 
 ---
 
-## 8. Saving and difficulty *(decided in principle)*
+## 8. Saving and difficulty *(built)*
 
 **The principle:** a determined player can always *theoretically* win, but we **never break the rules to guarantee it**. There are no surprise revives and no free healing. One mistake you couldn't have known about should never cost you everything.
 
 How:
-- **Save points** on the road (towns, inns, and Bram's camps once he joins).
+- **Saves** whenever you arrive in a land, rest at an inn, make camp (Bram), gain a companion, reach a Citadel floor or reach a floor's Master. Every save is kept, in order, on a timeline you can go back to; a journey per hero.
 - **Before entering the Citadel:** a clear warning ("Once inside, there's no rest") and a save.
 - **Inside the Citadel:** an automatic **checkpoint at the start of every floor**, so you can replay a floor with different choices.
 - **Worst case:** reload an earlier checkpoint, or the save from before the Citadel, then go back out to train, restock and rethink.
@@ -296,16 +305,19 @@ How:
 
 ---
 
-## 9. Presentation (terminal)
+## 9. Presentation (terminal) *(built)*
 
-- **Truecolor half-block rendering** (`▀`): every character cell shows 2 vertical pixels with their own colours.
-- **Overworld:** isometric or pseudo-3D view of each land.
-- **Battles:** turn-based, with pixel-art creature sprites, health bars, move menus and animations.
-- **Target:** Windows Terminal (and any truecolor terminal), keyboard only.
+- **HD**: real pixels, drawn with Sixel graphics, in terminals that support it (Windows Terminal 1.22+, iTerm2, WezTerm, foot, Konsole). **Retro**: coloured half-block characters everywhere else, at a quarter of the detail. The picture is 100 x 60 logical pixels above a 5-line text box; HD draws each logical pixel as 2 x 2 and the terminal enlarges that by whole steps.
+- **The lands, the Citadel's floors and the roof** are top-down tile maps (16 pixels to a tile in HD), like the classic handheld games. Only one character is drawn on a Citadel floor; companions follow you in the lands; the roof scenes show everyone.
+- **Battles:** turn-based, pixel-art creatures, a health bar and numbers under each, move menus, and an effect drawn for every move.
+- **Music and sound effects** are made by the game itself (Windows; silent elsewhere for now).
+- Keyboard only.
 
 ---
 
 ## 10. First full version (MVP) *(built)*
+
+*(A log, in build order: later entries supersede earlier ones. The current design is in sections 1 to 9.)*
 
 The whole story from start to finish, with the minimum in each step:
 
@@ -523,16 +535,16 @@ Decided together after the first full journey. These replace the matching rules 
 ## 11. Open questions (none are blockers)
 
 1. **The game's name is *Entwined*** (decided). Before any public release, check the name: a 2014 PlayStation game called *Entwined* exists, so a subtitle may be needed. (The old working title, "Riftbound", is used by Riot Games.)
-2. How do villains learn to train **another element**? *(Possible hook: the Rift amplifies bonds; see 6.4.)*
+2. *(Settled: how the villains got a sixth of another nature to follow them: see 5.)*
 3. The Root hero's best answer to their hybrid keeps a slight edge, and Flame is a touch weaker overall. Keep, or tune? (see 2.3)
 4. Rename the **Obsidian Citadel**? Obsidian is an overused "special material".
-5. **Currency** for buying items.
-6. Do field powers tire the creature that uses them?
-7. Weather in battles (needed for Juno's gift)?
+5. *(Settled: coins.)*
+6. *(Settled: field powers are free, as often as you like.)*
+7. *(Settled: there is weather; it turns at every rest, and Juno reads it.)*
 8. The real cast names *(keeping the placeholders for now)*.
 9. Even out the hardest Master match-ups, or keep them as fights that need an ally? (see 10.2)
 10. In text-block mode the game needs a 100 x 37 window, taller than a default terminal (120 x 30). Fine as a fallback, or worth a compact layout?
-11. **How hard should the Citadel be?** Its levels are fixed, and what decides a climb is mostly how many trained creatures you bring (see 10.4). Raise its levels, or leave it so that a full, trained party wins?
+11. **How hard should the Citadel be?** Its levels are fixed. Since levels started to count (7% a level), training shows: a party at level 16 with four creatures each clears it in one climb almost every time, at level 15 about 83%, at 14 about 20%. Balance is parked for now (the healing touch's revive and healing moves outside fights make it easier).
 12. **Coins.** Lures cost coins and wild fights don't pay any. Early on there's only enough for a few attempts. Should wild fights pay a little, lures be cheaper, or is scarcity right?
 13. **Training time.** With only fighters earning experience, a full party is a lot of creatures to train. The robot player needs five to ten times as many turns as before. Too long?
 14. *(Settled: creatures do earn experience inside the Citadel.)*
@@ -588,5 +600,5 @@ More variations (round 3):
 - **Resolution:** HD art with real pixels (Sixel), with a text-block fallback (10.1).
 - **MVP lives in `game/` on `master`;** the prototypes stay in `prototype/`.
 - **Theoretically winnable, never by breaking the rules:** save points and checkpoints (8).
-- **Master gifts, items and field-power puzzles** have first drafts (4.4, 4.5, 6.4).
-- Healing inside the Citadel comes **only from what you bring**: remedies in your satchel. No resting.
+- **Master gifts, items and the Citadel's floors** are built (4.4, 4.5, 6.4).
+- No resting inside the Citadel. Healing there comes from what you bring (the satchel), the masters' healing touches, and creatures' own healing moves (6.2).

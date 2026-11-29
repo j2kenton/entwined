@@ -1,4 +1,4 @@
-"""The map (N, or "Map" in the pack): two pages, Left / Right between them, Esc to close.
+"""The map ("Map" in the pack, M): two pages, Left / Right between them, Esc to close.
 
   This land    the whole land shrunk to fit: you (blinking), the inn and market,
                the border gates, the Master's pass, the clearings of long growth

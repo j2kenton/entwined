@@ -1,0 +1,153 @@
+# Working on Entwined
+
+This file is for whoever works on the code next, person or AI (Claude Code reads it automatically;
+other tools can be pointed at it). It says how the owner wants work done, how the code fits
+together, how to test it, and where things stand. Read [README.md](README.md) for what the game
+is, and [ENTWINED_DESIGN.md](ENTWINED_DESIGN.md) for the design.
+
+**Entwined** is a classic-style creature-battling adventure that plays in the terminal with
+pixel art: Python 3 (written against 3.14), **standard library only**, developed on Windows.
+Repository: `j2kenton/entwined` on GitHub, branch `master`. Run it with `python -m game` (or
+`play`), from the repository's root.
+
+## How the owner wants work done
+
+The game is the owner's design; you build it.
+
+- **Design decisions are theirs.** Anything that changes rules, story, difficulty, balance, the
+  size of a fight, or how something plays: lay out a few options with a recommendation, and wait.
+  Brainstorm-style messages are an invitation to discuss, not a spec. Bug fixes, polish, and things
+  they asked for directly: just do them.
+- **Implement requests as stated.** If what they asked for causes a problem (a fight becomes
+  unwinnable, say), build it as asked and report the problem with options. Never quietly shrink or
+  soften something they specified to make the numbers work, least of all the final fight.
+- **Commit and push only when they say so.** Commit messages end with a `Co-Authored-By:` line
+  for the AI model that did the work, e.g. `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`.
+  Never put spoilers (clips or pictures of the ending) in the repository: `tools/ending_clip.py`
+  refuses to write inside it.
+- **Send pictures of anything visual** (art, layouts, screens). They often check from a phone.
+  Every scene can be drawn to a PNG with the game's own code: build the scene headless and call
+  `.draw().save_png(path, scale=3)` (see `tools/screens.py` for examples of every kind).
+- **Words are for players.** In-game text and the README are written for players, not as notes to
+  self. Narration is in the second person. Show, don't tell, but clarity first; nothing "too on the
+  nose". Story lines must make sense in the fiction (nobody knows what they couldn't know). In
+  scenes, characters say what they see rather than a narrator explaining it.
+- **Art rules** (from repeated feedback):
+  - Every creature has plain black eyes with a small highlight. Never red, glowing or rimmed eyes.
+  - Dark ("shadow") versions differ by expression and shape (heavy lids, a frown, barbs, thorns,
+    horns), in the creature's own dulled colours. Nothing white or bright pink stuck on top.
+  - Faces must never be scaled by non-integer amounts (it garbles them). People's heads should
+    match the townsfolk.
+  - Creature pictures face the viewer, so on a map a creature "looks" down the map.
+  - Only one character is drawn on a Citadel floor (the companion whose floor it is). Companions
+    follow you in the lands; the roof scenes show everyone.
+- Use **they/them** for any person whose pronouns you don't know.
+
+## Running and testing
+
+| Command | What it does |
+|---|---|
+| `python -m game` | The game (`--help` for options) |
+| `python -m game --hero kael --from 3` | Start in Kael's third land (`home`, `1`-`5`, `citadel`, `top`) |
+| `python -m game --hero kael --floor 3` | Start on Kael's third Citadel floor |
+| `python -m game --hero kael --floor 1 --nature wave` | Try one Master's floor (not the hero's own) |
+| `python -m game --trial` / `--test` / `--blocks` / `--sixel` / `--quiet` | Quick taste / tester's dials (T) / force a picture mode / no sound |
+| `python tools/floors.py` | Every Citadel floor: each room solvable, which powers it needs, and creepable unseen. **Run after any change to a floor or the floor rules.** |
+| `python tools/floors.py --play kael 3 wave` | The robot walks one floor |
+| `python tools/climb.py [hero ...]` | The robot climbs the whole Citadel to THE END (under a minute a hero) |
+| `python tools/playtest.py [hero [scale [seed]]]` | The robot plays the quick taste, then a full journey (10 to 45 minutes a hero: it grinds) |
+| `python -m game.sim [runs]` | Battle simulation: how often each Master and the Citadel are beaten |
+| `python tools/screens.py` | Redraws the README pictures in `screens/` |
+| `python tools/clip.py` | Re-records `screens/clip.gif` (the README clip) |
+| `python tools/ending_clip.py PATH.gif [hero]` | Records the ending for review, outside the repository |
+
+A good routine after a change: the quick taste for every hero (`playtest.run_trial(hero, scale,
+seed)` in a loop, a few seconds each, at scale 1 and 2), `tools/floors.py` if floors changed,
+`tools/climb.py` for anything in the Citadel or the ending, and a full `tools/playtest.py` journey
+now and then (run it in the background). The robot (`tools/playtest.py`) drives the real game
+through `RobotUI`, which answers menus by their `tag`; new menus need a tag, and new kinds of choice
+may need handling there.
+
+Saves live in `~/.entwined/journey-<nature>.json`. The `--from`/`--floor` options never touch them.
+
+## How the code fits together
+
+```
+game/__main__.py     options, picking the display, the main loop; preview_state() builds a journey "as of" a point
+game/story.py        the whole journey (class Game): title, lands, Masters, the Citadel, the roof, the endings.
+                     All dialogue comes from game/data/story.json via self.play(key, ...) / self.fmt(text)
+game/state.py        what a journey remembers (State, Member, Journal of saves); satchel capacity (State.slots)
+game/rules.py        the element chart, creatures (Mon), levels, damage, items, the battle AI
+game/battle.py       the battle scene: health bars, menus (TEAM, SATCHEL, INFO...), animations, fight()
+game/movefx.py       an effect for every move
+game/choose.py       the "whose team / which creature" pages
+game/world.py        the lands: map building (Land), walking (World), wild creatures, followers
+game/townmap.py      the map pages (this land; your journey, drawn as one road)
+game/floors.py       the Citadel floors' rules, pure (Layout, Puzzle), and the solver (A*, room by room)
+game/floormaps.py    the six floors' layouts (built with build(): fill/put steps), creatures, wisps, rooms
+game/floorscene.py   walking a floor: drawing, loose creatures, wisps, darkness, the robot's pilot
+game/cutscene.py     scenes played out on a small map (the roof, the landing): people walk and talk
+game/timeline.py     going back to a save
+game/heropick.py     choosing a hero and their creature
+game/sim.py          balance simulation
+game/art/            pixel art: creatures (creatures.py, creatures2.py), people (trainers.py, tiles.walker),
+                     land tiles (tiles.py), Citadel halls (halls.py), battle backdrops (backdrops.py)
+game/engine/         canvas.py (pixels, sprites, fonts), ui.py (frames, keys, menus, the text box),
+                     display.py + sixel.py (HD output), term.py (keyboard), sound.py (music and effects)
+game/data/           elements.json, creatures.json (species, moves, items), heroes.json (the six heroes,
+                     their looks, nemeses, sweethearts), story.json (every line of text), tuning.json (numbers)
+```
+
+**The flow of a journey** (`Game.play_journey`): `explore()` walks the lands in the hero's order
+(`land_loop`: a `World` per land; meeting the land's Master is `lord_encounter`), then `citadel()`
+climbs floors 0 to 4 (`floor(k)`: `walk_floor` on the map, then the Master at the stairs, then
+the battle, the "one more" creature) and the roof (`top_floor`: the nemesis, then the hybrid),
+then `outro()` (the roof scenes, the stairs, the wedding) and `end()`.
+
+### Things worth knowing
+
+- **Pictures.** A canvas is 100 x 60 logical pixels at scale `S` (2 in HD, 1 in retro); art in
+  `tiles.py`/`halls.py` is drawn in units, 16 to a tile. HD output (`sixel.py`) keeps a palette of
+  256 colours and starts it afresh when a picture needs more room; avoid generating endless blends
+  of colour (quantise shading to a few steps).
+- **The UI.** `ui.say(draw, text, speaker)`, `ui.menu(...)`, `ui.pager(...)`, `ui.frame(canvas, rows)`.
+  Setting `ui.cancel` makes Esc produce `"back"` instead of asking to quit; any view that should close
+  on Esc must set it. In headless mode (tests) battle drawing returns `None` except every 40th frame.
+- **Text.** Story lines are `[speaker, text]` (`narr`, `hero`, `nemesis`, `sweetheart`, `ally`,
+  `ally2`); `self.fmt` fills in names and pronouns (`{hero}`, `{nem_first}`, `{Nem_they}`,
+  `{sweetheart}`, `{sw_them}`...). Cutscene scripts mix lines with stage directions starting with
+  `@` (documented at the top of `cutscene.py`).
+- **The Citadel floors.** Each floor's rule comes from its tiles (the key is at the top of
+  `floors.py`). Powers are tools used on a neighbouring tile. `Layout.step/use/settle/hazard` are pure
+  functions of a `Puzzle` state, so the solver can search them; keep them pure. A floor has rooms
+  in order, each with a landing; the solver plans one room at a time. Loose creatures look down;
+  four on floor 1 down to none on floor 5, while wisps go from none to four.
+- **Battles.** The opponent's bar is drawn before your creature, so it stays behind it.
+  `fight(...)` returns `"win"`, `"lose"`, `"ran"`, `"bonded"`, `"fainted"` or `"call"` (TEAM asked to
+  bring in someone from the party; `story.face` then shows the "who goes in" pages).
+
+## Where things stand (29 November 2026)
+
+The whole game plays from the title to THE END for every hero. Recent work, newest first (see
+`git log` for detail):
+
+- The ending: the Master escapes out of view over the far edge; your hero shouts what they see
+  (a balcony, a door into the floor below); your companions wait at the top of the stairs and you
+  catch them there. Your sweetheart alone explains the secret, ending "Opposites. Like us."
+- The six Citadel floors as walkable maps (Gale Hall, Flooded Halls, Furnace, Overgrowth, Quarry,
+  Dynamo), walked by the companion whose Master waits there; the roof played out on a map.
+- Levels count (7% a level to health, attack and defence); Masters re-tuned to match.
+- Battles: health bars and numbers, INFO, one TEAM option; healing moves usable in the Citadel.
+- Masters pool a gift and money; packs grow with companions; companions follow you in the lands,
+  and wild creatures that bump into them attack.
+
+**Parked by the owner (don't change without asking):** balance in general (the healing touch's
+revive and healing moves make the Citadel easier; the robot grinds a long time with only its own
+nature's creatures to befriend); lure prices; how long a journey takes; a few names still flagged
+(see the design doc, 11).
+
+**Open questions** are listed in the design doc, section 11.
+
+**Rough edges known:** the Dynamo (dark floor) draws more slowly than the others (about 7 ms a frame
+headless); the quick taste skips the floor maps on purpose ("no walking, nothing to learn first");
+with all five companions the line following you is long on narrow paths (the owner is trying it).
