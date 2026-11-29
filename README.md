@@ -27,6 +27,8 @@ A creature-battling adventure in the spirit of the classic handheld games, drawn
 
 You need **Python 3** ([download](https://www.python.org/downloads/)). There are no dependencies to install, and once it's downloaded it plays offline.
 
+Download the zip from the [latest release](https://github.com/j2kenton/entwined/releases/latest) and unzip it, then open a terminal in the `entwined` folder. Or, with git:
+
 ```sh
 git clone https://github.com/j2kenton/entwined.git
 cd entwined

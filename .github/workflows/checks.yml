@@ -1,0 +1,43 @@
+# On every push: the quick taste for every hero on Windows, Mac and Linux; every Citadel floor
+# solvable; the robot climbs the Citadel to THE END for every hero.
+name: Checks
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+jobs:
+  taste:
+    name: Quick taste (${{ matrix.os }}, Python ${{ matrix.python }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-latest]
+        python: ["3.14"]
+        include:
+          - os: ubuntu-latest
+            python: "3.10"
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Every hero, at both picture scales
+        run: python -c "import sys; sys.path.insert(0, 'tools'); import playtest; from game import rules as R; [print(h, s, 'losses:', playtest.run_trial(h, s, 1)[0].st.losses) for h in R.ORDER for s in (1, 2)]"
+
+  citadel:
+    name: Citadel floors and the climb
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.14"
+      - name: Every floor can be finished
+        run: python tools/floors.py
+      - name: The robot climbs to THE END, every hero
+        run: python tools/climb.py

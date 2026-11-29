@@ -64,7 +64,8 @@ The game is the owner's design; you build it.
 A good routine after a change: the quick taste for every hero (`playtest.run_trial(hero, scale,
 seed)` in a loop, a few seconds each, at scale 1 and 2), `tools/floors.py` if floors changed,
 `tools/climb.py` for anything in the Citadel or the ending, and a full `tools/playtest.py` journey
-now and then (run it in the background). The robot (`tools/playtest.py`) drives the real game
+now and then (run it in the background). GitHub runs the first three on every push (the Actions
+tab; `gh run list`). The robot (`tools/playtest.py`) drives the real game
 through `RobotUI`, which answers menus by their `tag`; new menus need a tag, and new kinds of choice
 may need handling there.
 
@@ -124,6 +125,15 @@ then `outro()` (the roof scenes, the stairs, the wedding) and `end()`.
   functions of a `Puzzle` state, so the solver can search them; keep them pure. A floor has rooms
   in order, each with a landing; the solver plans one room at a time. Loose creatures look down;
   four on floor 1 down to none on floor 5, while wisps go from none to four.
+- **Move effects** (`movefx.py`, approved by the owner). An attack plays in three beats: the
+  attacker winds up (draws back, a faint glow), something crosses the field, and the blow lands on
+  the target only (`strike`: it blinks, is knocked back, a starburst marks the spot; a blink, not a
+  colour wash, which turned colours grey). Effects are outlined shapes, not loose dots.
+  `shape(b, fn, frames, depth)` adds one to `Battle.shapes`: depth `None` is in front of
+  everything, `GROUND` behind both creatures, a foot y in between (sorted with the creatures by
+  foot y): Flame Dash's flames are behind the body; waves rise between the two and crash onto the
+  target; Thorn Guard and Kindle ring the creature, back row behind, front row in front. Moves
+  used on itself stay on the creature; hindering moves reach the target's face with no blow.
 - **Battles.** The opponent's bar is drawn before your creature, so it stays behind it.
   `fight(...)` returns `"win"`, `"lose"`, `"ran"`, `"bonded"`, `"fainted"` or `"call"` (TEAM asked to
   bring in someone from the party; `story.face` then shows the "who goes in" pages).
@@ -133,8 +143,14 @@ then `outro()` (the roof scenes, the stairs, the wedding) and `end()`.
 The whole game plays from the title to THE END for every hero. Recent work, newest first (see
 `git log` for detail):
 
+- Checks on GitHub: on every push, the quick taste for every hero on Windows, Mac and Linux,
+  every floor, and the climb (`.github/workflows/checks.yml`); a Mac sound check run by hand
+  (`mac-check.yml`); publishing a release adds a zip of the game to it (`release.yml`).
+- Every move's effect redrawn (`movefx.py`): it's plain who hits whom, effects are outlined shapes,
+  and they stand at a depth on the field (see "Move effects" above).
 - Sound on Mac and Linux (the system's own player; `sound.py`), and the Furnace and the Dynamo
-  drawn several times faster. Tested on Linux (Python 3.12) on the owner's cloud box.
+  drawn several times faster. Heard on Ubuntu by the owner; on GitHub's Mac every sound plays
+  through with `afplay` (no speakers there, so not heard).
 - A pass over the words: characters say what the narrator used to (the news comes by a messenger
   on your home map at dusk; Masters tell you their talent, and why they want to go; companions
   say who keeps each land, give the tips, and have a line of their own after their floor);
@@ -159,6 +175,5 @@ nature's creatures to befriend); lure prices; how long a journey takes; a few na
 
 **Rough edges known:** the Dynamo (dark floor) is still the slowest floor to draw (about 7 to 8 ms a
 frame in HD, against 1 to 4 for the rest; the Furnace's flames and the darkness are drawn from
-caches in `art/halls.py`); sound on Mac and Linux has been checked to run (on Linux, with no sound
-device: it stays silent; through ALSA's null device: it loops and stops) but not yet heard; the quick taste skips the floor maps on purpose ("no walking, nothing to learn first");
+caches in `art/halls.py`); sound on a Mac hasn't been heard yet (a friend may try it); the quick taste skips the floor maps on purpose ("no walking, nothing to learn first");
 with all five companions the line following you is long on narrow paths (the owner is trying it).

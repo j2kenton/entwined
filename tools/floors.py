@@ -83,3 +83,4 @@ if __name__ == "__main__":
     else:
         ok = all([check(el) for el in (args or [e for e in R.ORDER if e in FLOORS])])
         print("every room can be finished" if ok else "SOMETHING CAN'T BE FINISHED")
+        sys.exit(0 if ok else 1)
