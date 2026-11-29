@@ -98,8 +98,8 @@ for _ in range(6):
 sc.draw().save_png(OUT + "citadel.png", scale=3)
 
 
-# 5. two moves at the moment they land: a forked bolt, and a lash of vine (moves drawn as lines
-# make cleaner stills than the sprays and bursts)
+# 5. two moves in motion, as looping GIFs (an effect is made to be seen moving: frozen, it's only
+# loose dots): a Shellby's Breaker crashing over an Emberkit, a Stumpkin's Timber falling on a Gustwing
 class Grab(UI):
     """The real UI, keeping a copy of every picture (and drawing every one, unlike headless)."""
 
@@ -113,7 +113,7 @@ class Grab(UI):
         self.poll()
 
 
-def move_shot(mine, theirs, where, key, at, name):
+def move_gif(mine, theirs, where, key, name):
     move = R.MOVES[key]
     seed = next(s for s in range(1, 50)                      # a seed where it hits
                 if not R.use_move(R.Mon(mine, 14), R.Mon(theirs, 13), move, random.Random(s)).get("miss"))
@@ -123,12 +123,18 @@ def move_shot(mine, theirs, where, key, at, name):
     side(b, "player", p, 0.8)
     side(b, "enemy", e, 0.9)
     b.team, b.foes, b.panels = [p], [e], True
+    for _ in range(24):                                      # a moment before it starts...
+        grab.frame(b.draw(), [])
     b.act(R.use_move(p, e, move, random.Random(seed)))
-    grab.shots[at].save_png(OUT + name, scale=3)
+    for _ in range(32):                                      # ...and after, while the bar settles
+        grab.frame(b.draw(), [])
+    gif.animate([cv.px for cv in grab.shots[::2] if cv is not None], OUT + name)    # 12.5 a second
 
 
-move_shot("nimbleat", "glidefin", "wave", "fork_bolt", 18, "fight_bolt.png")
-move_shot("bramblehog", "loamkin", "soil", "vine_lash", 28, "fight_vine.png")
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import gif
+move_gif("shellby", "emberkit", "flame", "heavy_wave", "fight_breaker.gif")
+move_gif("stumpkin", "gustwing", "breeze", "heavy_root", "fight_timber.gif")
 
 # 6. the story: Kael and Coral, who were to marry in the spring; and the Citadel, under the Rift
 gk = Game(ui, rng=random.Random(4))

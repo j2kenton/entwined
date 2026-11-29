@@ -105,8 +105,8 @@ Every land is laid out in its own way: islands and bridges in Tidewell, lava riv
 Turn-based, with a health bar under each creature and an effect for every move: a wall of water crashes down, a thorny vine whips across, lightning forks out of the sky. Levels matter: a creature whose nature has the edge can still lose to one far stronger.
 
 <p align="center">
-  <img src="screens/fight_bolt.png" width="45%" alt="Fork Bolt: a Nimbleat's forked bolt of lightning strikes a Glidefin, on the beach">
-  <img src="screens/fight_vine.png" width="45%" alt="Vine Lash: a Bramblehog's whip of vine snaps across at a Loamkin, in the canyon">
+  <img src="screens/fight_breaker.gif" width="45%" alt="Breaker: a Shellby sends a wall of water crashing down on an Emberkit, under a smoking volcano">
+  <img src="screens/fight_timber.gif" width="45%" alt="Timber: a Stumpkin brings a log crashing down on a Gustwing, among the spires of Skyreach">
 </p>
 
 <details>

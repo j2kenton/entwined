@@ -94,6 +94,43 @@ def write_gif(path, width, height, palette, frames, loop=0):
         f.write(b"\x3B")
 
 
+def animate(pictures, path, k=3, delay=8, hold=60):
+    """A looping GIF of a run of pictures (each a list of rows of (r, g, b)), every pixel shown
+    k times bigger. delay: centiseconds a picture; hold: extra on the last, before it loops."""
+    from collections import Counter
+    counts = Counter()
+    for pic in pictures:
+        for row in pic:
+            counts.update(row)
+    if len(counts) <= 256:
+        palette = list(counts)
+        lookup = {c: i for i, c in enumerate(palette)}
+    else:
+        palette = median_cut(counts, 256)
+        lookup = {c: min(range(len(palette)), key=lambda i: sum((a - b) ** 2 for a, b in zip(c, palette[i])))
+                  for c in counts}
+    W, H = len(pictures[0][0]) * k, len(pictures[0]) * k
+    out, prev = [], None
+    for pic in pictures:
+        rows = []
+        for row in pic:
+            rows += [bytes(lookup[c] for c in row for _ in range(k))] * k
+        if prev is None:
+            x0, y0, x1, y1 = 0, 0, W - 1, H - 1
+        else:
+            changed = [y for y in range(H) if rows[y] != prev[y]]
+            if not changed:                              # nothing moved: hold the last one longer
+                out[-1][5] += delay
+                continue
+            y0, y1 = changed[0], changed[-1]
+            x0 = min(next(x for x in range(W) if rows[y][x] != prev[y][x]) for y in changed)
+            x1 = max(next(x for x in range(W - 1, -1, -1) if rows[y][x] != prev[y][x]) for y in changed)
+        prev = rows
+        out.append([x0, y0, x1 - x0 + 1, y1 - y0 + 1, b"".join(r[x0:x1 + 1] for r in rows[y0:y1 + 1]), delay])
+    out[-1][5] += hold
+    write_gif(path, W, H, palette, [tuple(f) for f in out])
+
+
 def median_cut(counts, n=256):
     """Reduce a {colour: count} histogram to n colours."""
     boxes = [list(counts.items())]

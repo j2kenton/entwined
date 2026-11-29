@@ -58,6 +58,8 @@ class Side:
         self.on = False
         self.dx = self.dy = 0.0      # offset from its spot, in logical pixels
         self.flash = 0
+        self.flash_col = None        # a hit's colour to wash it in while it flashes (None: plain white)
+        self.washed = {}             # its pictures washed in a colour, made when first needed
         self.sink = 0
         self.hp_shown = 0.0          # what the health bar shows now
         self.hp_target = 0.0         # what it is moving towards (set when a hit lands)
@@ -90,6 +92,9 @@ class Battle:
         self.enemy, self.player = Side(True), Side(False)
         self.parts = []
         self.lines = []           # [points, colour, frames left, thickness]
+        self.shapes = []          # [draw(canvas), frames to show it for, depth]: shapes an effect draws
+        #                           (depth: the y it stands at, to go behind or in front of the creatures;
+        #                            None: in front of everything)
         self.tip = None           # the story's way of giving a tip, once a journey: tip(key, creature=name)
         self.texts = []           # [x, y, text, colour, frames left, rise]
         self.shake = 0
@@ -124,6 +129,21 @@ class Battle:
         frames = creatures.frames(mon.sid, variant, other, self.S, 34 if side.far else 38)
         side.frames = frames if side.far else [f.flipped() for f in frames]
         side.white = side.frames[0].silhouette((255, 255, 255))
+        side.washed = {}
+
+    @staticmethod
+    def flashing(side, tick):
+        """A side's picture while it flashes: white; washed in a colour (its face still showing through:
+        a creature gathering its own nature); or, for a blow landing, nothing at all, so it blinks."""
+        if side.flash_col is None:
+            return side.white
+        if side.flash_col == "blink":
+            return None
+        key = (side.flash_col, (tick // 3) % len(side.frames))
+        if key not in side.washed:
+            col = side.flash_col
+            side.washed[key] = side.frames[key[1]].mapped(lambda c: mix(c, col, 0.3))   # a glow, not a blank
+        return side.washed[key]
 
     def draw(self):
         """Advance the animation one frame and return the picture."""
@@ -148,30 +168,44 @@ class Battle:
             t[1] += t[5]
             t[4] -= 1
         self.texts = [t for t in self.texts if t[4] > 0]
+        shapes, self.shapes = self.shapes, [[fn, n - 1, d] for fn, n, d in self.shapes if n > 1]   # each drawn for n frames
         for side in (self.enemy, self.player):
             if side.mon:
                 side.hp_shown += (side.hp_target - side.hp_shown) * 0.14
                 if abs(side.hp_target - side.hp_shown) < 0.004:
                     side.hp_shown = side.hp_target
             side.flash = max(0, side.flash - 1)
+            if not side.flash:
+                side.flash_col = None                     # (the next flash is white unless a hit says otherwise)
         self.shake = max(0, self.shake - 1)
         if self.ui.headless and tick % 40:
             return None                      # tests: draw only now and then
 
         cv = self.bg.copy()
         bob = 1 if (tick // 12) % 2 else 0
-        for side in (self.enemy, self.player):
-            if not side.on:
+        # the creatures, and any shape given a depth (a wave rolling across, flames on the ground), drawn
+        # far to near: a thing further down the screen is nearer, so it's drawn over what's behind it
+        layered = [(side.foot[1] + side.dy, 0, side) for side in (self.enemy, self.player) if side.on]
+        layered += [(depth, 1, fn) for fn, n, depth in shapes if depth is not None]
+        for _, kind, thing in sorted(layered, key=lambda t: (t[0], t[1])):
+            if kind == 1:
+                thing(cv)
                 continue
-            spr = side.white if (side.flash and side.flash % 4 < 2) else side.frames[(tick // 3) % len(side.frames)]
+            side = thing
+            spr = (self.flashing(side, tick) if (side.flash and side.flash % 4 < 2)
+                   else side.frames[(tick // 3) % len(side.frames)])
             fx, fy = side.foot
             b = bob if side.far else 1 - bob
             x = int(round((fx + side.dx) * S))
             y = int(round((fy + side.dy + b + side.sink) * S))
             clip = int(round((fy + 1.5) * S)) if side.sink else None
-            spr.blit(cv, x, y, clip_y=clip)
+            if spr is not None:                            # (blinking, as a blow lands)
+                spr.blit(cv, x, y, clip_y=clip)
             if self.panels and not self.details:       # its bar right after it: theirs stays behind your creature
                 self.draw_bar(cv, side)
+        for fn, n, depth in shapes:                        # and shapes in front of everything: a storm cloud, a starburst
+            if depth is None:
+                fn(cv)
         for p in self.parts:
             if p.r <= 0.7:
                 cv.set(p.x, p.y, p.col)
