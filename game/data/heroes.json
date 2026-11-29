@@ -7,6 +7,17 @@
     "challenge": "The Isles are closed to strangers. If you want my waters, earn them.",
     "wins": "Back to shore with you. Try again when you've found your sea legs.",
     "join": "The Citadel, fallen? Those six sailed straight through my waters to get there. I'm coming. You'll want a navigator.",
+    "remarks": {
+      "clutch": "I had you on the rocks. How are you still afloat?",
+      "fast": "Over before the tide could turn. I've never been sunk that fast.",
+      "uphill": "My water should have swallowed your {p_noun} whole. It didn't. How?",
+      "guard": "Every wave I sent, you'd already braced for. You read the sea well.",
+      "plain": "You hardly leaned on your {p_noun} at all. That's seamanship.",
+      "misses": "Half blind in the spray, and you still found me.",
+      "advantage": "Your {p_noun} went straight through my water. I never stood a chance.",
+      "default": "You and {creature} work like a good crew. I couldn't find a gap.",
+      "general": "You {folk} folk are {trait} than they say on the docks."
+    },
     "motive": "And Sable was with them. I'd know that hood anywhere. She's been one wave ahead of me since we were girls. Not this time.",
     "nemesis": {
       "name": "Wavemaster Sable", "first": "Sable",
@@ -28,6 +39,17 @@
     "challenge": "Nobody crosses into my land without a battle. Nobody.",
     "wins": "Not good enough. Come back when you've got something worth fighting.",
     "join": "...The Citadel has fallen? And you mean to take it back? Then I'm coming with you.",
+    "remarks": {
+      "clutch": "I had you on the anvil. How are you still standing?",
+      "fast": "Done before the iron was even hot. Nobody's beaten me that fast.",
+      "uphill": "My flames should have gone straight through your {p_noun}. They didn't. How?",
+      "guard": "Every blow I struck, you were braced for. Good. I hate an easy fight.",
+      "plain": "Hardly a spark of {p_noun} from you, and you still won. That's skill.",
+      "misses": "I filled the air with smoke, and you still kept coming.",
+      "advantage": "Your {p_noun} smothered my fire. Fair's fair.",
+      "default": "You and {creature} strike like one. I couldn't find a gap.",
+      "general": "You {folk} folk are {trait} than I gave you credit for. I'll remember that."
+    },
     "motive": "One of those six was Varek. If he's gone wrong, setting him right is my job. Nobody else's.",
     "nemesis": {
       "name": "Flamemaster Varek", "first": "Varek",
@@ -49,6 +71,17 @@
     "challenge": "You walk loud for someone in my forest. Stand still, and let's see what you're made of.",
     "wins": "Go home and grow a little. The forest will still be here.",
     "join": "Those six left a blight through half my forest on their way. I'll walk with you.",
+    "remarks": {
+      "clutch": "I had you. I was sure I had you. How are you still standing?",
+      "fast": "That was quick. Too quick. I'll be thinking about it for a while.",
+      "uphill": "My roots should have choked your {p_noun}. They didn't. How?",
+      "guard": "Every time I struck, you were braced. You watched me as closely as I watched you.",
+      "plain": "You hardly used your {p_noun} at all. You didn't need to.",
+      "misses": "Half blind, and you still found your way through. Like an old forest hand.",
+      "advantage": "Your {p_noun} went through my roots like a blade through brambles.",
+      "default": "You and {creature} move like one. I looked for a gap. There wasn't one.",
+      "general": "You {folk} folk are {trait} than I'd heard. I don't change my mind often."
+    },
     "motive": "That blight had Nettle's name all over it. She'll be in there. I'd like a word with her about my trees.",
     "nemesis": {
       "name": "Rootmaster Nettle", "first": "Nettle",
@@ -70,6 +103,17 @@
     "challenge": "Careful! It's a long way down. Nobody takes the high road without getting past me.",
     "wins": "Too slow! Catch your breath, and try again.",
     "join": "Storming the Citadel? That's the best idea I've heard all year. Count me in!",
+    "remarks": {
+      "clutch": "Ha! I had you right on the edge! How are you still up there?",
+      "fast": "Whoa. Blink and I missed it! Nobody's ever beaten me to anything!",
+      "uphill": "My wind should have blown your {p_noun} clean away. What happened?",
+      "guard": "Every time I swooped, you were ready. You're no fun at all. I love it.",
+      "plain": "You barely touched your {p_noun}! Show-off.",
+      "misses": "I kicked up a whole storm of dust, and you still found me!",
+      "advantage": "Your {p_noun} just shrugged my wind off. Not fair! Well. Fair.",
+      "default": "You and {creature} move like one. I couldn't find a gap anywhere!",
+      "general": "You {folk} folk are {trait} than I thought. That's twice I've been wrong this year."
+    },
     "motive": "Was Corvin with them? Grey hood, face like a rain cloud? Ha! That'll be my fault. I beat him to the top of every spire we ever climbed. He's been sulking ever since.",
     "nemesis": {
       "name": "Breezemaster Corvin", "first": "Corvin",
@@ -91,6 +135,17 @@
     "challenge": "Road's shut. Has been since those six came through. If you want it open, you'll have to move me.",
     "wins": "No. Not today.",
     "join": "Hm. The Citadel. About time somebody went. I'll come.",
+    "remarks": {
+      "clutch": "Had you. Should've won.",
+      "fast": "Quick.",
+      "uphill": "My earth should've buried your {p_noun}. Didn't.",
+      "guard": "Braced every time. Good.",
+      "plain": "Barely used your {p_noun}. Didn't need to.",
+      "misses": "Couldn't see. Kept coming anyway.",
+      "advantage": "Your {p_noun} went through my earth. Nothing to be done.",
+      "default": "You and {creature}. Like one. No gap.",
+      "general": "You {folk} folk. {Trait} than I thought."
+    },
     "motive": "One of them walked like Dorn. Couldn't be sure. ...I'd like to be sure.",
     "nemesis": {
       "name": "Soilmaster Dorn", "first": "Dorn",
@@ -112,6 +167,17 @@
     "challenge": "Ha! You picked a bad day for a walk, stranger. Let's see if you can keep up with the storm.",
     "wins": "Ha! Blown clean away. Come back when you can stand up in a storm.",
     "join": "The Citadel?! Why didn't you open with that? I'm in!",
+    "remarks": {
+      "clutch": "I had you! I totally had you! How are you still standing?!",
+      "fast": "Wait, that's it? That was over before the thunder!",
+      "uphill": "My lightning should have fried your {p_noun} to a crisp! Why didn't it?",
+      "guard": "Every single strike, you were braced for it! Do you read minds?",
+      "plain": "You hardly used your {p_noun} at all! That's just showing off.",
+      "misses": "I flashed you half blind and you still kept coming!",
+      "advantage": "Your {p_noun} soaked up my lightning like it was nothing. Rude!",
+      "default": "You and {creature} move like one storm. I couldn't find a gap!",
+      "general": "You {folk} folk are way {trait} than anyone said!"
+    },
     "motive": "Wait, was one of them tall, smug and far too pleased with herself? Vesper! She'll be up there waiting for me, I just know it. It'd be rude not to turn up.",
     "nemesis": {
       "name": "Lightningmaster Vesper", "first": "Vesper",

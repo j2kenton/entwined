@@ -207,14 +207,8 @@ class Cut:
     def draw_land(self):
         """The land as you'd walk it, with whoever else is in the scene, all in the land's light."""
         w = self.world
-        cv = w.draw(lit=False)
-        _, _, x0, y0 = w.view()
-        S = self.S
-        for a in sorted((a for a in self.actors.values() if a.shown), key=lambda a: a.y):
-            frame = int(a.steps * 2) % 2 if a.route else 0
-            px = int(round((a.x * T + T / 2) * S)) - x0
-            py = int(round((a.y * T + T) * S)) - y0
-            self.sprite(a.look, a.facing, frame).blit(cv, px, py)
+        cv = w.draw(lit=False, others=[(a.look, a.facing, int(a.steps * 2) % 2 if a.route else 0, a.x, a.y)
+                                       for a in self.actors.values() if a.shown])
         if w.light:
             from .world import tint
             tint(cv, w.light)

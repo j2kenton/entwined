@@ -652,6 +652,22 @@ def paint_land(land, S, navigator, gate_open, th, MW, MH):
     return cv
 
 
+def landmarks(land, S, th):
+    """The market stall and the inn again, cut out, for drawing in front of anyone who walks behind
+    them (their awning and roof rise into the row above). Each is (row, sprite, (x, y)): it goes in
+    front of whoever stands on a row above `row`, and the sprite's corner goes at map pixel (x, y)."""
+    shade = darker(th["ground"], 0.8)
+    out = []
+    for (tx, ty), (w, h), (mu, mv), row, paint in (
+            (land.market, (36, 38), (2, 20), land.market[1], lambda p, u, v: _market(p, u, v, shade)),
+            (land.inn, (40, 44), (4, 10), land.inn[1] + 1, lambda p, u, v: _inn(p, u, v, th["roof"], shade))):
+        cv = Canvas(w // 2, h // 2, scale=S)
+        paint(Painter(cv, S), mu, mv)
+        out.append((row - 0.01, Sprite.from_canvas(cv),
+                    (int(round((tx * 16 - mu) * S / 2)), int(round((ty * 16 - mv) * S / 2)))))
+    return out
+
+
 def _inn(p, X, Y, roof, shade):
     """A house two tiles wide and two tall, with its roof rising a little above them."""
     roof_hi, roof_lo = lighter(roof, 0.25), darker(roof, 0.72)

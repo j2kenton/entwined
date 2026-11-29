@@ -634,8 +634,8 @@ class Game:
                     line = folk["home"][ev[1] % len(folk["home"])]
                 elif ev[1] == 0:                           # one of them always knows about the Master
                     line = folk["master_gone" if st.lord_beaten else "master"]
-                else:                                      # the other saw the six go through
-                    line = folk["away"][el]
+                else:                                      # the other saw the six go through (and, later, you win)
+                    line = folk["away_after" if st.lord_beaten else "away"][el]
                 names = folk["names"][el]
                 self.chat(world.draw, line, (names[ev[1] % len(names)], (214, 204, 186)), **extra)
             elif kind == "pickup":
@@ -1275,7 +1275,7 @@ class Game:
             key = "advantage"
         else:
             key = "default"
-        return self.fmt(STORY["win_specific"][key], p_noun=R.ELEMENTS["noun"][p_el],
+        return self.fmt(R.HEROES[lord_el]["remarks"][key], p_noun=R.ELEMENTS["noun"][p_el],    # in their own words
                         e_noun=R.ELEMENTS["noun"][lord_el], creature=self.st.team[0].name)
 
     def choose_trainer(self, draw, members, foe, head, start=0, why="citadel"):
@@ -1348,7 +1348,8 @@ class Game:
 
         if fighter.is_hero:
             b.say(self.lord_comment(b.stats, lord_el), speaker=lord_sp, wait=True)
-            b.say(self.fmt(STORY["win_general"], trait=R.ELEMENTS["trait"][self.hero]), speaker=lord_sp, wait=True)
+            trait = R.ELEMENTS["trait"][self.hero]
+            b.say(self.fmt(lord["remarks"]["general"], trait=trait, Trait=trait.capitalize()), speaker=lord_sp, wait=True)
         else:
             self.play("win_by_ally", battle=b, speakers={"lord": lord_sp}, ally=fighter.name,
                       ally_they=PRONOUNS[fighter.data["sex"]][0], ally_s="s", **extra)

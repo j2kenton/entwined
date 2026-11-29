@@ -1,15 +1,15 @@
 # Entwined
 
-![Python 3](https://img.shields.io/badge/python-3-3776ab) ![No dependencies](https://img.shields.io/badge/dependencies-none-brightgreen) ![Windows, Mac, Linux](https://img.shields.io/badge/runs%20on-Windows%20%7C%20Mac%20%7C%20Linux-lightgrey) ![Plays in your terminal](https://img.shields.io/badge/plays%20in-your%20terminal-8a5cf6)
+![Python 3](https://img.shields.io/badge/python-3-3776ab) ![No dependencies](https://img.shields.io/badge/dependencies-none-brightgreen) ![Plays offline](https://img.shields.io/badge/plays-offline-brightgreen) ![MIT licence](https://img.shields.io/badge/licence-MIT-blue) ![Windows, Mac, Linux](https://img.shields.io/badge/runs%20on-Windows%20%7C%20Mac%20%7C%20Linux-lightgrey) ![Plays in your terminal](https://img.shields.io/badge/plays%20in-your%20terminal-8a5cf6)
 
-**Your wedding was set for the spring. Then the Citadel fell, with your sweetheart inside, and the one leading the six who took it is your oldest friend.**
+**Your wedding was set for the spring. Then six Masters seized the Citadel, with your sweetheart inside. Leading them: your oldest friend.**
 
-A creature-battling adventure in the spirit of the classic handheld games, drawn in real pixels right in your terminal. No installs: just Python.
+A creature-battling adventure in the spirit of the classic handheld games, drawn in real pixels right in your terminal. Just Python, with no dependencies to install, and it plays entirely offline.
 
 <p align="center">
   <img src="screens/battle.png" width="32%" alt="A wild Gustwing, worn down, facing your Emberkit among the spires">
   <img src="screens/land.png" width="32%" alt="Walking through long growth where wild creatures roam, two companions following behind">
-  <img src="screens/citadel.png" width="32%" alt="Inside the Citadel: Soren crosses the Gale Hall, holding on to vines in a gust a pillar has calmed, under a loose creature's watch">
+  <img src="screens/citadel.png" width="32%" alt="Inside the Citadel: Kael crosses the Furnace on a strip of burning floor a spray of water has just put out, a step from where a dark creature is looking">
 </p>
 
 - **Six heroes, six journeys.** Each hero is bonded to one nature, and their road runs from the land they're strongest against to the one that beats them, so the journey is different for every hero.
@@ -20,12 +20,12 @@ A creature-battling adventure in the spirit of the classic handheld games, drawn
 - **Ten minutes to try it:** pick *A quick taste* on the title screen.
 
 <p align="center">
-  <img src="screens/clip.gif" width="70%" alt="A clip of the game: a wild Flaremoth is worn down and befriended with a lure, then a companion meets their old friend at the stairs of their floor of the Citadel and faces a dark creature">
+  <img src="screens/clip.gif" width="70%" alt="A clip of the game: Juno walks the shore of Tidewell with her companions into a wild Glidefin; her Rumblehoof calls down a Storm Crash, and Marisol lures it to her side. Then, in the Citadel's Furnace, a strip of burning floor is sprayed out and Kael crosses it under a dark creature's watch. It ends on the Citadel under the Rift">
 </p>
 
 ## Play it in 30 seconds
 
-You need **Python 3** ([download](https://www.python.org/downloads/)). Nothing else needs installing.
+You need **Python 3** ([download](https://www.python.org/downloads/)). There are no dependencies to install, and once it's downloaded it plays offline.
 
 ```sh
 git clone https://github.com/j2kenton/entwined.git
@@ -44,7 +44,8 @@ cd entwined
 ## The story so far
 
 <p align="center">
-  <img src="screens/news.png" width="60%" alt="Dusk in Tidewell: a messenger, grey with dust, has run all the way from the Citadel to find Marisol by the road out of town">
+  <img src="screens/story_couple.png" width="45%" alt="Kael and Coral, who were to marry in the spring, side by side under the smoking mountain of Ember Peaks">
+  <img src="screens/story_citadel.png" width="45%" alt="The Citadel at night, its gate glowing, under the swirling purple Rift">
 </p>
 
 You were to marry the Master of the Citadel in the spring. At dusk, a messenger comes running down the road with the news: six Masters who answer to nobody have taken the Citadel, and your sweetheart is still inside. The one leading them is of your own nature, from round here. You know exactly who that is.
@@ -66,7 +67,7 @@ When you choose your hero, you also choose the creature they set out with: Left 
 |---|---|
 | Arrow keys / WASD | Walk, and choose in menus |
 | Enter / Space | Talk, look, confirm |
-| Enter / Down | Move the text along |
+| Any key | Move the text along |
 | M | Your pack: the map (this land, and Left / Right for your whole journey), your creatures, the satchel, healing. In the Citadel: the floor plan, a hint, your creatures, the satchel |
 | V | Sound: normal, quiet, off |
 | Esc | Back out of a menu or page; elsewhere, leave (it asks first) |
@@ -76,6 +77,11 @@ When you choose your hero, you also choose the creature they set out with: Left 
 ### The lands
 
 Every land is laid out in its own way: islands and bridges in Tidewell, lava rivers and switchbacks in Ember Peaks, narrow forest paths in Thornwood, rope bridges between the spires of Skyreach, a deep canyon in Stonehollow, and an open plateau of rock spires at Stormcrag. Each has a town with an inn and a market, people with something to say, and long growth off the road where that land's wild creatures roam.
+
+<p align="center">
+  <img src="screens/land_lava.png" width="45%" alt="Ember Peaks: three travellers about to cross a narrow bridge over a river of lava, between black rocks with glowing seams">
+  <img src="screens/land_sky.png" width="45%" alt="Skyreach Spires: three travellers stepping onto a rope bridge over open sky, between grey spires">
+</p>
 
 <details>
 <summary>More about the lands, befriending and your companions</summary>
@@ -96,8 +102,8 @@ Every land is laid out in its own way: islands and bridges in Tidewell, lava riv
 Turn-based, with a health bar under each creature and an effect for every move: a wall of water crashes down, a thorny vine whips across, lightning forks out of the sky. Levels matter: a creature whose nature has the edge can still lose to one far stronger.
 
 <p align="center">
-  <img src="screens/choose_master.png" width="45%" alt="Choosing who fights: a master, with each of their creatures' level and health listed beside them, under a banner naming the creature they would face">
-  <img src="screens/choose_creature.png" width="45%" alt="Choosing which creature goes first: the one under the cursor shown large, the rest of the team listed beside it, one of them fainted">
+  <img src="screens/fight_bolt.png" width="45%" alt="Storm Crash: a Rumblehoof calls a bolt of lightning down out of a storm cloud onto a Glidefin, on the beach">
+  <img src="screens/fight_magma.png" width="45%" alt="Magma Burst: a Coalback engulfs a Twigtail in molten fire, in the forest">
 </p>
 
 <details>
@@ -115,6 +121,11 @@ Turn-based, with a health bar under each creature and an effect for every move: 
 
 There's no rest inside, and no way out. Each floor is its Master's home ground, walked by the companion who knows that Master best, and at the stairs up their old friend is waiting.
 
+<p align="center">
+  <img src="screens/citadel_briars.png" width="45%" alt="The Overgrowth: a hedge of briars across the hall goes up in flames, as Willow stands back and a dark creature watches from the corner">
+  <img src="screens/citadel_dark.png" width="45%" alt="The Dynamo: in the dark, Juno stands by vines laid over a live iron plate, a dark creature's line of sight glowing red beside her">
+</p>
+
 <details>
 <summary>More about the Citadel</summary>
 
@@ -129,10 +140,6 @@ There's no rest inside, and no way out. Each floor is its Master's home ground, 
 ### Saves
 
 The game saves whenever you arrive somewhere new, rest, gain a companion, or reach a Citadel floor or its Master, and it keeps every save. To go back, pick one from a timeline.
-
-<p align="center">
-  <img src="screens/timeline.png" width="45%" alt="Going back to a save: the Citadel's second floor, with each companion and their creatures as they were, and a timeline of saves along the bottom">
-</p>
 
 <details>
 <summary>More about saves</summary>
@@ -201,3 +208,7 @@ play --trial                       # straight to the quick taste
 **Trying the game out?** Start it with `play --test` and press **T** at any time for the tester's dials. Choose who a change applies to (everyone, one master, or the creature facing you in a fight), then nudge one thing at a time up or down: level, health, healing touches, coins, or the satchel. So you can make a fight easier, or harder. It works alongside the other options, for example `play --test --hero kael --from citadel`.
 
 Everything uses only Python's standard library.
+
+## Licence
+
+MIT: free to play, change and share, as long as the copyright notice stays with it. See [LICENSE](LICENSE).

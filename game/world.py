@@ -645,6 +645,7 @@ class World:
 
     def repaint(self):
         self.map = paint_land(self.land, self.S, self.navigator, self.gate_open)
+        self.landmarks = tiles.landmarks(self.land, self.S, THEMES[self.land.element])
 
     def walk_sprite(self, look, direction, frame):
         key = (id(look), direction, frame)
@@ -701,8 +702,9 @@ class World:
         cam_y = max(0, min(MH * T - VIEW_H, fy * T + T / 2 - VIEW_H / 2))
         return fx, fy, int(round(cam_x * self.S)), int(round(cam_y * self.S))
 
-    def draw(self, lit=True):
-        """The view. lit=False leaves out the light (for someone drawing more on top first)."""
+    def draw(self, lit=True, others=()):
+        """The view. lit=False leaves out the light (for someone drawing more on top first).
+        others: more people to draw among everyone else, as (look, facing, frame, x, y) in tiles."""
         S = self.S
         tick = self.ui.tick
         fx, fy, x0, y0 = self.view()
@@ -730,6 +732,10 @@ class World:
         for i, (px, py, facing) in enumerate(self.follower_spots()):
             things.append((py, self.walk_sprite(self.followers[i], facing, frame), at(px, py)))
         things.append((fy + 0.01, self.walk_sprite(self.look, self.facing, frame), at(fx, fy)))
+        for look, facing, step, x, y in others:          # anyone else a scene has put here
+            things.append((y, self.walk_sprite(look, facing, step), at(x, y)))
+        for row, spr, (px, py) in self.landmarks:        # the stall and the inn, in front of anyone behind them
+            things.append((row, spr, (px - x0, py - y0)))
         for _, spr, (px, py) in sorted(things, key=lambda t: t[0]):
             spr.blit(cv, px, py)
         if self.banner > 0:

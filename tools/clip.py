@@ -2,10 +2,12 @@
 
     python tools/clip.py                 # writes screens/clip.gif
 
-It runs the game's own code with scripted key presses: a wild creature is
-worn down and befriended with a lure, then a companion meets their old friend at
-the stairs of their floor of the Citadel, and faces a dark creature. The picture is exactly what the HD mode draws; the text
-box underneath is redrawn in the game's built-in font, so it's in capitals.
+It runs the game's own code with scripted key presses: Juno walks the shore of Tidewell
+with her companions, and a wild Glidefin blocks the road; her Rumblehoof calls down
+a Storm Crash, and Marisol lures it to her side. Then, in the Citadel's Furnace, a strip
+of burning floor is sprayed out and Kael crosses it, watched by one of the Master's dark
+creatures. It ends on the Citadel under the Rift. The picture is exactly what the HD mode draws;
+the text box underneath is redrawn in the game's built-in font, so it's in capitals.
 """
 import os
 import random
@@ -173,71 +175,154 @@ class RecUI(UI):
 # =========================================================================
 # The two scenes
 # =========================================================================
-def befriend(ui, seed):
-    """A wild creature of your own nature: wear it down, offer a lure. True if it joined."""
+def shore(ui, seed):
+    """Tidewell: Juno walks the road with Marisol and Kael behind her, into a wild Glidefin.
+    Her Rumblehoof calls down a Storm Crash; Marisol holds out a lure, and it joins her.
+    True if it went that way (one blow that leaves it standing, and the lure taken)."""
     g = Game(ui, rng=random.Random(seed))
     g.journal = S.Journal()
-    st = M.preview_state("flame", "3")
-    st.bag = {"remedy": 2, "lure_flame_3": 1}
+    st = M.preview_state("lightning", "3")              # Juno, with Marisol (Wave) and Soren along
+    st.bag = {"lure_wave_3": 1}
     g.setup(st)
-    land = W.Land("flame", 313)      # Kael befriends one of his own land's creatures
-    world = W.World(ui, land, g.hero_data["look"], land.inn_door)
-    best = max(land.habitat, key=lambda q: sum(1 for o in land.habitat if abs(o[0] - q[0]) <= 4 and abs(o[1] - q[1]) <= 3))
-    world.x, world.y = best
-    world.banner = 0
-    near = [o for o in land.habitat if o != best and abs(o[0] - best[0]) <= 3 and abs(o[1] - best[1]) <= 2]
-    wild = W.Wild(near[0][0], near[0][1], R.Mon("flaremoth", 11))
-    world.wild = [wild] + [W.Wild(x, y, R.Mon(sid, 9)) for (x, y), sid in zip(near[1:], ["coalback", "emberkit"])]
-    before = len(st.team)
-    # you, your first creature, two attacks, then the satchel and the lure in it
-    ui.plan = [0, 0, ("move", 0), ("move", 0), ("satchel",), 1]
-    ui.pause(world.draw, 14, g.hud(world)())
-    g.wild_battle(world, wild)
-    return len(st.team) == before + 1 and not ui.plan
+    marisol = st.member("wave")
+    land = W.Land("wave", 211)
+    world = W.World(ui, land, g.hero_data["look"], land.start)
+    world.banner, world.facing = 50, "right"
+    world.title = "TIDEWELL ISLES"
+    world.followers = [m.data["look"] for m in st.allies]
+    world.move_wild = lambda rng: None                  # (it waits in the road)
+    way = road_ahead(world, 6)
+    glidefin = R.Mon("glidefin", 13)
+    wild = W.Wild(way[-1][0], way[-1][1], glidefin)
+    world.wild = [wild]
+    steps = list(zip(way, way[1:]))
 
-
-def citadel(ui, seed):
-    """Inside the Citadel: a companion meets their old friend's dark creature."""
-    g = Game(ui, rng=random.Random(seed))
-    g.journal = S.Journal()
-    st = M.preview_state("flame", "citadel")
-    g.setup(st)
-    ally = st.party[1]
-    nem = ally.data["nemesis"]
-    extra = dict(floor=1, ally=ally.name, nemesis=nem["name"], nem_first=nem["first"], **g.nem_pronouns(ally))
-    sc = g.floor_scene(0, ally, nem, [], extra)             # the floor's own map, walked by the companion whose it is
-    sc.pilot = None
-    ui.say(sc.draw, g.fmt(STORY["floor_map"]["lead"], **extra), speaker=ally.speaker)
-    g.to_the_stairs(sc)                                     # ...and up at the stairs, where their old friend waits
-    sc.seen_by_master()
-    sc.face_the_master()
-    ui.say(sc.draw, g.fmt(nem["taunt"], **extra), speaker=g.villain(ally.element))
-    b = Battle(ui, "hall", g.rng)
+    def pilot(w):
+        if not steps or (w.x, w.y) != steps[0][0]:
+            return None
+        (x0, y0), (x1, y1) = steps.pop(0)
+        return {(1, 0): "right", (-1, 0): "left", (0, 1): "down", (0, -1): "up"}[(x1 - x0, y1 - y0)]
+    world.pilot = pilot
+    ui.pause(world.draw, 10, [])
+    ev = world.run(lambda: [], g.rng)
+    if ev[0] != "wild":
+        return False
+    ui.say(world.draw, STORY["wild_note"]["theirs"].format(El="Wave"), speaker=marisol.speaker)
+    rumble = next(m for m in st.me.team if m.sid == "rumblehorn")
+    crash = next(i for i, mv in enumerate(rumble.moves) if mv.key == "heavy_lightning")
+    ui.plan = [("move", crash), ("satchel",), 0]
+    b = Battle(ui, "wave", g.rng)
     b.open()
-    foe = R.make_team(ally.element, R.TUNING["citadel"]["nemesis_level"], 1, "shadow")[0]
-    ui.plan = [0, ("accept",), ("accept",)]
-    try:
-        g.face(b, foe, nem["first"], first=ally)
-    except Stop:
-        pass
+    result = b.fight(st.me.team, [glidefin], wild=True, bag=st.bag, party=st.party, lead=rumble)
+    if result != "bonded":
+        return False
+    b.say(g.fmt(STORY["bonded_ally"], creature=glidefin.name, trainer=marisol.name), wait=True)
+    b.close()
+    return not ui.plan
+
+
+def road_ahead(world, n):
+    """n steps along the road from where you stand, heading east (for the walk in)."""
+    from collections import deque
+    here = (world.x, world.y)
+    came, todo = {here: None}, deque([here])
+    while todo:
+        x, y = todo.popleft()
+        for dx, dy in ((1, 0), (0, 1), (0, -1), (-1, 0)):
+            t = (x + dx, y + dy)
+            if t not in came and world.land.tile(*t) == "=":
+                came[t] = (x, y)
+                todo.append(t)
+    far = max((t for t in came), key=lambda t: (len(back(came, t)) == n + 1, t[0]))
+    return back(came, far)[::-1]
+
+
+def back(came, t):
+    out = []
+    while t is not None:
+        out.append(t)
+        t = came[t]
+    return out
+
+
+def furnace(ui, seed, skip=6):
+    """The Citadel's Furnace: two rivers of burning floor, and one of the Master's dark creatures
+    watching. Marisol's creature sprays a strip of it out, and Kael crosses before it flares up again.
+    (The first few steps of the way are skipped: the clip starts nearer the fire.)"""
+    g = Game(ui, rng=random.Random(seed))
+    g.journal = S.Journal()
+    st = M.preview_state("lightning", "citadel")
+    g.setup(st)
+    kael = st.member("flame")
+    nem = kael.data["nemesis"]
+    extra = dict(floor=1, ally=kael.name, nemesis=nem["name"], nem_first=nem["first"], **g.nem_pronouns(kael))
+    loose = R.make_team("flame", R.TUNING["citadel"]["nemesis_level"], 5, "shadow")[1:]
+    sc = g.floor_scene(0, kael, nem, loose, extra)
+    sc.pilot = None
+    sc.rows = lambda: []
+    sc.banner = 50
+    L = sc.L
+    plan = L.solve_from(L.start, L.fresh(), 0)
+    for a in plan[:skip]:
+        path, sc.pz = L.step(sc.pz, sc.pos, a[1])
+        sc.pos = sc.from_pos = path[-1]
+        sc.facing = a[1]
+    sc.ally_from = sc.ally_to = sc.beside(sc.pos)
+    ui.pause(sc.draw, 14, [])
+    ui.say(sc.draw, g.fmt(STORY["floor_map"]["arrive"]["flame"], **extra), speaker=kael.speaker)
+    for a in plan[skip:]:
+        if a[0] == "go":
+            path, sc.pz = L.step(sc.pz, sc.pos, a[1])
+            sc.facing = a[1]
+            walk(ui, sc, path)
+        else:
+            sc.facing = a[2]
+            ui.pause(sc.draw, 8, [])
+            what = sc.use(a[1], a[2])
+            helper = st.member(a[1])
+            ui.say(sc.draw, g.fmt(STORY["floor_map"]["done"][what], creature=R.living(helper.team)[0].name),
+                   speaker=None, wait=False, hold=30)
+            ui.pause(sc.draw, 16, [])
+    ui.pause(sc.draw, 10, [])
+
+
+def walk(ui, sc, path):
+    """Walk the scene along a path of tiles, a frame at a time, as the floor itself would."""
+    sc.go([sc.pos] + list(path), 4)
+    while sc.path:
+        sc.t += 1
+        if sc.t >= sc.speed:
+            sc.pos = sc.from_pos = sc.path.pop(0)
+            sc.t = 0
+            sc.step_count += 1
+            sc.follow()
+        sc.tick_world()
+        ui.frame(sc.draw(), [])
+
+
+def title(ui):
+    """The Citadel under the Rift, and the name."""
+    from game.story import Stage
+    st = Stage(ui, "title", title=("ENTWINED", 2, 20, (255, 214, 120)))
+    ui.pause(st.draw, 50, [])
 
 
 def record(path):
     seed = next(s for s in range(1, 400) if try_seed(s))
     print("using seed", seed)
     ui = RecUI()
-    befriend(ui, seed)
+    shore(ui, seed)
     ui.cut()
-    citadel(ui, seed)
-    for _ in range(30):                                     # hold the last picture a moment
-        ui.frames.append(ui.frames[-1])
+    furnace(ui, seed)
+    ui.cut()
+    title(ui)
     encode(ui.frames, path)
 
 
 def try_seed(seed):
     ui = RecUI(recording=False)
     try:
-        return befriend(ui, seed)
+        return shore(ui, seed)
     except Stop:
         return False
 

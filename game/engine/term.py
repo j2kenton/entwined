@@ -31,7 +31,8 @@ def prepare_stdout():
 
 class Keys:
     """Non-blocking key reader for Windows (msvcrt) and Mac/Linux (termios).
-    poll() returns names: up, down, left, right, enter, menu, map, quit, bigger, smaller, tester, sound."""
+    poll() returns names: up, down, left, right, enter, menu, map, quit, bigger, smaller, tester, sound,
+    and "other" for any other key (it only moves text along)."""
 
     PLAIN = {"\r": "enter", "\n": "enter", " ": "enter", "\x1b": "quit",
              "w": "up", "s": "down", "a": "left", "d": "right",
@@ -61,9 +62,9 @@ class Keys:
             while msvcrt.kbhit():
                 ch = msvcrt.getwch()
                 if ch in ("\x00", "\xe0"):
-                    keys.append({"H": "up", "P": "down", "K": "left", "M": "right"}.get(msvcrt.getwch()))
+                    keys.append({"H": "up", "P": "down", "K": "left", "M": "right"}.get(msvcrt.getwch(), "other"))
                 else:
-                    keys.append(self.PLAIN.get(ch))
+                    keys.append(self.PLAIN.get(ch, "other" if ch.isprintable() else None))
         else:
             import select
             while select.select([sys.stdin], [], [], 0)[0]:
@@ -73,7 +74,7 @@ class Keys:
                     while seq in data:
                         keys.append(name)
                         data = data.replace(seq, "", 1)
-                keys += [self.PLAIN.get(ch) for ch in data]
+                keys += [self.PLAIN.get(ch, "other" if ch.isprintable() else None) for ch in data]
         return [k for k in keys if k]
 
 

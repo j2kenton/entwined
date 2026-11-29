@@ -206,13 +206,17 @@ class Battle:
     details = False          # showing the full cards (INFO)
 
     def draw_bar(self, cv, side):
-        """Just a health bar under a creature, and its numbers beside it."""
+        """A health bar under a creature, its numbers beside it, and its level: yours to the left of
+        your bar, theirs under their numbers."""
         if True:
             if not (side.on or (side.mon and side.sink)):
                 return
             fx, fy = side.foot
             w = 24 if side.far else 28
             x0 = int(round(fx + side.dx - w / 2))
+            lv = "L%d" % side.mon.level
+            if not side.far:                               # room for your level to its left
+                x0 = max(x0, mini_width(lv) + 9)
             y = int(round(min(fy + 2.5, H - 4)))
             t = side.hp_shown
             cv.rect(x0 - 1, y - 1, x0 + w, y + 2, (10, 8, 14))
@@ -230,8 +234,13 @@ class Battle:
                 tx, ty = x0 + (w - mini_width(txt)) // 2, y + 4
             else:
                 tx, ty = x0 + w + 3, y - 2
-            cv.rect(tx - 2, ty - 1, tx + mini_width(txt) + 1, ty + 5, (18, 14, 26))    # a dark plate: readable on sand or snow
-            draw_mini(cv, tx, ty, txt, (236, 236, 244))
+            if side.far:
+                lx, ly = x0 + (w - mini_width(lv)) // 2, ty + 7
+            else:
+                lx, ly = x0 - 6 - mini_width(lv), y - 2
+            for t_, (px, py), col in ((txt, (tx, ty), (236, 236, 244)), (lv, (lx, ly), (200, 200, 214))):
+                cv.rect(px - 2, py - 1, px + mini_width(t_) + 1, py + 5, (18, 14, 26))    # a dark plate: readable on sand or snow
+                draw_mini(cv, px, py, t_, col)
 
     def show_info(self):
         """INFO: both creatures' cards, and in words what each is and how they fare against each other."""

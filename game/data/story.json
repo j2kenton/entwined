@@ -84,17 +84,6 @@
       "Let me have a go. {lord} hasn't seen what I can do."
     ]
   ],
-  "win_specific": {
-    "clutch": "I had you on the ropes. How are you still standing?",
-    "fast": "That was over before I'd even warmed up. I've never lost that fast.",
-    "uphill": "My {e_noun} should have swallowed your {p_noun} whole. It didn't. How?",
-    "guard": "Every time I struck, you were already braced for it. You read me perfectly.",
-    "plain": "You hardly leaned on your {p_noun} at all. That was pure skill.",
-    "misses": "Half blind, and you still kept coming.",
-    "advantage": "Your {p_noun} went straight through my {e_noun}. I never stood a chance.",
-    "default": "You and {creature} move like one. I couldn't find a gap."
-  },
-  "win_general": "You {folk} folk are {trait} than I gave you credit for.",
   "win_by_ally": [
     [
       "lord",
@@ -777,6 +766,31 @@
         ["folk", "Six of them crossed the plateau last month, in the worst storm of the year. Not one bolt came near them."],
         ["hero", "Lucky."],
         ["folk", "Nobody's that lucky up here."]
+      ]
+    },
+    "away_after": {
+      "wave": [
+        ["folk", "Marisol, beaten! She'll tell everyone the tide turned against her."],
+        ["hero", "It did, a little."],
+        ["folk", "Ha! Bring her home in one piece."]
+      ],
+      "flame": [
+        ["folk", "Kael's gone off with you, then. The forge'll be cold till he's back. Bring him home: nobody else can mend a pick like him."]
+      ],
+      "root": [
+        ["folk", "Willow walked out of the forest with strangers. I've never seen that. Whatever you said to her, it worked."]
+      ],
+      "breeze": [
+        ["folk", "Soren's off with you? Watch him on the bridges. He never holds on."],
+        ["hero", "I've noticed."]
+      ],
+      "soil": [
+        ["folk", "Bram opened the road for you. Said three whole words about it, too."],
+        ["hero", "Which three?"],
+        ["folk", "\"They'll do fine.\" That's high praise round here."]
+      ],
+      "lightning": [
+        ["folk", "Juno's going with you? Good luck keeping up. She's never walked anywhere in her life."]
       ]
     },
     "master": [

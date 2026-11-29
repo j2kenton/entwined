@@ -97,6 +97,13 @@ def message_rows(text, shown, speaker=None, more=False):
     return rows
 
 
+MOVES = ("up", "down", "left", "right")
+
+
+class _Held(str):
+    """A movement key that's still held down (its auto-repeat): it walks, but doesn't move text along."""
+
+
 class UI:
     FPS = 25
 
@@ -116,6 +123,7 @@ class UI:
         self.cancel = None                # the "never mind" option of the menu on screen, if it has one
         self.in_menu = 0                  # how many menus are open (Esc in one never leaves the game)
         self.quit_ok = False              # ...except where it's meant to (the title screen)
+        self.last_move = -99              # the frame a movement key last came in (to tell a tap from a hold)
 
     @property
     def S(self):
@@ -144,6 +152,11 @@ class UI:
                 sound.cycle()
                 sound.fx("select")
                 continue
+            if k in MOVES:                         # one coming hard on the last is a key held down
+                held = self.tick - self.last_move <= 3
+                self.last_move = self.tick
+                if held:
+                    k = _Held(k)
             self.pending.append(k)
 
     def take(self):
@@ -152,8 +165,9 @@ class UI:
         return ks
 
     def advanced(self):
-        """Enter or Down (the flashing arrow) moves the text along."""
-        return any(k in ("enter", "down") for k in self.take())
+        """Any key moves the text along, but not a movement key held down from walking
+        (so a message that pops up mid-step isn't skipped unread)."""
+        return any(not isinstance(k, _Held) for k in self.take())
 
     def wait_for_size(self):
         shown = None
@@ -268,8 +282,8 @@ class UI:
             self.frame(draw(), rows)
 
     def say(self, draw, text, speaker=None, wait=True, hold=14, speed=2):
-        """Type out a message. wait=True waits for Enter/Down; otherwise it
-        holds for `hold` frames (Enter skips)."""
+        """Type out a message. wait=True waits for a key; otherwise it
+        holds for `hold` frames (a key skips)."""
         shown = 0
         self.take()
         while shown < len(text):
