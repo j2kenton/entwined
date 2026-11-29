@@ -223,6 +223,91 @@ def rock(cv, x, y, r, seed):
     outline(cv, pts, (66, 62, 78), 0.45)
 
 
+# ----- shared by the quicker moves: a beam, a flight of shots, a whirl, a cloud -----
+def beam(cv, a, z, pal, r=1.0):
+    """A solid jet from a to z: dark edge, body, a bright line down the middle, a round head."""
+    cv.thick_line(a[0], a[1], z[0], z[1], r * 1.4, pal["dark"])
+    cv.thick_line(a[0], a[1], z[0], z[1], r, pal["body"])
+    cv.thick_line(a[0], a[1], z[0], z[1], r * 0.35, pal["foam"])
+    cv.ellipse(z[0], z[1], r * 1.6, r * 1.5, pal["dark"])
+    cv.ellipse(z[0], z[1], r * 1.2, r * 1.1, pal["light"])
+
+
+def shots(b, att, tgt, hit, draw_one, n=3, gap=3, fly=7, arc=0.0, trail=None, spread=3.0):
+    """A flight of shots from the attacker's mouth at the target, one after another (arc: how high they
+    loop). Each is drawn by draw_one(canvas, x, y). Returns once the last has arrived."""
+    fx = b.fx
+    sx, sy = att.mouth
+    tx, ty = tgt.centre
+    if not hit:
+        tx, ty = tx - tgt.dir * 16, ty + 10
+    offs = [(fx.uniform(-spread, spread), fx.uniform(-spread, spread)) for _ in range(n)]
+    for f in range(gap * (n - 1) + fly + 1):
+        live = []
+        for k in range(n):
+            t = (f - k * gap) / fly
+            if 0 < t <= 1:
+                x = sx + (tx + offs[k][0] - sx) * t
+                y = sy + (ty + offs[k][1] - sy) * t - arc * math.sin(math.pi * t)
+                live.append((x, y))
+                if trail:
+                    b.parts.append(P(x, y, 0, 0, 5, 0.6, fx.choice(trail)))
+        shape(b, lambda cv, live=live: [draw_one(cv, x, y) for x, y in live])
+        frame(b)
+
+
+def fireball(cv, x, y):
+    cv.ellipse(x, y, 2.4, 2.2, CRUST)
+    cv.ellipse(x, y, 1.9, 1.7, MOLTEN)
+    cv.ellipse(x - 0.4, y - 0.4, 1.0, 0.9, HOT)
+
+
+def pellet(cv, x, y, body, edge):
+    cv.ellipse(x, y, 2.0, 1.8, edge)
+    cv.ellipse(x, y, 1.4, 1.2, body)
+
+
+def whirl(cv, x, y, h, w, spin, edge=(120, 160, 180), core=(250, 254, 255)):
+    """A small whirlwind: rings widening upwards, each with a turning gap, so it spins."""
+    for k in range(6):
+        t = k / 5
+        cx = x + math.sin(spin * 0.5 + t * 2) * 1.2 * t
+        ring(cv, cx, y - h * t, w * (0.35 + 0.65 * t), 0.9 + 1.2 * t, spin + k, edge, r=0.75)
+        ring(cv, cx, y - h * t, w * (0.35 + 0.65 * t), 0.9 + 1.2 * t, spin + k, core, r=0.35)
+
+
+def puffs(cv, x, y, s, edge, fill, top):
+    """A cloud of round puffs about (x, y), s its size: an edge, a body, a lighter top."""
+    parts = [(-6, 1, 3.6), (-2, -1.5, 4.2), (3, -0.5, 4.0), (6.5, 1.2, 3.2)]
+    for dx, dy, r in parts:
+        cv.ellipse(x + dx * s, y + dy * s, r * s + 0.6, r * s * 0.7 + 0.6, edge)
+    for dx, dy, r in parts:
+        cv.ellipse(x + dx * s, y + dy * s, r * s, r * s * 0.7, fill)
+        cv.ellipse(x + dx * s - r * s * 0.2, y + dy * s - r * s * 0.25, r * s * 0.55, r * s * 0.3, top)
+
+
+def cloud_to(b, att, tgt, edge, fill, top, motes=None):
+    """A cloud (soot, a shimmering veil) rolls out of the attacker and settles over the target's eyes."""
+    fx = b.fx
+    windup(b, att, motes or [fill, top], n=5)
+    let_go(b, att)
+    sx, sy = att.mouth
+    tx, ty = tgt.centre
+    ty -= 4                                               # its eyes, more or less
+    for i in range(12):                                   # it rolls across, swelling
+        t = ease((i + 1) / 12)
+        x, y = sx + (tx - sx) * t, sy + (ty - sy) * t
+        shape(b, lambda cv, x=x, y=y, s=0.6 + 0.9 * t: puffs(cv, x, y, s, edge, fill, top))
+        frame(b)
+    for i in range(20):                                   # it hangs over its eyes, then thins away
+        s = 1.5 - max(0, i - 12) * 0.15
+        shape(b, lambda cv, s=s, i=i: puffs(cv, tx + math.sin(i * 0.5), ty, s, edge, fill, top))
+        if i % 3 == 0:
+            b.parts.append(P(tx + fx.uniform(-8, 8), ty + fx.uniform(-3, 3), fx.uniform(-0.3, 0.3), -0.2, 10, 1.0,
+                             fx.choice(motes or [fill, top])))
+        frame(b)
+
+
 def jagged(b, a, z, bends=6, spread=4):
     fx = b.fx
     pts = [a]
@@ -311,58 +396,66 @@ def wave_crash(b, att, tgt, hit, cols, big=False):
 
 
 def jet(b, att, tgt, hit, cols, big=False):
-    """A thin, fast jet of water, straight at the target."""
+    """A jet of water shot straight from the attacker's mouth: quick, and hard."""
     fx = b.fx
+    windup(b, att, WATER, n=4)
+    let_go(b, att)
     sx, sy = att.mouth
     tx, ty = tgt.centre
-
-    def spray(i):
-        for _ in range(6):
-            life = 6
-            b.parts.append(P(sx + fx.uniform(-0.5, 0.5), sy + fx.uniform(-0.5, 0.5), (tx - sx) / life, (ty - sy) / life,
-                             life, fx.choice([1.0, 1.3]), fx.choice(WATER)))
-    b.wait(12, spray)
-    b.wait(5)
+    if not hit:
+        tx, ty = tx - tgt.dir * 16, ty + 10
+    for i in range(6):
+        t = (i + 1) / 6
+        a = (sx + (tx - sx) * max(0, t - 0.55), sy + (ty - sy) * max(0, t - 0.55))
+        z = (sx + (tx - sx) * t, sy + (ty - sy) * t)
+        shape(b, lambda cv, a=a, z=z: beam(cv, a, z, WATER_WAVE))
+        b.parts.append(P(z[0], z[1], fx.uniform(-0.4, 0.4), fx.uniform(-0.6, 0.2), 6, 0.8, fx.choice(WATER), g=0.1))
+        frame(b)
     if not hit:
         miss_puff(b, tgt, WATER)
         return
-    impact(b, tgt, WATER, 18, shake=4, speed=1.6, g=0.12)
+    shape(b, lambda cv: beam(cv, (sx + (tx - sx) * 0.5, sy + (ty - sy) * 0.5), (tx, ty), WATER_WAVE), 3)
+    strike(b, att, tgt, [WATER_WAVE["light"], WATER_WAVE["foam"], WATER_WAVE["dark"]], shake=4, n=10, size=7)
 
 
 def slap(b, att, tgt, hit, cols, big=False):
-    """A slap of a fin: a lunge, and a splash of droplets."""
+    """It lunges and slaps the target with a fin, and the water flies."""
     fx = b.fx
+    windup(b, att, WATER, n=4)
     reach = toward(att, 12, 8)
     lunge(b, att, reach, 4)
     if hit:
-        tgt.flash, b.shake = 10, 5
-        b.land(tgt)
         tx, ty = tgt.centre
-        for _ in range(22):
+        for _ in range(16):
             b.parts.append(P(tx + fx.uniform(-4, 4), ty + fx.uniform(-2, 4), fx.uniform(-1.4, 1.4), fx.uniform(-2.2, -0.6),
-                             int(fx.uniform(10, 16)), fx.choice([0.5, 1.0]), fx.choice(WATER + WHITE), g=0.16))
-    b.wait(3)
+                             int(fx.uniform(10, 16)), fx.choice([0.8, 1.2]), fx.choice(WATER + WHITE), g=0.16))
+        strike(b, att, tgt, [WATER_WAVE["light"], WATER_WAVE["foam"], WATER_WAVE["dark"]], shake=5, n=8, size=7)
+    else:
+        miss_puff(b, tgt, WATER)
     retreat(b, att, reach)
-    b.wait(6)
+    b.wait(4)
 
 
 def bubble(b, att, tgt, hit, cols, big=False):
-    """Bubbles rise and gather into a shell around it."""
+    """Bubbles rise round it and join into a shining shell."""
     fx = b.fx
     cx, cy = att.centre
-    r0 = 13 if att.far else 16
+    rx, ry = (13, 12) if att.far else (16, 15)
+    bubbles = [(cx + math.cos(a) * rx * 0.9, cy + math.sin(a) * ry * 0.9, fx.uniform(1.4, 2.4))
+               for a in [k * math.tau / 9 + 0.3 for k in range(9)]]
 
-    def gather(i):
-        if i < 16:
-            for _ in range(3):
-                a = fx.uniform(0, math.tau)
-                r = r0 * fx.uniform(0.9, 1.1)
-                x, y = cx + math.cos(a) * r, cy + math.sin(a) * r * 0.8
-                rr = fx.choice([1.8, 2.3])
-                b.parts.append(P(x, y + 6, 0, -0.35, 22, rr, (90, 170, 240)))
-                b.parts.append(P(x, y + 6, 0, -0.35, 22, rr - 0.6, (170, 220, 255)))
-                b.parts.append(P(x - rr * 0.4, y + 6 - rr * 0.4, 0, -0.35, 22, 0.6, (255, 255, 255)))
-    b.wait(26, gather)
+    def shell(cv, n, whole):
+        for x, y, r in bubbles[:n]:
+            ring(cv, x, y, r, r, 0, (60, 120, 200), gap=False, r=0.4)
+            cv.set(x - r * 0.4, y - r * 0.4, (255, 255, 255))
+        if whole:
+            ring(cv, cx, cy, rx * whole, ry * whole, 0, (90, 170, 240), gap=False, r=0.55)
+            ring(cv, cx, cy, rx * whole - 1, ry * whole - 1, 0, (200, 236, 255), gap=False, r=0.3)
+            cv.ellipse(cx - rx * 0.45, cy - ry * 0.55, 2.2, 1.2, (255, 255, 255))
+    for i in range(18):
+        shape(b, lambda cv, n=min(9, i // 2 + 1), w=(0 if i < 10 else ease((i - 9) / 8)): shell(cv, n, w))
+        frame(b)
+    b.wait(10, lambda i: shape(b, lambda cv: shell(cv, 0, 1.0)))
 
 
 # =====================================================================
@@ -410,6 +503,7 @@ def dash(b, att, tgt, hit, cols, big=False, kind="flame"):
 def dart(b, att, tgt, hit, cols, big=False):
     """Too quick to see: a blur across the field, with streaks behind it."""
     fx = b.fx
+    windup(b, att, WHITE, n=3)
     reach = (-24, 22) if att.far else (30, -17)
     for t in (0.35, 0.75, 1.0):
         att.dx, att.dy = reach[0] * t, reach[1] * t
@@ -417,51 +511,51 @@ def dart(b, att, tgt, hit, cols, big=False):
         for k in range(4):
             y = cy + att.dy + fx.uniform(-6, 6)
             x = cx + att.dx
-            line(b, [(x - att.dir * 4, y), (x - att.dir * 14, y)], (240, 240, 250), 5, 0.6)
+            line(b, [(x - att.dir * 4, y), (x - att.dir * 16, y)], (240, 240, 250), 5, 0.6)
         frame(b)
     if hit:
-        impact(b, tgt, WHITE, 18, shake=5)
+        strike(b, att, tgt, WIND_STAR, shake=5, n=10, size=7)
+    else:
+        miss_puff(b, tgt, WHITE)
     b.wait(3)
     retreat(b, att, reach, 5)
 
 
 def claw(b, att, tgt, hit, cols, big=False):
-    """Claw marks raked across the target (glowing, for an ember claw)."""
-    fx = b.fx
+    """It lunges and rakes the target: claw marks torn across it (glowing, for an ember claw)."""
+    windup(b, att, cols, n=4)
     reach = toward(att, 10, 6)
     lunge(b, att, reach, 4)
     if hit:
-        tgt.flash, b.shake = 10, 7 if big else 5
-        b.land(tgt)
         cx, cy = tgt.centre
-        n = 4 if big else 3
-        size = 1.4 if big else 1.0
-        for k in range(n):
-            pts = [(cx - 9 * size + k * 5 * size, cy - 9 * size), (cx - 3 * size + k * 5 * size, cy + 7 * size)]
-            for c, life, w in ((cols[0], 10, 1.0 if big else 0.8), (cols[-1], 6, 0.5)):
-                line(b, pts, c, life, w)
-        b.burst(tgt.centre, cols, 10, speed=1.2)
-    b.wait(3)
+        n, size = (4, 1.4) if big else (3, 1.0)
+        marks = [((cx - 9 * size + k * 5 * size, cy - 9 * size), (cx - 3 * size + k * 5 * size, cy + 7 * size)) for k in range(n)]
+
+        def rake(cv, grow):
+            for (x0, y0), (x1, y1) in marks:
+                x1, y1 = x0 + (x1 - x0) * grow, y0 + (y1 - y0) * grow
+                cv.thick_line(x0, y0, x1, y1, 1.1 if big else 0.9, (50, 20, 16))
+                cv.thick_line(x0, y0, x1, y1, 0.55 if big else 0.45, cols[0])
+        for k in range(3):
+            shape(b, lambda cv, g=(k + 1) / 3: rake(cv, g))
+            frame(b)
+        shape(b, lambda cv: rake(cv, 1.0), 6)
+        strike(b, att, tgt, [cols[0], (255, 255, 255), cols[-1]], shake=7 if big else 5, n=10, size=7)
+    else:
+        miss_puff(b, tgt, cols)
     retreat(b, att, reach)
-    b.wait(8)
+    b.wait(6)
 
 
 def flicker(b, att, tgt, hit, cols, big=False):
-    """Three little flames dart at the target, one after another."""
-    fx = b.fx
-    sx, sy = att.mouth
-    tx, ty = tgt.centre
-    for k in range(3):
-        life = 9
-        ox, oy = fx.uniform(-3, 3), fx.uniform(-3, 3)
-        for _ in range(3):
-            b.parts.append(P(sx, sy, (tx + ox - sx) / life, (ty + oy - sy) / life, life, fx.choice([1.0, 1.3]), fx.choice(FIRE)))
-        b.wait(4)
-    b.wait(6)
+    """Three fireballs flicked out of its mouth, one after another."""
+    windup(b, att, FIRE, n=4)
+    let_go(b, att)
+    shots(b, att, tgt, hit, fireball, n=3, gap=3, fly=7, trail=EMBER)
     if not hit:
         miss_puff(b, tgt, FIRE)
         return
-    impact(b, tgt, FIRE, 18, shake=4)
+    strike(b, att, tgt, FIRE_STAR, shake=4, n=10, size=7)
 
 
 CRUST, MOLTEN, HOT = (84, 26, 14), (232, 92, 30), (255, 206, 96)
@@ -550,23 +644,34 @@ def eruption(b, att, tgt, hit, cols, big=False):
 
 
 def kindle(b, att, tgt, hit, cols, big=False):
-    """Flames lick up from its feet and wrap around it."""
+    """Flames lick up round its feet and wrap it, brighter and brighter."""
     fx = b.fx
     fx_, fy = att.foot
-    w = 12 if att.far else 15
+    w = 12 if att.far else 16
+    ry = 3 if att.far else 4
+    tall = 20 if att.far else 28                          # (taller near you: your panel hides its feet)
+    ring_ = [(math.cos(a) * w, math.sin(a) * ry, 0.75 + 0.25 * abs(math.cos(a)))   # a ring of flames all round it
+             for a in [k * math.tau / 12 + 0.13 for k in range(12)]]
+    back = sorted([f for f in ring_ if f[1] < 0], key=lambda f: f[1])
+    front = sorted([f for f in ring_ if f[1] >= 0], key=lambda f: f[1])
 
-    def burn(i):
-        for _ in range(4):
-            b.parts.append(P(fx_ + fx.uniform(-w, w), fy - fx.uniform(0, 6), fx.uniform(-0.15, 0.15), fx.uniform(-1.4, -0.7),
-                             int(fx.uniform(10, 18)), fx.choice([0.5, 1.0, 1.3]), fx.choice(FIRE)))
-        if i == 10:
-            att.flash = 6
-    b.wait(24, burn)
+    def flames(cv, fl, h, i, low):
+        for dx, dy, k in fl:
+            tongue(cv, fx_ + dx, fy + dy, h * k * low * (0.8 + 0.2 * math.sin(i * 1.5 + dx)), 3.6 * k)
+    for i in range(36):
+        h = tall * math.sin(min(1.0, (i + 1) / 10) * math.pi / 2) * (1 if i < 28 else (36 - i) / 8)
+        shape(b, lambda cv, h=h, i=i: flames(cv, back, h, i, 1.0), depth=fy - 0.5)      # behind it...
+        shape(b, lambda cv, h=h, i=i: flames(cv, front, h, i, 0.7), depth=fy + ry + 1)   # ...and in front, lower
+        if i % 2 == 0:
+            b.parts.append(P(fx_ + fx.uniform(-w, w), fy - fx.uniform(8, tall), 0, -0.9, 10, 0.8, fx.choice(EMBER)))
+        if i == 12:
+            att.flash, att.flash_col = 6, (255, 170, 60)
+        frame(b)
 
 
 def soot(b, att, tgt, hit, cols, big=False):
-    """A thick cloud of soot rolls over to the target's face."""
-    b.anim_cloud(att, tgt, SOOT)
+    """A thick cloud of soot rolls out of it and settles over the target's eyes."""
+    cloud_to(b, att, tgt, (30, 26, 32), (74, 68, 76), (104, 98, 106), SOOT)
 
 
 # =====================================================================
@@ -608,21 +713,21 @@ def lash(b, att, tgt, hit, cols, big=False):
 
 
 def volley(b, att, tgt, hit, cols, big=False, kind="seed"):
-    """A volley of little shots (seeds, or flicked sand)."""
-    fx = b.fx
-    sx, sy = att.mouth
-    tx, ty = tgt.centre
-    shot = LEAF[:1] + WOOD[:1] if kind == "seed" else SAND
-    for k in range(8):
-        life = 10
-        ox, oy = fx.uniform(-4, 4), fx.uniform(-4, 4)
-        b.parts.append(P(sx, sy, (tx + ox - sx) / life, (ty + oy - sy) / life - 0.5, life, 1.2, fx.choice(shot), g=0.1))
-        b.wait(2)
-    b.wait(8)
+    """A volley of little shots looping across at the target: hard seeds, or flicked sand."""
+    if kind == "seed":
+        windup(b, att, LEAF, n=4)
+        draw_one = lambda cv, x, y: pellet(cv, x, y, (170, 120, 64), (60, 40, 20))
+        star = LEAF_STAR
+    else:
+        windup(b, att, SAND, n=4)
+        draw_one = lambda cv, x, y: pellet(cv, x, y, (232, 204, 150), (120, 96, 60))
+        star = DUST_STAR
+    let_go(b, att)
+    shots(b, att, tgt, hit, draw_one, n=7, gap=2, fly=8, arc=5, spread=4)
     if not hit:
-        miss_puff(b, tgt, shot)
+        miss_puff(b, tgt, SAND)
         return
-    impact(b, tgt, shot, 14, shake=3, speed=1.2)
+    strike(b, att, tgt, star, shake=3, n=8, size=6)
 
 
 def fall(b, att, tgt, hit, cols, big=False, kind="log"):
@@ -666,19 +771,33 @@ def fall(b, att, tgt, hit, cols, big=False, kind="log"):
 
 
 def thorns(b, att, tgt, hit, cols, big=False):
-    """Thorns spring up out of the ground all around it."""
+    """Thorns spring up out of the ground all round it."""
     fx = b.fx
     fx_, fy = att.foot
     w = 14 if att.far else 17
-    spikes = [(fx_ + fx.uniform(-w, w), fx.uniform(5, 10)) for _ in range(12)]
-    for i in range(18):
+    ry = 3 if att.far else 4
+    spikes = []                                           # a ring of thorns all round it: [x, base y, height]
+    for k in range(16):
+        a = k * math.tau / 16 + fx.uniform(-0.12, 0.12)
+        spikes.append((fx_ + math.cos(a) * w, fy + math.sin(a) * ry,
+                       fx.uniform(6, 12) if att.far else fx.uniform(11, 19)))
+    spikes.sort(key=lambda s: s[1])
+
+    def draw(cv, t, front):
+        for x, y, h in spikes:
+            if (y >= fy) != front:
+                continue
+            tip = (x + (x - fx_) * 0.08, y - h * t * (0.75 if front else 1.0))  # (lower in front: it stays in view)
+            pts = [(x - 1.8, y), tip, (x + 1.8, y)]
+            cv.polygon(pts, (70, 130, 56))
+            outline(cv, pts, (30, 60, 26), 0.35)
+            cv.set(tip[0], tip[1], (220, 240, 160))
+    for i in range(30):
         t = min(1.0, (i + 1) / 8)
-        for x, h in spikes:
-            tip = (x + (x - fx_) * 0.08, fy + 1 - h * t)
-            line(b, [(x, fy + 1), tip], (70, 130, 56), 2, 0.8)
-            line(b, [tip, (tip[0], tip[1] + 1.5)], (210, 236, 150), 2, 0.5)
+        shape(b, lambda cv, t=t: draw(cv, t, False), depth=fy - 0.5)     # the back row behind it...
+        shape(b, lambda cv, t=t: draw(cv, t, True), depth=fy + ry + 1)   # ...the front row in front
         frame(b)
-    b.wait(6)
+    b.wait(4)
 
 
 def roots(b, att, tgt, hit, cols, big=False):
@@ -783,33 +902,37 @@ def cyclone(b, att, tgt, hit, cols, big=False):
 
 
 def updraft(b, att, tgt, hit, cols, big=False):
-    """A spiral of air lifts around it."""
-    fx = b.fx
+    """A spiral of wind lifts round it, rings rising one after another."""
     cx, cy = att.centre
     fx_, fy = att.foot
-
-    def lift(i):
-        for k in range(5):
-            a = i * 0.6 + k * math.tau / 5
-            b.parts.append(P(cx + math.cos(a) * 13, fy - (i * 1.5 + k * 4) % 30, 0, -0.8, 7, 1.1, fx.choice(WIND)))
+    w = 12 if att.far else 15
+    for i in range(24):
+        def rings(cv, i=i):
+            for k in range(4):
+                t = ((i * 0.07) + k * 0.25) % 1.0
+                ring(cv, cx, fy - t * 34, w * (0.6 + 0.4 * t), 1.6 + t, i * 0.8 + k, (120, 160, 180), r=0.7)
+                ring(cv, cx, fy - t * 34, w * (0.6 + 0.4 * t), 1.6 + t, i * 0.8 + k, (250, 254, 255), r=0.3)
+        shape(b, rings)
         if i == 12:
-            att.flash = 6
-    b.wait(24, lift)
+            att.flash, att.flash_col = 6, (220, 240, 250)
+        frame(b)
 
 
 def dust_devil(b, att, tgt, hit, cols, big=False):
-    """A little whirl of dust skitters over and spins in the target's face."""
+    """A little whirl of dust spins out of it, skitters across and spins in the target's face."""
     fx = b.fx
-    sx, sy = att.centre
+    windup(b, att, SAND, n=5)
+    let_go(b, att)
+    sx, sy = att.foot
+    sx += att.dir * 12
     tx, ty = tgt.centre
-    for i in range(24):
-        t = min(1.0, i / 16)
-        x, y = sx + (tx - sx) * ease(t), sy + (ty - sy) * ease(t)
-        for k in range(5):
-            a = i * 0.9 + k * math.tau / 5
-            r = 4 + (i % 4)
-            b.parts.append(P(x + math.cos(a) * r, y + math.sin(a) * r * 0.5 - k * 1.5, 0, -0.2, 7, fx.choice([1.2, 1.6]),
-                             fx.choice(SAND + MUD[:1])))
+    sand = ((150, 120, 80), (240, 220, 180))
+    for i in range(26):
+        t = ease(min(1.0, i / 14))
+        x, y = sx + (tx - sx) * t, sy + (ty + 8 - sy) * t
+        g = 0.8 + 0.7 * t                                 # (it grows as it goes)
+        shape(b, lambda cv, x=x, y=y, i=i, g=g: whirl(cv, x, y, 16 * g, 7 * g, i * 0.9, *sand))
+        b.parts.append(P(x + fx.uniform(-4, 4), y - fx.uniform(0, 8), fx.uniform(-0.4, 0.4), -0.4, 8, 1.0, fx.choice(SAND)))
         frame(b)
 
 
@@ -822,8 +945,9 @@ def mudslide(b, att, tgt, hit, cols, big=False):
 
 
 def dig(b, att, tgt, hit, cols, big=False):
-    """It burrows into the ground, and comes up under the target."""
+    """It burrows into the ground, and bursts up under the target in a shower of earth and stones."""
     fx = b.fx
+    windup(b, att, MUD, n=4)
     depth = 38 if att.far else 50
     fx_, fy = att.foot
 
@@ -834,14 +958,27 @@ def dig(b, att, tgt, hit, cols, big=False):
                              fx.choice(MUD), g=0.15))
     b.wait(10, down)
     att.on = False
-    b.wait(10)
     tx_, ty_ = tgt.foot
-    if hit:
-        b.burst((tx_, ty_ - 2), MUD, 30, speed=2.2, g=0.18)
-        impact(b, tgt, MUD + WHITE, 16, shake=7)
-    else:
-        b.burst((tx_ - tgt.dir * 18, ty_), MUD, 16, speed=1.6, g=0.18)
-    b.wait(8)
+    if not hit:
+        tx_ -= tgt.dir * 18
+    for i in range(8):                                    # the ground heaves under the target
+        shape(b, lambda cv, g=(i + 1) / 8: (cv.ellipse(tx_, ty_ + 0.5, 6 + 6 * g, 1.2 + 1.2 * g, (70, 46, 26)),
+                                            cv.ellipse(tx_, ty_ + 0.2, 4 + 4 * g, 0.8 + 0.8 * g, (132, 90, 52))),
+              depth=GROUND)
+        frame(b)
+    stones = [[tx_ + fx.uniform(-6, 6), ty_, fx.uniform(-1.2, 1.2), fx.uniform(-3.2, -1.8), fx.choice([1.4, 1.8, 2.2]), k]
+              for k in range(6)]
+    for i in range(10):                                   # and bursts up in a shower of earth and stones
+        for s in stones:
+            s[0] += s[2]
+            s[1] += s[3]
+            s[3] += 0.3
+        shape(b, lambda cv, st=[list(s) for s in stones]: [rock(cv, x, y, r, seed) for x, y, vx, vy, r, seed in st])
+        if i == 0:
+            b.burst((tx_, ty_ - 2), MUD, 24, speed=2.2, g=0.18, r=(0.8, 1.2))
+            if hit:
+                strike(b, att, tgt, DUST_STAR, shake=7, n=8, size=8)
+        frame(b)
     att.on = True
 
     def up(i):
@@ -851,33 +988,39 @@ def dig(b, att, tgt, hit, cols, big=False):
 
 
 def stone(b, att, tgt, hit, cols, big=False):
-    """Flecks of stone fly in and set hard all over it."""
+    """Flecks of stone fly in and set hard over it, in plates."""
     fx = b.fx
     cx, cy = att.centre
-
-    def gather(i):
-        if i < 16:
-            for _ in range(3):
-                a = fx.uniform(0, math.tau)
-                r = fx.uniform(16, 22)
-                x, y = cx + math.cos(a) * r, cy + math.sin(a) * r * 0.8
-                b.parts.append(P(x, y, (cx - x) / 10, (cy - y) / 10, 10, fx.choice([0.8, 1.2]), fx.choice(ROCK)))
-        if i == 16:
-            att.flash = 8
-    b.wait(24, gather)
+    rx, ry = (11, 10) if att.far else (13, 12)
+    plates = [(cx + math.cos(a) * rx, cy + math.sin(a) * ry, a) for a in [k * math.tau / 8 + 0.2 for k in range(8)]]
+    for i in range(16):
+        for _ in range(2):
+            a = fx.uniform(0, math.tau)
+            r = fx.uniform(16, 22)
+            x, y = cx + math.cos(a) * r, cy + math.sin(a) * r * 0.8
+            b.parts.append(P(x, y, (cx - x) / 8, (cy - y) / 8, 8, fx.choice([0.8, 1.2]), fx.choice(ROCK)))
+        n = max(0, (i - 6) // 1)
+        shape(b, lambda cv, n=min(8, n): [rock(cv, x, y, 2.4, a) for x, y, a in plates[:n]])
+        frame(b)
+    att.flash, att.flash_col = 6, (150, 146, 160)
+    b.wait(10, lambda i: shape(b, lambda cv: [rock(cv, x, y, 2.4, a) for x, y, a in plates]))
 
 
 def fling(b, att, tgt, hit, cols, big=False):
-    """Clods of mud arc over and splat in the target's face."""
+    """Clods of mud arc over and splat in the target's face, and stick."""
     fx = b.fx
-    sx, sy = att.mouth
+    windup(b, att, MUD, n=4)
+    let_go(b, att)
+    mud = lambda cv, x, y: (cv.ellipse(x, y, 2.4, 2.0, (70, 44, 24)), cv.ellipse(x, y, 1.9, 1.5, (132, 90, 52)),
+                           cv.ellipse(x - 0.5, y - 0.5, 0.8, 0.6, (170, 122, 72)))
+    shots(b, att, tgt, True, mud, n=3, gap=4, fly=12, arc=10, spread=4)
     tx, ty = tgt.centre
-    for k in range(3):
-        life = 16
-        b.parts.append(P(sx, sy, (tx - sx) / life, (ty - sy) / life - 1.6, life, 2.2, fx.choice(MUD), g=0.2))
-        b.wait(4)
-    b.wait(12)
-    b.burst((tx, ty - 3), MUD, 16, speed=1.2, g=0.12)
+    splats = [(fx.uniform(-6, 6), fx.uniform(-7, 1), fx.uniform(1.6, 2.4)) for _ in range(4)]
+    b.burst((tx, ty - 3), MUD, 12, speed=1.2, g=0.12)
+    for i in range(14):                                   # they stick, and slide a little
+        shape(b, lambda cv, d=i * 0.15: [(cv.ellipse(tx + x, ty + y + d, r + 0.5, r * 0.8 + 0.5, (70, 44, 24)),
+                                          cv.ellipse(tx + x, ty + y + d, r, r * 0.8, (132, 90, 52))) for x, y, r in splats])
+        frame(b)
 
 
 # =====================================================================
@@ -978,80 +1121,89 @@ def charge(b, att, tgt, hit, cols, big=False):
 
 
 def dazzle(b, att, tgt, hit, cols, big=False):
-    """A blinding burst of light, right in the target's eyes."""
-    fx = b.fx
+    """A ball of blinding light shot from it bursts right in the target's eyes."""
+    windup(b, att, WHITE + BOLT[:2], n=5)
+    let_go(b, att)
+    orb = lambda cv, x, y: (cv.ellipse(x, y, 2.6, 2.6, (255, 236, 150)), cv.ellipse(x, y, 1.6, 1.6, (255, 255, 255)))
+    shots(b, att, tgt, True, orb, n=1, fly=7)
     tx, ty = tgt.centre
-    b.wait(4)
-    for k in range(10):
-        a = k * math.tau / 10
-        line(b, [(tx + math.cos(a) * 3, ty + math.sin(a) * 3), (tx + math.cos(a) * 16, ty + math.sin(a) * 12)], (255, 255, 240), 10)
-    tgt.flash = 14
-    b.burst((tx, ty), WHITE + BOLT[:2], 30, speed=2.0)
-    b.wait(14)
+    for i in range(12):                                   # it bursts: rays all round, and the target is blinded
+        r = 5 + i * 1.6
+
+        def rays(cv, r=r):
+            for k in range(12):
+                a = k * math.tau / 12
+                cv.thick_line(tx + math.cos(a) * r * 0.35, ty + math.sin(a) * r * 0.3,
+                              tx + math.cos(a) * r, ty + math.sin(a) * r * 0.8, 0.5, (255, 250, 210))
+            cv.ellipse(tx, ty, r * 0.35, r * 0.3, (255, 255, 255))
+        shape(b, rays)
+        if i == 0:
+            tgt.flash, tgt.flash_col = 14, None          # (white: it's light that blinds it)
+        frame(b)
 
 
 # =====================================================================
 # Plain moves anyone might know
 # =====================================================================
 def shove(b, att, tgt, hit, cols, big=False):
-    """A shove with its whole body: the target is knocked back a step."""
+    """It throws its whole weight into the target, and knocks it back a step."""
     fx = b.fx
+    windup(b, att, WHITE, n=4)
     reach = toward(att, 14, 9)
     lunge(b, att, reach, 5)
     if hit:
-        tgt.flash, b.shake = 10, 6
-        b.land(tgt)
         fx_, fy = tgt.foot
-        for d in (3, 4, 3, 2, 1, 0):
-            tgt.dx = -tgt.dir * d * -1 if False else tgt.dir * -d * -1 * -1
-            for _ in range(2):
-                b.parts.append(P(fx_ + fx.uniform(-8, 8), fy, fx.uniform(-0.6, 0.6), fx.uniform(-0.8, -0.2), 10, 1.0,
-                                 fx.choice(MUD + SAND)))
-            frame(b)
-        tgt.dx = 0
+        for _ in range(10):
+            b.parts.append(P(fx_ + fx.uniform(-8, 8), fy, fx.uniform(-0.6, 0.6), fx.uniform(-0.8, -0.2), 10, 1.0,
+                             fx.choice(MUD + SAND)))
+        strike(b, att, tgt, DUST_STAR, shake=6, n=10, size=8)
+    else:
+        miss_puff(b, tgt, SAND)
     retreat(b, att, reach)
     b.wait(6)
 
 
 def jab(b, att, tgt, hit, cols, big=False):
-    """Three quick jabs of the beak."""
+    """Three quick jabs of the beak, each landing with a little star."""
     fx = b.fx
+    windup(b, att, WHITE, n=3)
     reach = toward(att, 12, 8)
     for k in range(3):
         lunge(b, att, reach, 2)
         if hit:
             tx, ty = tgt.centre
-            sx = tx + fx.uniform(-4, 4)
-            sy = ty + fx.uniform(-4, 4)
-            for a in range(4):
-                ang = a * math.pi / 2
-                line(b, [(sx, sy), (sx + math.cos(ang) * 4, sy + math.sin(ang) * 4)], (255, 255, 255), 4, 0.7)
-            tgt.flash = 4
+            sx_, sy_ = tx + fx.uniform(-4, 4), ty + fx.uniform(-4, 4)
+            shape(b, lambda cv, x=sx_, y=sy_: star(cv, x, y, 4, (110, 110, 130), (255, 255, 255), (255, 250, 200)), 3)
+            tgt.flash, tgt.flash_col = 1, "blink"
         retreat(b, att, reach, 2)
     if hit:
-        tgt.flash, b.shake = 8, 4
-        b.land(tgt)
+        strike(b, att, tgt, WIND_STAR, shake=4, n=6, size=6)
     b.wait(6)
 
 
 def slam(b, att, tgt, hit, cols, big=False):
-    """It leaps up and comes crashing down on the target."""
+    """It leaps up and comes crashing down on the target: the ground rings with it."""
     fx = b.fx
+    windup(b, att, WHITE, n=4)
     reach = (-24, 18) if att.far else (28, -14)
-    hop = -10
     for i in range(10):
         t = (i + 1) / 10
         att.dx = reach[0] * t
-        att.dy = reach[1] * t + hop * math.sin(t * math.pi)
+        att.dy = reach[1] * t - 10 * math.sin(t * math.pi)
         frame(b)
     if hit:
         fx_, fy = tgt.foot
-        tgt.flash, b.shake = 14, 11
-        b.land(tgt)
-        for k in range(16):
-            a = k * math.tau / 16
-            b.parts.append(P(fx_ + math.cos(a) * 4, fy, math.cos(a) * 1.6, -0.3, 12, 1.0, fx.choice(MUD + SAND)))
-        b.burst(tgt.centre, WHITE, 18, speed=2.0)
+        for k in range(4):                                # a ring of shock across the ground
+            shape(b, lambda cv, r=4 + k * 4: ring(cv, fx_, fy, r, r * 0.25, 0, (120, 100, 80), gap=False, r=0.6),
+                  2, depth=GROUND)
+            if k == 0:
+                for j in range(14):
+                    a = j * math.tau / 14
+                    b.parts.append(P(fx_ + math.cos(a) * 4, fy, math.cos(a) * 1.6, -0.3, 12, 1.0, fx.choice(MUD + SAND)))
+                strike(b, att, tgt, DUST_STAR, shake=11, n=12, size=10)
+            frame(b)
+    else:
+        miss_puff(b, tgt, SAND)
     b.wait(4)
     retreat(b, att, reach, 6)
     b.wait(6)
@@ -1071,53 +1223,68 @@ def nap(b, att, tgt, hit, cols, big=False):
 # Hybrids' moves (both natures at once)
 # =====================================================================
 def twin(b, att, tgt, hit, cols, big=False):
-    """Two streams of its two natures, twisting around each other."""
-    fx = b.fx
-    mon = att.mon
-    other = [f for f in getattr(mon, "forms", []) if f != mon.element]
+    """Two streams of its two natures, twisting round each other across the field."""
     from .battle import sparks
+    mon = att.mon
+    other = [f for f in getattr(mon, "forms", None) or [] if f != mon.element]
     c2 = sparks(other[0]) if other else cols
+    windup(b, att, cols + c2, n=6)
+    let_go(b, att)
     sx, sy = att.mouth
     tx, ty = tgt.centre
+    if not hit:
+        tx, ty = tx - tgt.dir * 16, ty + 10
 
-    def spray(i):
+    def strands(cv, head, ph):
         for k, cs in enumerate((cols, c2)):
-            life = 12
-            ph = i * 0.8 + k * math.pi
-            b.parts.append(P(sx, sy + math.sin(ph) * 3, (tx - sx) / life, (ty - sy) / life + math.cos(ph) * 0.35,
-                             life, fx.choice([1.0, 1.3]), fx.choice(cs)))
-    b.wait(16, spray)
-    b.wait(6)
+            pts = []
+            for j in range(13):
+                t = head * j / 12
+                wob = math.sin(t * 12 + ph + k * math.pi) * 2.6
+                pts.append((sx + (tx - sx) * t, sy + (ty - sy) * t + wob))
+            for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+                cv.thick_line(x0, y0, x1, y1, 1.0, cs[-1])
+            for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+                cv.thick_line(x0, y0, x1, y1, 0.5, cs[0])
+    for i in range(14):
+        shape(b, lambda cv, h=min(1.0, (i + 1) / 9), ph=i * 0.7: strands(cv, h, ph))
+        frame(b)
     if not hit:
         miss_puff(b, tgt, cols + c2)
         return
-    impact(b, tgt, cols + c2, 32, shake=8, speed=2.2)
+    shape(b, lambda cv: strands(cv, 1.0, 10), 4)
+    strike(b, att, tgt, [cols[0], (255, 255, 255), c2[0]], shake=8, n=16, size=9)
 
 
 def pulse(b, att, tgt, hit, cols, big=False):
     """Rings of its two natures pulse out from it."""
-    fx = b.fx
-    mon = att.mon
-    other = [f for f in getattr(mon, "forms", []) if f != mon.element]
     from .battle import sparks
+    mon = att.mon
+    other = [f for f in getattr(mon, "forms", None) or [] if f != mon.element]
     c2 = sparks(other[0]) if other else cols
     cx, cy = att.centre
-    for ring in range(3):
-        cs = cols if ring % 2 == 0 else c2
-        for k in range(16):
-            a = k * math.tau / 16
-            b.parts.append(P(cx, cy, math.cos(a) * 1.2, math.sin(a) * 1.0, 14, 1.0, fx.choice(cs)))
-        b.wait(6)
-    att.flash = 6
-    b.wait(10)
+    for i in range(22):
+        def rings(cv, i=i):
+            for k in range(3):
+                t = i - k * 5
+                if 0 <= t < 12:
+                    cs = cols if k % 2 == 0 else c2
+                    ring(cv, cx, cy, 4 + t * 1.6, 3.5 + t * 1.3, 0, cs[-1], gap=False, r=0.7)
+                    ring(cv, cx, cy, 4 + t * 1.6, 3.5 + t * 1.3, 0, cs[0], gap=False, r=0.35)
+        shape(b, rings)
+        if i == 10:
+            att.flash, att.flash_col = 6, cols[0]
+        frame(b)
 
 
 def veil(b, att, tgt, hit, cols, big=False):
-    """A shimmering veil of its two natures drifts over the target."""
-    mon = att.mon
-    other = [f for f in getattr(mon, "forms", []) if f != mon.element]
+    """A shimmering veil of its two natures drifts out and settles over the target's eyes."""
     from .battle import sparks
-    b.anim_cloud(att, tgt, cols + (sparks(other[0]) if other else []))
+    mon = att.mon
+    other = [f for f in getattr(mon, "forms", None) or [] if f != mon.element]
+    c2 = sparks(other[0]) if other else cols
+    from .engine.canvas import darker
+    cloud_to(b, att, tgt, darker(cols[0], 0.5), cols[0], c2[0], cols + c2)
 
 
 # =====================================================================
