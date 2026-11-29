@@ -4,8 +4,10 @@ Nothing is downloaded and nothing needs installing. The tunes and effects are
 written below as notes; the first time the game runs they are turned into
 sound files in a folder named `.entwined/sound` in your home folder.
 
-Playing them uses what Windows has built in (it can play looping music and
-an effect at the same time). On other systems the game is silent for now.
+Playing them uses what the system has built in: on Windows its own sound
+library; on a Mac the `afplay` command; on Linux `paplay`, `pw-play` or `aplay`,
+whichever is there. Music loops while effects play over it. With no way to play
+(or nothing to play on, as on a server), the game is simply silent.
 
     sound.start()            make the files if needed, get ready to play
     sound.music("road")      loop a theme (None for silence)
@@ -14,11 +16,16 @@ an effect at the same time). On other systems the game is silent for now.
     sound.close()
 """
 import array
+import atexit
 import hashlib
 import math
 import os
 import random
+import shutil
+import subprocess
 import sys
+import threading
+import time
 import wave
 
 RATE = 22050
@@ -234,7 +241,7 @@ def prepare(tell=None):
 
 
 # =========================================================================
-# Playing (Windows)
+# Playing
 # =========================================================================
 LEVELS = [("normal", 1.0), ("quiet", 0.45), ("off", 0.0)]
 MUSIC_SHARE = 0.5              # music sits under the effects
@@ -242,13 +249,112 @@ MUSIC_SHARE = 0.5              # music sits under the effects
 
 class _State:
     on = False                 # can and should we play?
-    send = None
+    send = None                # Windows: the sound library's command
+    player = None              # elsewhere: the command that plays a file, e.g. ["afplay"]
+    loop = None                # elsewhere: the music, looping in the background
+    effects = []               # elsewhere: effects still playing
     opened = set()
     now = None                 # the theme that is playing
     level = 0
 
 
 _S = _State()
+
+
+def _commands():
+    """The system's own ways to play a sound file, best first (none on Windows, which has its own)."""
+    if os.name == "nt":
+        return []
+    choices = [["afplay"]] if sys.platform == "darwin" else [["paplay"], ["pw-play"], ["aplay", "-q"]]
+    return [c for c in choices if shutil.which(c[0])]
+
+
+def can_play():
+    """Is there a way to play sound here at all? (Whether there's anything to hear it on is found out by start.)"""
+    return os.name == "nt" or bool(_commands())
+
+
+# ----- elsewhere: a player command per sound, the music looping in the background -----
+def _variant(name):
+    """The file to play for a sound at the current volume. Players don't all have a volume
+    control, so quieter copies of the files are made (once) instead."""
+    share = LEVELS[_S.level][1] * (MUSIC_SHARE if name in THEMES else 1.0)
+    base = os.path.join(folder(), name + ".wav")
+    if share >= 0.999:
+        return base
+    path = os.path.join(folder(), "%s-%d.wav" % (name, round(share * 100)))
+    if not os.path.exists(path):
+        with wave.open(base, "rb") as w:
+            data = array.array("h", w.readframes(w.getnframes()))
+        if sys.byteorder == "big":
+            data.byteswap()
+        _write(path, [v / 32000 * share for v in data])
+    return path
+
+
+def _quietly(args):
+    return subprocess.Popen(args, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
+def _works(player):
+    """Can this player actually be heard? (A server, say, has the command but nothing to play on.)"""
+    probe = os.path.join(folder(), "probe.wav")
+    if not os.path.exists(probe):
+        _write(probe, [0.0] * (RATE // 20))
+    try:
+        return subprocess.run(player + [probe], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                              stderr=subprocess.DEVNULL, timeout=5).returncode == 0
+    except Exception:
+        return False
+
+
+class _Loop(threading.Thread):
+    """A theme played over and over until it's stopped. A theme lasts many seconds, so a play that
+    ends within one has failed (however it ended): after three of those it gives up, rather than
+    starting the player again and again."""
+
+    def __init__(self, path):
+        threading.Thread.__init__(self, daemon=True)
+        self.path = path
+        self.done = threading.Event()
+        self.lock = threading.Lock()
+        self.proc = None
+
+    def run(self):
+        fails = 0
+        while not self.done.is_set():
+            began = time.time()
+            with self.lock:
+                if self.done.is_set():
+                    return
+                self.proc = _quietly(_S.player + [self.path])
+            self.proc.wait()
+            if time.time() - began < 1:
+                fails += 1
+                if fails >= 3:
+                    return
+                time.sleep(0.5)
+
+    def stop(self):
+        with self.lock:
+            self.done.set()
+            if self.proc and self.proc.poll() is None:
+                self.proc.terminate()
+
+
+def _loop(name):
+    if _S.loop:
+        _S.loop.stop()
+        _S.loop = None
+    if name and LEVELS[_S.level][1] > 0:
+        _S.loop = _Loop(_variant(name))
+        _S.loop.start()
+
+
+def _effect(name):
+    _S.effects = [p for p in _S.effects if p.poll() is None]     # (the ones that have finished)
+    if len(_S.effects) < 6:
+        _S.effects.append(_quietly(_S.player + [_variant(name)]))
 
 
 def _mci(text):
@@ -278,14 +384,19 @@ def start(level=0, tell=None):
     """Get ready to play. Returns True if there will be sound."""
     if _S.on:
         return True
-    if os.name != "nt":
-        return False
+    _S.level = level
     try:
-        import ctypes
-        prepare(tell)
-        _S.send = ctypes.windll.winmm.mciSendStringW
-        _S.level = level
-        _S.on = True
+        if os.name == "nt":
+            import ctypes
+            prepare(tell)
+            _S.send = ctypes.windll.winmm.mciSendStringW
+            _S.on = True
+        elif _commands():
+            prepare(tell)
+            _S.player = next((p for p in _commands() if _works(p)), None)    # the first that can be heard
+            if _S.player:
+                _S.on = True
+                atexit.register(close)              # the music stops with the game, however it ends
     except Exception:                       # no sound is never a reason not to play the game
         _S.on = False
     return _S.on
@@ -296,6 +407,10 @@ def music(name):
     if not _S.on or name == _S.now:
         if not _S.on:
             _S.now = name
+        return
+    if _S.player:
+        _S.now = name
+        _loop(name)
         return
     if _S.now:
         _mci("stop s_%s" % _S.now)
@@ -326,21 +441,35 @@ def alert():
 
 def fx(name):
     """Play an effect once, over the music."""
-    if _S.on and LEVELS[_S.level][1] > 0 and _open(name):
+    if not (_S.on and LEVELS[_S.level][1] > 0):
+        return
+    if _S.player:
+        _effect(name)
+    elif _open(name):
         _mci("play s_%s from 0" % name)
 
 
 def cycle():
     """Normal, quiet, off, and round again. Returns the new setting's name."""
     _S.level = (_S.level + 1) % len(LEVELS)
-    if _S.on:
+    if _S.on and _S.player:
+        _loop(_S.now)                           # the theme again, at the new volume (or not at all)
+    elif _S.on:
         for name in _S.opened:
             _volume("s_" + name, MUSIC_SHARE if name in THEMES else 1.0)
     return LEVELS[_S.level][0]
 
 
 def close():
-    if _S.on:
+    if _S.on and _S.player:
+        if _S.loop:
+            _S.loop.stop()
+            _S.loop = None
+        for p in _S.effects:
+            if p.poll() is None:
+                p.terminate()
+        _S.effects = []
+    elif _S.on:
         for name in list(_S.opened):
             _mci("close s_%s" % name)
     _S.opened = set()

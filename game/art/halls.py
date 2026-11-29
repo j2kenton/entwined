@@ -6,7 +6,7 @@ real pixel per unit.
 """
 import math
 
-from ..engine.canvas import Canvas, darker, lighter, mix
+from ..engine.canvas import Canvas, Sprite, darker, lighter, mix
 from .tiles import INK, Painter
 
 U = 16
@@ -268,13 +268,27 @@ def water(cv, X, Y, tick, x, y, deep=True):
     cv.ellipse(X + 4, Y + 4, r, r * 0.6, (150, 204, 222))
     cv.ellipse(X + 4, Y + 4, max(0.1, r - 0.6), max(0.1, (r - 0.6) * 0.6), base)
 
+FIRE_FRAMES = 20                                               # a loop of flames, drawn once and reused
+_fire = {}
+
+
 def fire_tile(cv, X, Y, tick):
-    """Floor on fire: tongues of flame flickering up from it."""
-    cv.rect(X, Y, X + 7, Y + 7, (110, 36, 24))
-    for k, dx in enumerate((1.3, 4, 6.7)):
-        h = 4.5 + 1.8 * math.sin(tick * 0.31 + k * 2.2 + X)
-        cv.polygon([(X + dx - 1.5, Y + 8), (X + dx + 0.4 * math.sin(tick * 0.2 + k), Y + 8 - h), (X + dx + 1.5, Y + 8)], (236, 98, 34))
-        cv.polygon([(X + dx - 0.7, Y + 8), (X + dx, Y + 8 - h * 0.55), (X + dx + 0.7, Y + 8)], (255, 214, 110))
+    """Floor on fire: tongues of flame flickering up from it. (The flames are drawn once, as a short
+    loop, and stamped down after that: a floor full of fire is drawn in a moment.)"""
+    S = cv.S
+    if S not in _fire:
+        frames = []
+        for t in range(FIRE_FRAMES):
+            one = Canvas(8, 8, scale=S)
+            one.rect(0, 0, 7, 7, (110, 36, 24))
+            for k, dx in enumerate((1.3, 4, 6.7)):
+                a = 2 * math.pi * t / FIRE_FRAMES
+                h = 4.5 + 1.8 * math.sin(a * 2 + k * 2.2)
+                one.polygon([(dx - 1.5, 8), (dx + 0.4 * math.sin(a + k), 8 - h), (dx + 1.5, 8)], (236, 98, 34))
+                one.polygon([(dx - 0.7, 8), (dx, 8 - h * 0.55), (dx + 0.7, 8)], (255, 214, 110))
+            frames.append(Sprite.from_canvas(one))
+        _fire[S] = frames
+    _fire[S][(tick // 2) % FIRE_FRAMES].blit(cv, int(round(X * S)), int(round(Y * S)))
 
 
 def embers(cv, X, Y, tick, left=None):
@@ -366,32 +380,54 @@ def darkness(cv, x0, y0, lights, tick):
     cell = 2                                                   # logical pixels to a block
     step = max(1, int(round(cell * S)))
     dark = (6, 4, 12)
-    lit = [(tx * 8 + 4 - x0, ty * 8 + 4 - y0, (r * 8) ** 2) for tx, ty, r in lights]
-    for by in range(0, cv.h, step):
-        ly = (by + step / 2) / S
+    lit = tuple((tx * 8 + 4 - x0, ty * 8 + 4 - y0, (r * 8) ** 2) for tx, ty, r in lights)
+    for by, bx, k in _shade_blocks(lit, cv.w, cv.h, step, S):
         rows = cv.px[by:by + step]
-        for bx in range(0, cv.w, step):
-            lx = (bx + step / 2) / S
-            best = 0.0
-            for (cx, cy, r2) in lit:
-                d2 = ((lx - cx) ** 2 + (ly - cy) ** 2) / r2
-                if d2 < 1:
-                    b = 1 - d2
-                    if b > best:
-                        best = b
-            if best >= 0.97:
-                continue
-            k = round(0.9 * (1 - best) ** 1.5 * 6) / 6        # a few steady shades, not endless blends
-            if k >= 0.86:
-                for row in rows:
-                    row[bx:bx + step] = [dark] * len(row[bx:bx + step])
-                continue
+        if k >= 0.86:
             for row in rows:
-                for px in range(bx, min(bx + step, len(row))):
-                    c = row[px]
-                    if c is not None:
-                        row[px] = (int(c[0] * (1 - k) + dark[0] * k), int(c[1] * (1 - k) + dark[1] * k),
-                                   int(c[2] * (1 - k) + dark[2] * k))
+                row[bx:bx + step] = [dark] * len(row[bx:bx + step])
+            continue
+        shade = _shades.setdefault(k, {})                      # each colour, at each shade, worked out once
+        for row in rows:
+            seg = row[bx:bx + step]
+            for i, c in enumerate(seg):
+                if c is not None:
+                    d = shade.get(c)
+                    if d is None:
+                        d = shade[c] = (int(c[0] * (1 - k) + dark[0] * k), int(c[1] * (1 - k) + dark[1] * k),
+                                        int(c[2] * (1 - k) + dark[2] * k))
+                    seg[i] = d
+            row[bx:bx + step] = seg
+
+
+_shades = {}
+_blocks = {}
+
+
+def _shade_blocks(lit, w, h, step, S):
+    """Which blocks of the view are darkened, and how much: (y, x, shade) for each. The same lights in
+    the same places give the same pattern, so it's kept and reused while nothing moves."""
+    key = (lit, w, h, step)
+    if key not in _blocks:
+        if len(_blocks) > 64:
+            _blocks.clear()
+        out = []
+        for by in range(0, h, step):
+            ly = (by + step / 2) / S
+            for bx in range(0, w, step):
+                lx = (bx + step / 2) / S
+                best = 0.0
+                for (cx, cy, r2) in lit:
+                    d2 = ((lx - cx) ** 2 + (ly - cy) ** 2) / r2
+                    if d2 < 1:
+                        b = 1 - d2
+                        if b > best:
+                            best = b
+                if best >= 0.97:
+                    continue
+                out.append((by, bx, round(0.9 * (1 - best) ** 1.5 * 6) / 6))   # a few steady shades, not endless blends
+        _blocks[key] = out
+    return _blocks[key]
 
 def bridge(cv, X, Y, wet, tick):
     """Living vines grown across a hole, thick enough to walk on."""

@@ -98,7 +98,8 @@ for _ in range(6):
 sc.draw().save_png(OUT + "citadel.png", scale=3)
 
 
-# 5. two moves at the moment they land: a bolt out of a storm cloud, and a burst of magma
+# 5. two moves at the moment they land: a forked bolt, and a lash of vine (moves drawn as lines
+# make cleaner stills than the sprays and bursts)
 class Grab(UI):
     """The real UI, keeping a copy of every picture (and drawing every one, unlike headless)."""
 
@@ -126,8 +127,8 @@ def move_shot(mine, theirs, where, key, at, name):
     grab.shots[at].save_png(OUT + name, scale=3)
 
 
-move_shot("rumblehorn", "glidefin", "wave", "heavy_lightning", 38, "fight_bolt.png")
-move_shot("coalback", "twigtail", "root", "heavy_flame", 36, "fight_magma.png")
+move_shot("nimbleat", "glidefin", "wave", "fork_bolt", 18, "fight_bolt.png")
+move_shot("bramblehog", "loamkin", "soil", "vine_lash", 28, "fight_vine.png")
 
 # 6. the story: Kael and Coral, who were to marry in the spring; and the Citadel, under the Rift
 gk = Game(ui, rng=random.Random(4))

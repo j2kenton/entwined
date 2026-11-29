@@ -310,7 +310,7 @@ How:
 - **HD**: real pixels, drawn with Sixel graphics, in terminals that support it (Windows Terminal 1.22+, iTerm2, WezTerm, foot, Konsole). **Retro**: coloured half-block characters everywhere else, at a quarter of the detail. The picture is 100 x 60 logical pixels above a 5-line text box; HD draws each logical pixel as 2 x 2 and the terminal enlarges that by whole steps.
 - **The lands, the Citadel's floors and the roof** are top-down tile maps (16 pixels to a tile in HD), like the classic handheld games. Only one character is drawn on a Citadel floor; companions follow you in the lands; the roof scenes show everyone.
 - **Battles:** turn-based, pixel-art creatures, a health bar and numbers under each, move menus, and an effect drawn for every move.
-- **Music and sound effects** are made by the game itself (Windows; silent elsewhere for now).
+- **Music and sound effects** are made by the game itself, and played with what the system has (Windows' own sound, `afplay` on a Mac, `paplay`, `pw-play` or `aplay` on Linux).
 - Keyboard only.
 
 ---
@@ -524,7 +524,7 @@ Decided together after the first full journey. These replace the matching rules 
 
 **Eyes.** Every creature has the same kind of eye: dark, with a small highlight. No solid-coloured eyes, glowing eyes or coloured rims: they read as mistakes. A creature that needs a dark head gets a paler face so the eye still shows.
 
-**Sound.** Five looping themes (title, road, battle, Citadel, wedding) and about two dozen effects, all written as notes in `game/engine/sound.py` and turned into sound files on first run. Windows plays them with what it has built in, music and effects together; other systems are silent for now. The Citadel keeps its own theme through its fights; after the last fight there is silence until the wedding. None of it has been heard by its author, only checked to play.
+**Sound.** Five looping themes (title, road, battle, Citadel, wedding) and about two dozen effects, all written as notes in `game/engine/sound.py` and turned into sound files on first run. Windows plays them with what it has built in, music and effects together; a Mac with `afplay`, and Linux with `paplay`, `pw-play` or `aplay` (whichever is there and can be heard), music looping in the background and effects over it. With nothing to play on, the game is silent. The Citadel keeps its own theme through its fights; after the last fight there is silence until the wedding. None of it has been heard by its author, only checked to play.
 
 **The walking map** is drawn at sixteen pixels to a tile in HD, the size classic handheld games used, from small hand-made pixel grids (`game/art/tiles.py`): a person who is plainly a person from all four sides, a house for the inn with its name over the door, a striped market stall, a signpost, a chest, plants, and for each land its own trees or rocks, ground and long growth. The first version was drawn at half that detail and nothing on it could be recognised.
 

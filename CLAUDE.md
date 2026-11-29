@@ -133,6 +133,8 @@ then `outro()` (the roof scenes, the stairs, the wedding) and `end()`.
 The whole game plays from the title to THE END for every hero. Recent work, newest first (see
 `git log` for detail):
 
+- Sound on Mac and Linux (the system's own player; `sound.py`), and the Furnace and the Dynamo
+  drawn several times faster. Tested on Linux (Python 3.12) on the owner's cloud box.
 - A pass over the words: characters say what the narrator used to (the news comes by a messenger
   on your home map at dusk; Masters tell you their talent, and why they want to go; companions
   say who keeps each land, give the tips, and have a line of their own after their floor);
@@ -155,6 +157,8 @@ nature's creatures to befriend); lure prices; how long a journey takes; a few na
 
 **Open questions** are listed in the design doc, section 11.
 
-**Rough edges known:** the Dynamo (dark floor) draws more slowly than the others (about 7 ms a frame
-headless); the quick taste skips the floor maps on purpose ("no walking, nothing to learn first");
+**Rough edges known:** the Dynamo (dark floor) is still the slowest floor to draw (about 7 to 8 ms a
+frame in HD, against 1 to 4 for the rest; the Furnace's flames and the darkness are drawn from
+caches in `art/halls.py`); sound on Mac and Linux has been checked to run (on Linux, with no sound
+device: it stays silent; through ALSA's null device: it loops and stops) but not yet heard; the quick taste skips the floor maps on purpose ("no walking, nothing to learn first");
 with all five companions the line following you is long on narrow paths (the owner is trying it).

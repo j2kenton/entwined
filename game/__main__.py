@@ -150,7 +150,7 @@ def main(argv):
         floor_state(find_hero(hero or "flame"), option(argv, "--floor"), option(argv, "--nature"))
     term.prepare_stdout()
     if "--quiet" not in argv:
-        if os.name == "nt" and sound.missing():
+        if sound.can_play() and sound.missing():
             print("Getting the music ready (first time only, a few seconds)...", flush=True)
         sound.start()
     display = make_display(argv)

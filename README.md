@@ -102,8 +102,8 @@ Every land is laid out in its own way: islands and bridges in Tidewell, lava riv
 Turn-based, with a health bar under each creature and an effect for every move: a wall of water crashes down, a thorny vine whips across, lightning forks out of the sky. Levels matter: a creature whose nature has the edge can still lose to one far stronger.
 
 <p align="center">
-  <img src="screens/fight_bolt.png" width="45%" alt="Storm Crash: a Rumblehoof calls a bolt of lightning down out of a storm cloud onto a Glidefin, on the beach">
-  <img src="screens/fight_magma.png" width="45%" alt="Magma Burst: a Coalback engulfs a Twigtail in molten fire, in the forest">
+  <img src="screens/fight_bolt.png" width="45%" alt="Fork Bolt: a Nimbleat's forked bolt of lightning strikes a Glidefin, on the beach">
+  <img src="screens/fight_vine.png" width="45%" alt="Vine Lash: a Bramblehog's whip of vine snaps across at a Loamkin, in the canyon">
 </p>
 
 <details>
@@ -152,7 +152,7 @@ Each hero's journey is kept in its own file (`journey-flame.json` for Kael, and 
 
 ## Sound
 
-On Windows the game has music and sound effects. It makes them itself the first time it runs (a few seconds), so there's still nothing to install. Press **V** to turn the sound down, then off; start with `play --quiet` for no sound at all. On Mac and Linux the game is silent for now.
+The game has music and sound effects, and makes them itself the first time it runs (a few seconds), so there's still nothing to install. It plays them with what your system already has: Windows' own sound, `afplay` on a Mac, and `paplay`, `pw-play` or `aplay` on Linux. Press **V** to turn the sound down, then off; start with `play --quiet` for no sound at all. With nothing to play sound on (a server, say), the game is simply silent.
 
 ## Pictures: HD or retro
 
