@@ -17,6 +17,7 @@ A scene's script is a list of lines from the story file. Most are things said
     ["@down", who]                  down the stairs (the hatch): gone
     ["@allies", "arrive"]           your companions come up the stairs and gather behind you
     ["@allies", "gather", dir]      they're already standing together, facing that way
+    ["@allies", "face", dir]        they all turn that way
     ["@stop", who]                  stop where they are
     ["@allies", "stairs"]           they walk to the head of the stairs
     ["@allies", "down"]             and go down, one after another
@@ -303,6 +304,10 @@ class Cut:
                 sx, sy = spots[i % len(spots)]
                 self.walk(who, [(hatch[0], hatch[1] - 1), (sx, sy)])
                 self.wait(10)
+        elif what == "face":
+            for who in allies:
+                if self.actors[who].shown:
+                    self.actors[who].facing = arg or "up"
         elif what == "gather":
             for i, who in enumerate(allies):
                 self.put(who, *spots[i % len(spots)], facing=arg or "up")

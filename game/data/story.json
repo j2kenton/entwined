@@ -674,14 +674,7 @@
     ],
     [
       "narr",
-      "You turn, and walk back to {sw_them}. The others go on down."
-    ],
-    [
-      "@allies",
-      "down"
-    ],
-    [
-      "@still"
+      "You turn, and walk back to {sw_them}."
     ],
     [
       "@face",
@@ -904,7 +897,7 @@
   },
   "outro_stairs": [
     [
-      "@run",
+      "@dash",
       "hero",
       [
         [
@@ -921,50 +914,26 @@
         ],
         [
           10,
-          11
+          9
         ]
       ]
+    ],
+    [
+      "hero",
+      "Wait! Don't go down yet!"
     ],
     [
       "@still"
     ],
     [
-      "@down",
-      "hero"
-    ],
-    [
-      "@pause",
-      20
-    ],
-    [
-      "@map",
-      "landing"
-    ],
-    [
-      "@allies",
-      "gather",
-      "up"
-    ],
-    [
-      "@at",
+      "@face",
       "hero",
-      7,
-      1,
       "down"
     ],
     [
-      "@walk",
-      "hero",
-      [
-        [
-          7,
-          3
-        ]
-      ]
-    ],
-    [
-      "narr",
-      "You run down after them."
+      "@allies",
+      "face",
+      "up"
     ],
     [
       "ally",
