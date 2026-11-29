@@ -107,4 +107,15 @@ s_ = M.preview_state("root", "citadel"); tj.put(s_, "floor"); s_.floor = 1; tj.p
 tj.go_back(7)
 tj.put(at_("3", 150), "inn"); tj.put(at_("3", 160), "inn")
 timeline.picture(tj.saves, 10, 2, lambda i: S.State.from_dict(tj.saves[i]["state"]), tj.current).save_png(OUT + "timeline.png", scale=3)
+# 7. the news: at dusk, a messenger has run all the way from the Citadel to Marisol's home town
+from game import cutscene
+gw = Game(ui, rng=random.Random(4))
+gw.setup(S.State("wave"))
+home = W.Land("wave", R.ORDER.index("wave") * 100 + 13, home=True)
+hw = W.World(ui, home, gw.hero_data["look"], home.start)
+hw.banner, hw.light = 0, W.DUSK
+cut = cutscene.Cut(ui, {"messenger": gw.messenger_look()}, world=hw)
+cut.paths["messenger"] = gw.way_in(hw)
+cut.arrive("messenger")
+cut.draw().save_png(OUT + "news.png", scale=3)
 print("pictures saved to", OUT, os.listdir(OUT))

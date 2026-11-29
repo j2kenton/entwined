@@ -672,14 +672,17 @@ class Game:
         """Dusk at home: a messenger comes running down the road from the Citadel with the news,
         then hurries on. Night falls at the end of it."""
         world.light = W.DUSK
-        look = dict(self.hero_data["look"], hair=(70, 56, 44), coat=(150, 136, 112), scarf=(190, 160, 110),
-                    hat=None, hat_style="none", hair_style="short", skin=(222, 182, 150), trim=(200, 190, 160))
-        cut = cutscene.Cut(self.ui, {"messenger": look}, world=world)
+        cut = cutscene.Cut(self.ui, {"messenger": self.messenger_look()}, world=world)
         cut.paths["messenger"] = self.way_in(world)
         world.facing = "right"
         self.ui.pause(world.draw, 20, [])                # a moment of evening first
         cut.play(STORY["news"], lambda draw, text, who: self.ui.say(draw, text, speaker=self.speaker(who)), self.fmt)
         self.night(world)
+
+    def messenger_look(self):
+        """Dusty from the road: plain clothes, no hat."""
+        return dict(self.hero_data["look"], hair=(70, 56, 44), coat=(150, 136, 112), scarf=(190, 160, 110),
+                    hat=None, hat_style="none", hair_style="short", skin=(222, 182, 150), trim=(200, 190, 160))
 
     def way_in(self, world):
         """The way someone comes along the road from the east, out of sight, to stop beside you."""
