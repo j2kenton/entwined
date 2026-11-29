@@ -34,8 +34,11 @@ cd entwined
 
 | System | Run |
 |---|---|
-| Windows | `play` (or double-click `play.bat`) |
+| Windows, in PowerShell (what Windows Terminal opens by default) | `.\play` |
+| Windows, in Command Prompt | `play` (or double-click `play.bat`) |
 | Mac / Linux | `./play.sh` |
+
+Further down, `play` means whichever of these you use: for example, `play --quiet` is `.\play --quiet` in PowerShell, or `./play.sh --quiet` on a Mac.
 
 **For the pictures above, use a terminal that can draw real pixels:** Windows Terminal 1.22 or newer, iTerm2 or WezTerm on a Mac, WezTerm, foot or Konsole on Linux. Any other terminal plays the whole game too, in a coarser retro look. [See the difference.](#pictures-hd-or-retro)
 
