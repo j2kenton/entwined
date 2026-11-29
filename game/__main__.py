@@ -16,6 +16,10 @@ is left alone):
     --hero NAME --from LAND      start in a land: home, 1, 2, 3, 4 or 5
     --hero NAME --from citadel   start at the foot of the Citadel
     --hero NAME --from top       start at the Citadel's final floor
+    --hero NAME --floor N        start on that hero's Nth floor of the Citadel (1-5)
+        --nature NATURE          ...or try a particular Master's floor there: wave, flame,
+                                 root, breeze, soil or lightning (not the hero's own:
+                                 that Master waits on the roof)
 """
 import os
 import sys
@@ -88,6 +92,29 @@ def preview_state(hero, where):
     return st
 
 
+def floor_state(hero, n, nature=None):
+    """At the Citadel, on floor n: the hero's own Nth floor, or a particular Master's moved there."""
+    if n not in ("1", "2", "3", "4", "5"):
+        raise SystemExit("--floor takes 1-5")
+    if nature is None:
+        st = preview_state(hero, "citadel")
+        st.floor, st.climbing = int(n) - 1, True
+        return st
+    if nature not in R.ORDER:
+        raise SystemExit("--nature takes wave, flame, root, breeze, soil or lightning")
+    if hero == nature:
+        raise SystemExit("That's the hero's own Master, who waits on the roof: choose another --nature or hero")
+    if n not in ("1", "2", "3", "4", "5"):
+        raise SystemExit("--floor takes 1-5")
+    st = preview_state(hero, "citadel")
+    k = int(n)
+    i = next(i for i, m in enumerate(st.party) if m.element == nature)
+    m = st.party.pop(i)
+    st.party.insert(k, m)
+    st.floor, st.climbing = k - 1, True
+    return st
+
+
 def play(ui, argv):
     g = Game(ui)
     if "--test" in argv:
@@ -96,7 +123,11 @@ def play(ui, argv):
     where = option(argv, "--from")
     if where and not hero:
         raise SystemExit("--from needs --hero as well")
-    if where:
+    floor = option(argv, "--floor")
+    if floor:
+        g.no_save = True
+        g.play_journey(S.Journal(), floor_state(find_hero(hero or "flame"), floor, option(argv, "--nature")))
+    elif where:
         g.no_save = True
         g.play_journey(S.Journal(), preview_state(find_hero(hero), where))
     elif "--trial" in argv:
@@ -115,6 +146,8 @@ def main(argv):
     where = option(argv, "--from")
     if where:
         preview_state(find_hero(hero or "wave"), where)
+    if option(argv, "--floor"):
+        floor_state(find_hero(hero or "flame"), option(argv, "--floor"), option(argv, "--nature"))
     term.prepare_stdout()
     if "--quiet" not in argv:
         if os.name == "nt" and sound.missing():
@@ -130,9 +163,10 @@ def main(argv):
         while True:
             play(ui, argv)
             display.reset()
-            if "--trial" in argv or option(argv, "--from"):
+            if "--trial" in argv or option(argv, "--from") or option(argv, "--floor"):
                 argv = [a for a in argv if a not in ("--trial",)]
-                argv = [a for i, a in enumerate(argv) if a != "--from" and (i == 0 or argv[i - 1] != "--from")]
+                for name in ("--from", "--floor"):
+                    argv = [a for i, a in enumerate(argv) if a != name and (i == 0 or argv[i - 1] != name)]
     except (Quit, KeyboardInterrupt):
         pass
     finally:

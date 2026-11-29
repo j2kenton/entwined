@@ -180,14 +180,14 @@ def befriend(ui, seed):
     st = M.preview_state("flame", "3")
     st.bag = {"remedy": 2, "lure_flame_3": 1}
     g.setup(st)
-    land = W.Land("breeze", 313)
+    land = W.Land("flame", 313)      # Kael befriends one of his own land's creatures
     world = W.World(ui, land, g.hero_data["look"], land.inn_door)
     best = max(land.habitat, key=lambda q: sum(1 for o in land.habitat if abs(o[0] - q[0]) <= 4 and abs(o[1] - q[1]) <= 3))
     world.x, world.y = best
     world.banner = 0
     near = [o for o in land.habitat if o != best and abs(o[0] - best[0]) <= 3 and abs(o[1] - best[1]) <= 2]
     wild = W.Wild(near[0][0], near[0][1], R.Mon("flaremoth", 11))
-    world.wild = [wild] + [W.Wild(x, y, R.Mon(sid, 9)) for (x, y), sid in zip(near[1:], ["gustwing", "whirlet"])]
+    world.wild = [wild] + [W.Wild(x, y, R.Mon(sid, 9)) for (x, y), sid in zip(near[1:], ["coalback", "emberkit"])]
     before = len(st.team)
     # you, your first creature, two attacks, then the satchel and the lure in it
     ui.plan = [0, 0, ("move", 0), ("move", 0), ("satchel",), 1]

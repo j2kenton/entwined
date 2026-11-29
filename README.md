@@ -57,6 +57,7 @@ The title screen offers:
 | Enter / Space | Talk, look, confirm |
 | Enter / Down | Move the text along |
 | M | Open your pack: team, satchel, companions |
+| N | The map: this land (where you are, the inn, the market, the Master's pass, the gates), and Left / Right for your whole journey |
 | V | Sound: normal, quiet, off |
 | Esc | Back out of a menu or page; elsewhere, leave (it asks first) |
 
@@ -86,13 +87,16 @@ If the window is too small, the game says how to fix it, then starts by itself o
 ## How it plays
 
 - **Six natures**, each strong against the next: Wave → Flame → Root → Breeze → Soil → Lightning → Wave. Your road runs from the land you're strongest against to the one that's strongest against you, so it's different for every hero.
-- **Wild creatures** roam the long growth off the road. Any of them will fight you, which is how your creatures grow: only the ones that take part in a fight learn from it.
+- **Every land is laid out in its own way:** islands and bridges in Tidewell, lava rivers and switchbacks in Ember Peaks, narrow forest paths in Thornwood, sky-high ridges and rope bridges in Skyreach, a deep canyon in Stonehollow, and an open plateau of rock spires at Stormcrag.
+- **Wild creatures** roam the long growth off the road, and each land has only its own kind.
+- **Every move looks like what it does:** a wall of water crashes down, a thorny vine whips across, lightning forks out of the sky, a log or a rockfall drops from above. Any of them will fight you, which is how your creatures grow: only the ones that take part in a fight learn from it.
 - **Befriending.** A wild creature will only join a master of its own nature. Wear it down, then offer a lure. The weaker it is and the tastier the lure, the likelier it accepts. Each team holds up to five.
-- **Towns** have an inn and a market. Resting at the inn heals everyone. The market sells remedies, tonics, charms and elixirs, and lures for the creatures of that land, in three grades. Your satchel only holds so much.
-- **Each land is kept by a Master of its nature,** and they don't wait at the gate. Beat them and they join you with their own creatures and a gift: one spots hidden paths, one brews herbs, one makes camp, and so on. The first you meet has a single creature; the last has five. Once a Master is with you, the creatures of their nature will listen to them, so their team can grow too.
+- **Towns** have an inn and a market. Walk in through the inn's door to rest: the night passes, everyone is healed, and the journey is saved. The market sells remedies, tonics, charms and elixirs, and lures for the creatures of that land, in three grades. Your satchel only holds so much.
+- **Each land is kept by a Master of its nature,** and they don't wait at the gate. Beat them and they join you with their own creatures, a few lures for their land's creatures, and a gift: one spots hidden paths, one brews herbs, one makes camp, and so on. The first you meet has a single creature; the last has five. Once a Master is with you, the creatures of their nature will listen to them, so their team can grow too.
 - **Anyone in your party can take a fight.** When you meet a wild creature or a Master, you choose whose team goes in, and then which of their creatures goes first. Each choice has a page of its own, showing every creature's level and health; it's skipped when there is nothing to choose. Companions fight their own battles, but they'll suggest a move and wait for your say. Press Enter to agree, or pick another.
-- **A healing touch.** Each master can mend creatures of their own nature a few times between rests. It can't wake one that has fainted; only a rest does that.
+- **A healing touch.** Each master can bring one of their creatures back from passing out, at half its health, twice between rests. (Remedies heal a creature that's still on its feet.) An elixir restores a master's touches.
 - **Borders open both ways.** You can always walk back to a land you've already crossed, to train or to befriend.
+- **Each floor of the Citadel is its Master's home ground,** a map to walk through before you meet them at the stairs up: gusts in the Gale Hall, currents in the Flooded Halls, burning floor in the Furnace, briars in the Overgrowth, boulders and pits in the Quarry, live plates in the dark of the Dynamo. Up here your companions' creatures can use their natures outside a fight (press Enter): raise a pillar, grow vines, set things alight or put fires out, blow brush along, or start a machine. The Master's spare creatures are loose on the floor; the floor turns red where they're looking, and one that sees you attacks. Higher up, wisps drift about instead. Stuck? M has the floor plan, and a hint from the floor's companion.
 - **The Citadel has no rest and no way out.** On each floor one of your companions faces their own nemesis, who keeps more creatures the higher you climb. Whatever the nemesis sends out, their old friend must meet first; after that anyone can step in. Between floors there's time to use your satchel and your healing touches, and nothing else. The Citadel doesn't wait for you to be ready, though a companion will say so if they think you aren't.
 
 <p align="center">
@@ -129,6 +133,8 @@ To jump to a later part without playing up to it (your saved journey is left alo
 ```sh
 play --hero kael --from 3          # start in the third land, with the party you'd have by then
 play --hero juno --from citadel    # start at the foot of the Citadel, with a trained party
+play --hero kael --floor 3         # start on Kael's third floor of the Citadel
+play --hero kael --floor 1 --nature wave    # try the Flooded Halls (or flame, root, breeze, soil, lightning)
 play --hero willow --from top       # start at the final floor
 play --trial                       # straight to the quick taste
 ```

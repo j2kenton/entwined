@@ -28,14 +28,18 @@ class Display:
         self.last_img = None
         self.last_box = None
 
+    def enlarge(self, w, h, cols, rows):
+        """How many times over a w x h picture is drawn on a terminal this size (whole steps only)."""
+        room_w = cols * self.cell_w
+        room_h = (rows - BOX_ROWS) * self.cell_h
+        return max(1, min(room_w // w, room_h // h) + self.adjust)
+
     def present(self, cv, box_lines, cols, rows):
         if self.mode == "null":
             return
         out = []
         if self.mode == "sixel":
-            room_w = cols * self.cell_w
-            room_h = (rows - BOX_ROWS) * self.cell_h
-            k = max(1, min(room_w // cv.w, room_h // cv.h) + self.adjust)
+            k = self.enlarge(cv.w, cv.h, cols, rows)
             pic_cols = -(-cv.w * k // self.cell_w)
             pic_rows = -(-cv.h * k // self.cell_h)
             left = max(0, (cols - pic_cols) // 2)

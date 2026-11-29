@@ -110,8 +110,6 @@ class RobotUI(UI):
                 if fair:
                     return min(fair, key=lambda i: top(members[i]))
             return max(valid, key=lambda i: fighter_score(members[i], foe))
-        if kind == "blocked" and r.random() > 0.3:
-            return next(i for i, m in enumerate(tag[1]) if m.element == tag[2])
         if kind == "market" and sensible:
             _, st, el = tag
             keeper = st.member(el)
@@ -149,17 +147,19 @@ class RobotUI(UI):
             _, party, why = tag
             if why == "heal":
                 for i, m in enumerate(party):
-                    if m.heals > 0 and any(c.alive and c.ratio < 0.6 for c in m.team):
+                    if m.heals > 0 and any(not c.alive for c in m.team):
                         return i
                 return n - 1
             return r.choice(valid) if r.random() < 0.5 else n - 1
         if kind == "breather" and sensible:
             st = tag[1]
-            if any(m.heals > 0 and any(c.alive and c.ratio < 0.6 for c in m.team) for m in st.party):
+            if any(m.heals > 0 and any(not c.alive for c in m.team) for m in st.party):
                 return 1
             return 3
         if kind == "heal":
-            return min(range(len(tag[1])), key=lambda i: tag[1][i].ratio)
+            team = tag[1]
+            ok = [i for i in valid if i < len(team)]
+            return min(ok, key=lambda i: team[i].ratio) if ok else n - 1
         if kind == "after_loss":
             names = tag[1]
             if names[0] == "Try this floor again":
@@ -213,7 +213,9 @@ class RobotUI(UI):
 
     def pager(self, draw, rows, n, start=0, blocked=None, cancel=False, tag=None, jump=None):
         r = self.keys.r
-        if r.random() < 0.06 and not (tag and tag[0] == "point"):     # now and then, with real keys
+        open_ = [i for i in range(n) if not (blocked and blocked(i))]
+        if r.random() < 0.06 and open_ and not (tag and tag[0] == "point"):     # now and then, with real keys
+            # (the robot can't press Esc, so only where there's something it can choose)
             return UI.pager(self, draw, rows, n, start, blocked, cancel, tag, jump)
         for i in (range(n) if r.random() < 0.1 else [start]):
             cv = draw(i)

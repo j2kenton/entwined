@@ -317,6 +317,13 @@ def battle():
     return _S.now if _S.now == "citadel" else getattr(_S, "before", None)
 
 
+def alert():
+    """Seen! The fight's music starts at once, even in the Citadel (whose theme comes back after the fight)."""
+    if _S.now != "battle":
+        _S.before = _S.now
+        music("battle")
+
+
 def fx(name):
     """Play an effect once, over the music."""
     if _S.on and LEVELS[_S.level][1] > 0 and _open(name):

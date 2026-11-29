@@ -13,7 +13,8 @@ from . import rules as R
 
 SAVE_DIR = os.path.join(os.path.expanduser("~"), ".entwined")
 SAVE_PATH = os.path.join(SAVE_DIR, "journey.json")     # where everything was kept before each hero had a file
-SATCHEL_SLOTS = 8
+SATCHEL_SLOTS = 8           # bundles you can carry alone
+PACK_SLOTS = 2              # and each companion's pack adds this many
 PER_SLOT = 3
 VERSION = 3
 
@@ -48,6 +49,7 @@ class State:
         self.reached = 0          # the furthest stage you've got to
         self.floor = 0            # Citadel floor reached (0-5)
         self.climbing = False     # inside the Citadel
+        self.at_master = False    # on a floor you walk through: already at its Master
         self.bag = {"remedy": 2}
         self.coins = 20
         self.lands = {}           # stage -> what's remembered about that land
@@ -55,6 +57,7 @@ class State:
         self.weather = None
         self.losses = 0
         self.turns = 0
+        self.tips = []            # the tips already given on this journey
 
     @property
     def me(self):
@@ -107,7 +110,12 @@ class State:
     def can_carry(self, key, n=1):
         bag = dict(self.bag)
         bag[key] = bag.get(key, 0) + n
-        return self.slots_used(bag) <= SATCHEL_SLOTS
+        return self.slots_used(bag) <= self.slots
+
+    @property
+    def slots(self):
+        """How many bundles the party can carry between its packs."""
+        return SATCHEL_SLOTS + PACK_SLOTS * (len(self.party) - 1)
 
     def add(self, key, n=1):
         """Put items in the satchel. Returns how many fitted."""
@@ -134,8 +142,8 @@ class State:
     def to_dict(self):
         return {
             "hero": self.hero, "partner": self.partner, "stage": self.stage, "reached": self.reached, "floor": self.floor,
-            "climbing": self.climbing, "bag": self.bag, "coins": self.coins, "lands": self.lands,
-            "lead": self.lead, "weather": self.weather, "losses": self.losses, "turns": self.turns,
+            "climbing": self.climbing, "at_master": self.at_master, "bag": self.bag, "coins": self.coins, "lands": self.lands,
+            "lead": self.lead, "weather": self.weather, "losses": self.losses, "turns": self.turns, "tips": self.tips,
             "party": [{"element": m.element, "heals": m.heals, "team": [mon.to_dict() for mon in m.team]}
                       for m in self.party],
         }
@@ -149,6 +157,8 @@ class State:
         for k in ("stage", "reached", "floor", "climbing", "bag", "coins", "lands", "lead",
                   "weather", "losses", "turns"):
             setattr(s, k, d[k])
+        s.tips = list(d.get("tips", []))
+        s.at_master = d.get("at_master", False)
         return s
 
 

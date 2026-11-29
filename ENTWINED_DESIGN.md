@@ -210,26 +210,36 @@ Every hero has a personal **gift**: a down-to-earth talent, not magic and not ga
 2. When the ally thinks they've won, the nemesis brings out a **hidden sixth creature** of the element that **beats** that ally (home advantage; they prepared a surprise).
 3. For the sixth creature, **another ally can step in**: ideally one whose element beats it.
 
-### 6.4 Field powers and Citadel puzzles *(first draft)*
-- **The Citadel is the first place creatures can use their element outside battle.** It stands on the Rift, which amplifies the bond between master and creature.
-  - *(Possible hook for open question 2: maybe that same amplification is how the villains learned to train other elements.)*
-- The Citadel has **dead ends and locked ways** between the floors. You have to work out **which of the six powers** opens the way. Your party covers all six elements, so the answer is always in your group: the puzzle is spotting it.
-- Puzzles are **telegraphed** by clues in the room (scorch marks, dry channels, dead roots, a breeze through a crack), so they're about noticing, not guessing.
+### 6.4 Each floor is its Master's home ground *(decided; all six built)*
+- **The fiction.** The Citadel stands on the Rift, which strengthens every nature. Each Master has lived on their floor with their creatures long enough for it to turn into their nature's ground. Nobody built any of it to stop you, and the doors really are all open ("Go on up. You're expected."). It wears you down, which is why they let you in.
+- **Each floor is a map you walk through** before you meet its Master at the stairs up, like a gym building in the classics: three or four rooms, each built round one idea, fixed layouts (designed, not random; `game/floormaps.py`). Each nature gives its floor a rule of its own:
 
-| Element | Field power | Example uses |
+| Master's nature | The floor | Its rule |
 |---|---|---|
-| Wave | Flood or douse | Fill a chamber to float a platform up; put out a fire wall; fill a channel to turn a waterwheel |
-| Flame | Burn or light | Burn through thorns or ropes; light braziers; melt wax seals |
-| Root | Grow | Grow vines to climb; bridge a gap with roots; pry stones apart |
-| Breeze | Blow or scout | Clear fog or smoke; push light objects; scout the next room |
-| Soil | Shape | Raise steps or pillars; shift boulders; seal a leak |
-| Lightning | Power | Wake old mechanisms; open shock-locked doors |
+| Breeze | **The Gale Hall** | Gusts from vents carry you along until something stops you. A machine swaps which vents blow. |
+| Wave | **The Flooded Halls** | Currents from sluices carry you through the water; still deep water can't be crossed but on a mat of vines, and shallows can be waded. A machine swaps the sluices. |
+| Flame | **The Furnace** | The floor burns. A spray of water puts out up to three tiles in a line, each for six of your steps; then it flares up again. Grates the bellows blast fire up through are too hot for water; only the bellows damp them (and light other patches). |
+| Root | **The Overgrowth** | Briars fill the halls, and fire runs through everything that touches, vine bridges over the split floor included. Soaked things stop it; vines carry it, like a fuse. |
+| Soil | **The Quarry** | Boulders to push (walk into them) into holes and pits; cracked floor gives way once you've crossed it. |
+| Lightning | **The Dynamo** | Dark, but for braziers you light. Live iron plates can't be walked on; vines are wood, to stand on; a machine swaps which plates are live. |
 
-- **Combination puzzles** come later in the climb:
-  - flood a room, then send current through the water to power a machine
-  - fan a flame across a gap to burn a far rope
-  - water seeds so a vine bridge grows fast
-- *(Option to decide later:)* using a field power **tires that creature a little**. Since there's no rest in the Citadel, puzzles would cost resources too, and you'd pick which creature spends the effort.
+- **Powers are tools, not keys,** free to use, as often as you like (like the field moves in the classics). Each companion's creature does one plain thing on any tile next to you, and you choose where and when:
+  - **Soil** raises a pillar (one at a time: raising another lowers the first). It blocks a gust or current, and the air or water past it is still; it stops you being carried; it blocks a creature's line of sight; in a hole, it rises only to fill it, so you can walk over. Not in deep water, and not through iron.
+  - **Root** grows a knot of vines (one at a time): something to hold on to in a gust or current, a mat to stand on in deep water, wood to stand on over a live plate, roots that hold cracked floor together. Vines burn, and pass fire on.
+  - **Flame** sets brush, briars, bridges or vines alight, and everything dry touching them; lights braziers.
+  - **Wave** soaks things so they won't burn; sprays out burning floor, three tiles in a line, for six steps (not grates).
+  - **Breeze** blows loose brush along until it hits something.
+  - **Lightning** starts the floor's machine.
+  Several can help in one spot, and many rooms have more than one answer. A solver (`Layout.check`) checks every room can be finished, and which powers each one can't do without; the playtest robot uses it to find its way.
+- **The Master's loose creatures.** A Master's free places are filled by creatures loose on the floor: four on the first floor (the Master fights with one), none on the fifth. Some are lookouts, some patrol on a beat. Their pictures face you, so they look down the map: a lookout watches down across a room from its top, a patrol sweeps the ground below the row it walks. The floor is tinted where they're looking. One that sees you attacks there and then, even if a gust or current is carrying you past, and the fight's music starts the moment it does; slip past and it never fights you. The Master sees only straight ahead too: you meet them by stepping into their sight.
+- **Wisps** take the loose creatures' place, one more each floor (none on the first, four on the fifth), and follow the floor's rule: whirlwinds on the gusts, whirlpools on the currents, embers, seed-puffs, dust devils and sparks drifting to and fro. One that catches you throws you back to the last doorway; so does fire flaring up under you, a plate coming alive, or a hole opening.
+- **Each floor is walked by the companion whose Master waits there:** on arriving they tell the others they'll go first and to follow their lead, and they're the one character drawn on that floor (the rest follow, unseen). What's said on a floor is said on its map, not on a separate picture: arriving, and facing the Master once they've seen you.
+- *(Trying out:)* in the lands, your companions follow you in a line, each a step behind the one before.
+- **In the dark** (the Dynamo), braziers light the floor for good; a flame set on the floor lights it for a dozen steps, and a flash of lightning shows the whole hall for a moment. The creatures' sight shows red even in the dark.
+- **Help when you're stuck:** the floor's own companion knows the Master and gives a hint in their words, plainer if you ask again. Starting the floor again puts everything back (creatures you've beaten stay beaten). M shows the floor plan, first in its menu (on the dark floor, only what you've seen).
+- **Saves:** on reaching each floor, and again on reaching its Master; losing at the stairs starts you at the stairs again.
+- **In the Citadel, a creature that knows a healing move can use it outside a fight** (from its page), spending a use as in battle.
+- *(Dropped along the way: a pillar earthing a live plate. With vines it let you walk across any width of plates, so earth simply won't rise through iron. And water putting out a whole burning patch at once, which made no sense.)*
 
 ### 6.5 Ally fights: control (one mode)
 - The ally is the one "fighting" (that's the story), but **in practice you decide**.
@@ -238,6 +248,8 @@ Every hero has a personal **gift**: a down-to-earth talent, not magic and not ga
 - **Press Enter to accept** their choice, or pick a different one. *(No countdown for now.)*
 
 ### 6.6 The final floor: your nemesis
+
+*The roof is played out on a map of the roof:* you come up through the hatch with your companions behind you; your sweetheart is a dark shape on the platform until you're close; your nemesis steps out from behind it. Afterwards they run for the battlements and jump; you run to the edge; your sweetheart walks over to you; the others head for the stairs; and you catch them up on the landing below. Only the fights are battle screens, and the wedding stays one picture.
 1. You fight your nemesis's five same-element creatures yourself.
 2. They bring out a sixth creature. Based on every other floor, you expect the element that beats you, and it **looks** like exactly that.
 3. **It's a hybrid:** your shared element **plus** the element that beats you. Allies may step in for this one, as on the other floors.
@@ -408,7 +420,7 @@ It's in `game/` (`python -m game`). All of these are defaults that can change:
 - **Nemesis teams grow as you climb.** The first floor's nemesis has one dark creature of their old friend's nature, the second has two, and so on up to five on the fifth floor. Each then brings out the hidden extra of the nature that beats it. So the opening floor is a quick shock, and the full "five and one more" of the story is what you meet just before the top.
 - **The top floor** is your own nemesis: three dark creatures of your nature, which your team faces alone, then the hybrid, which anyone can face. *(Kept at three because nobody can step in for you there. Open question below.)*
 - You choose **whose team** steps in. Inside a fight, that master's creatures can be swapped as usual.
-- **Blocked ways** between floors: fire, dry vines, a broken bridge, smoke, a pit, a dead machine. Each needs one nature's power. A wrong guess tires that master's creatures a little.
+- **Blocked ways** between floors: fire, dry vines, a broken bridge, smoke, a pit, a dead machine. Each needed one nature's power. *(Replaced by the floors you walk through: 6.4.)*
 - **Checkpoints:** the journey is saved at the start of every floor. After losing a floor you can retry it or go back down to an earlier one.
 - If the party isn't as strong as expected, the Citadel's creatures are scaled down to match, so nobody arrives unable to win.
 
@@ -436,7 +448,13 @@ Decided together after the first full journey. These replace the matching rules 
 
 **Masters** have 1, 2, 3, 4 and 5 creatures, first to last, mirroring the Citadel. They join with exactly that team.
 
-**A healing touch.** Each master can mend a creature of their own nature, three times between rests, for half its health. It can't wake a fainted creature (only rest does) and can't be used mid-fight. An elixir restores one master's touches.
+**A healing touch.** Each master can bring one of their own creatures back from passing out, at half its health, twice between rests. It doesn't heal a creature that's still standing (remedies do that), and can't be used mid-fight. An elixir restores one master's touches.
+
+**Lands**
+- Each nature lays its land out its own way (one builder, different bones): Tidewell's sea channels and bridges, Ember Peaks' switchbacks and lava rivers, Thornwood's narrow winding paths and looping side trail, Skyreach's chasms of sky and rope bridges to ledges, Stonehollow's wide canyon floor and side canyons, Stormcrag's open plateau of rock spires. The road always runs west to east, the town comes before the Master, and every clearing can be walked to.
+- Wild creatures are only ever of their land's own nature.
+- Crossing a land's border needs no confirming (the way back is always open); only the Citadel's gate warns, since there's no way back out.
+- A beaten Master hands over three Sweet lures for their land's creatures; if the satchel is full you can throw something out to make room.
 
 **Saves**
 - Made on arriving somewhere new, resting (the inn, or Bram's camp), a Master joining, and reaching each Citadel floor. Every save is kept, in the order it was made.
@@ -452,11 +470,17 @@ Decided together after the first full journey. These replace the matching rules 
 - **The matching hero goes first.** Whatever a nemesis sends out, their old friend must be the first to meet it, with **any creature of theirs they like**: each time a new one comes out, you choose which of that hero's creatures faces it. Once one of that hero's creatures has fallen to it, anyone may step in, and from then on you can hand the fight to a companion whenever you like (it uses your turn, as any swap does). The same holds at the top, for you. The exception is the one more and the hybrid: you see those before you choose.
 - **Between floors** you can use your satchel and your healing touches, and look over the teams.
 
+**Battles** show just a health bar under each creature; INFO (with the moves) shows the full cards, names, levels, health, and how the two natures fare, without using your turn.
+
 **Numbers still to choose** (provisional values are in `game/data/tuning.json`)
-- Master levels 7, 9, 11, 13, 14. With these, the first three Masters fall to almost anyone; the last two (four and five creatures of natures that have the edge on you) are rarely beaten with your own team but reliably beaten by the companion whose nature suits.
-- Citadel levels: floors 16, the one more 17, your nemesis 17, the hybrid 18. In simulation the head-count matters more than the levels: the Citadel fields 26 creatures. A party with four creatures each (24) clears it nearly every time even two levels below; a party with three each (18) clears it about 60% of the time at equal level and rarely when two levels below.
+- **Levels:** each level adds 7% to a creature's health, attack and defence (speed is the species' own). So a level is worth something: four levels behind in an even matchup you win about one fight in five, and even a creature whose nature has the edge loses once it's twelve levels behind. It used to be 4% to health and attack only, and a strong matchup beat any level gap in the game (a level-5 creature beat a level-17 one).
+- Master levels 7, 9, 10, 12, 13 (lowered from 7, 9, 11, 13, 14 when levels started to count, which keeps the journey's win rates where they were). The first three Masters fall to almost anyone; the last two (four and five creatures of natures that have the edge on you) are rarely beaten with your own team but reliably beaten by the companion whose nature suits.
+- Citadel levels: floors 16, the one more 17, your nemesis 17, the hybrid 18. Now training shows: a party at level 16 with four creatures each clears it in one climb almost every time, at level 15 about 83%, at level 14 about 20%; with three each, about 27% at level 16 and 84% at level 17. (Before levels counted, it was cleared every time at any of these.)
+- The quick taste's Master: level 14 against your 12 (it was 18 when levels mattered less).
+- **Pooling:** a Master who joins pools what they have: Kael a Charm and two Rift shards, Willow three Remedies, Bram an Elixir, Juno two Tonics; Marisol and Soren (whose talents are nothing you can carry) money only. The gift's shop worth comes out of the money they'd have given (30, 40, 50, 60 or 70 coins by when they join), never below 10. Their three Sweet lures stay. Each companion's pack adds two bundles to what you can carry: 8 alone, 18 with all five.
+- In the lands, a wild creature that bumps into one of your companions attacks, as it would you.
 - Lure prices 6, 12, 20 coins. You start with 20 coins; Masters pay 30 to 70; a cache holds 15.
-- Healing: three touches each, half health.
+- Healing: two touches each between rests, each bringing a creature back from passing out at half health.
 
 ### 10.5 The story and the titles, as they now stand
 
@@ -468,7 +492,9 @@ Decided together after the first full journey. These replace the matching rules 
 
 **What everyone knows.** Nothing is forbidden. People simply found that only creatures of their own nature would ever join them, and that a sixth never lasted: five of a kind already strain against each other. So everyone keeps to one nature and stops at five.
 
-**The secret.** Both "impossible" things work if you do them together. A sixth of a *stronger* nature keeps the other five in line. (Like a house full of brothers that a sister changes.) What nobody but the six knows is *how* to get a creature of another nature to follow you.
+**The secret.** Both "impossible" things work if you do them together. A sixth of a *stronger* nature keeps the other five in line. (Like a house full of brothers that a sister changes.) What nobody but the six knows is *how*: a creature will never follow a master of another nature, but a creature of the nature that dominates yours is drawn to a full five of the nature it dominates, its natural complement, the way opposites attract. It follows them, not you, and keeps them in line. Out in the lands the pull is too faint to notice; on the Rift, which strengthens every bond, it holds. Two creatures drawn together like that and raised side by side can have young that carry both natures: the hybrid (the nemesis's creature and the sweetheart's), and the gentle one at the wedding. You and your sweetheart are opposites drawn together too.
+
+**How it's told.** Only your sweetheart ever explains it. On the first floor the ally can't believe it and asks how; the Master won't say. On each later floor that ally reacts in their own words. At the top, the hybrid is shown to be one creature with two natures, half of it from the nemesis's creature. When your nemesis is beaten, you demand to know how; they run. Then your sweetheart tells you all of it, the pull of opposites, the Rift, and the hybrid, and ends: "Opposites. Like us."
 
 **The story**
 1. You were to marry the Master of the Citadel. Word comes that the Citadel has fallen to six Masters who answer to nobody, led by your oldest friend and rival, with her inside.

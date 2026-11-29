@@ -58,9 +58,10 @@ def _face_hd(s, look, strand):
     if look.get("mood") == "happy":                      # a wide smile
         for x, y in ((35, 41), (36, 42), (37, 43), (38, 44), (39, 44), (40, 44), (41, 44), (42, 43), (43, 42), (44, 41)):
             P(x, y, (176, 76, 92))
-        for x in range(37, 43):
-            P(x, 43 if x in (37, 42) else 42, (255, 255, 255))
-            P(x, 43, (255, 255, 255))
+        for x in range(37, 43):                          # inside: dark, with a little tongue
+            P(x, 42, (112, 40, 56))
+        for x in range(38, 42):
+            P(x, 43, (206, 104, 116) if x in (39, 40) else (112, 40, 56))
     else:
         for x, y in ((37, 42), (38, 43), (39, 43), (40, 43), (41, 43), (42, 42)):
             P(x, y, (190, 92, 106))

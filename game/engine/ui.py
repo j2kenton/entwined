@@ -114,6 +114,8 @@ class UI:
         self.want_test = False
         self.battle = None                # the battle on screen, if there is one
         self.cancel = None                # the "never mind" option of the menu on screen, if it has one
+        self.in_menu = 0                  # how many menus are open (Esc in one never leaves the game)
+        self.quit_ok = False              # ...except where it's meant to (the title screen)
 
     @property
     def S(self):
@@ -124,6 +126,8 @@ class UI:
         for k in self.keys.poll():
             if k == "quit" and self.cancel is not None:        # in a menu, Esc backs out of the menu
                 self.pending.append("back")
+                continue
+            if k == "quit" and self.in_menu and not self.quit_ok:   # a menu with no step back: Esc does nothing
                 continue
             if k == "quit":
                 if self.confirm_quit and not self.headless:
@@ -199,10 +203,16 @@ class UI:
     def ask_quit(self, cv, cols, rows_):
         """Esc was pressed: check before leaving. Esc again goes back to the game."""
         question, note, stay, leave = self.confirm_quit
+        if getattr(self, "quit_note", None):           # the game on screen says what leaving would cost
+            try:
+                note = self.quit_note() or note
+            except Exception:
+                pass
         sel = 0
         while True:
             blink = int(time.perf_counter() * 4) % 2 == 0
-            rows = [[(WHITE, "  " + question)], [(GREY, "  " + note)], []]
+            lines = wrap(note, INNER - 4)[:2]               # the note may take two lines
+            rows = [[(WHITE, "  " + question)]] + [[(GREY, "  " + ln)] for ln in lines] + ([[]] if len(lines) < 2 else [])
             for i, label in enumerate((stay, leave)):
                 rows.append([(GOLD, "  " + ("\u25b6 " if (i == sel and blink) else "  ")),
                              (GOLD if i == sel else WHITE, label)])
@@ -303,6 +313,7 @@ class UI:
         sel = start
         note = None
         was, self.cancel = self.cancel, (-1 if cancel else None)
+        self.in_menu += 1
         self.take()
         try:
             while True:
@@ -329,6 +340,7 @@ class UI:
                         sound.fx("deny")
         finally:
             self.cancel = was
+            self.in_menu -= 1
 
     def _menu(self, draw, head, options, cols, desc, start, blocked, col_width, tag):
         """The menu itself.
@@ -339,22 +351,31 @@ class UI:
         blocked  function (sel) -> message if that option can't be picked
         tag      what is being chosen; only test robots look at it
         """
+        self.in_menu += 1
+        try:
+            return self._menu_loop(draw, head, options, cols, desc, start, blocked, col_width, tag)
+        finally:
+            self.in_menu -= 1
+
+    def _menu_loop(self, draw, head, options, cols, desc, start, blocked, col_width, tag):
         sel = start
         n = len(options)
         note = None
         self.take()
         while True:
             blink = (self.tick // 6) % 2 == 0
-            rows = [head(sel) if callable(head) else head]
+            top = head(sel) if callable(head) else head
+            rows = [list(r) for r in top] if top and isinstance(top[0], list) else [top]     # one line, or several
             for r in range(0, n, cols):
                 seg = [(GOLD, "  ")]
                 for i in range(r, min(n, r + cols)):
                     cells = list(options[i])
-                    cur = "▶ " if (i == sel and blink) else "  "
+                    coloured = bool(cells) and cells[0][0] not in (WHITE, GREY, DIM)   # a colour that means something
+                    cur = "▶ " if (i == sel and (blink or coloured)) else "  "
                     seg.append((GOLD, cur))
                     width = 0
                     for j, (c, t) in enumerate(cells):
-                        if i == sel and j == 0:
+                        if i == sel and j == 0 and not coloured:          # plain labels light up; coloured ones keep their colour
                             c = GOLD
                         seg.append((c, t))
                         width += len(t)
@@ -402,6 +423,13 @@ class UI:
         rows     list of rows; each row is a list of cells (segment lists)
         Returns (row, column) of the chosen cell. desc and blocked take (row, column).
         """
+        self.in_menu += 1
+        try:
+            return self._grid_loop(draw, head, rows, desc, start, blocked, tag)
+        finally:
+            self.in_menu -= 1
+
+    def _grid_loop(self, draw, head, rows, desc, start, blocked, tag):
         r, c = start
         r = max(0, min(r, len(rows) - 1))
         c = max(0, min(c, len(rows[r]) - 1))

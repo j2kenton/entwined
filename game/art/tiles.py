@@ -511,7 +511,66 @@ def paint_land(land, S, navigator, gate_open, th, MW, MH):
                     p.px(X + 3 + i * 2, Y + 4 + (i * 5) % 9, th["water"])
 
     def road_like(x, y):
-        return land.tile(x, y) in "=GW_IMS"
+        return land.tile(x, y) in "=GW_IMSb"
+
+    def lay_gap(x, y):
+        """Water, lava, or (in the high country) a drop to open sky."""
+        X, Y = x * U, y * U
+        if el == "breeze":
+            sky = th["deep"]
+            p.rect(X, Y, X + 15, Y + 15, sky)
+            if _h(x, y, 3) == 0:                            # a cloud drifting below
+                p.rect(X + 3, Y + 8, X + 12, Y + 11, (255, 255, 255))
+                p.rect(X + 5, Y + 6, X + 10, Y + 7, (255, 255, 255))
+                p.rect(X + 3, Y + 12, X + 12, Y + 12, (220, 230, 246))
+            if land.tile(x, y - 1) not in "~b":             # the cliff edge above the drop
+                p.rect(X, Y, X + 15, Y + 2, darker(th["ground"], 0.7))
+            return
+        water = th["water"]
+        p.rect(X, Y, X + 15, Y + 15, water)
+        hi = lighter(water, 0.5)
+        o = _h(x, y, 5)
+        p.rect(X + 2 + o, Y + 4, X + 5 + o, Y + 4, hi)
+        p.rect(X + 8 - o, Y + 11, X + 12 - o, Y + 11, hi)
+        if el == "flame" and _h(x, y, 2) == 0:              # lava: a hot bright fleck
+            p.rect(X + 6, Y + 7, X + 7, Y + 8, (255, 230, 150))
+        if land.tile(x, y - 1) not in "~b":                 # a bank along the top
+            p.rect(X, Y, X + 15, Y + 1, darker(water, 0.75))
+
+    def lay_bridge(x, y):
+        """Planks across the gap (stone over lava; rope rails in the high country)."""
+        X, Y = x * U, y * U
+        if el == "flame":
+            deck, seam, rail = (150, 146, 160), (110, 106, 122), (86, 82, 98)
+        else:
+            deck, seam, rail = (184, 132, 82), (124, 84, 52), (92, 62, 38)
+        # which way it runs: along its neighbouring bridge planks first, then the way the path goes on
+        if land.tile(x - 1, y) == "b" or land.tile(x + 1, y) == "b":
+            upright = False
+        elif land.tile(x, y - 1) == "b" or land.tile(x, y + 1) == "b":
+            upright = True
+        else:
+            walk = '=GW._"'
+            across = land.tile(x - 1, y) in walk and land.tile(x + 1, y) in walk
+            upright = not across and (land.tile(x, y - 1) in walk or land.tile(x, y + 1) in walk)
+        if not upright:
+            p.rect(X, Y + 3, X + 15, Y + 12, deck)
+            for u in range(0, 16, 4):
+                p.rect(X + u, Y + 3, X + u, Y + 12, seam)
+            p.rect(X, Y + 2, X + 15, Y + 2, rail)
+            p.rect(X, Y + 13, X + 15, Y + 13, rail)
+            if el == "breeze":
+                for v in (0, 15):
+                    p.rect(X, Y + v, X + 15, Y + v, (214, 196, 150))
+        else:
+            p.rect(X + 3, Y, X + 12, Y + 15, deck)
+            for v in range(0, 16, 4):
+                p.rect(X + 3, Y + v, X + 12, Y + v, seam)
+            p.rect(X + 2, Y, X + 2, Y + 15, rail)
+            p.rect(X + 13, Y, X + 13, Y + 15, rail)
+            if el == "breeze":
+                for u in (0, 15):
+                    p.rect(X + u, Y, X + u, Y + 15, (214, 196, 150))
 
     for y in range(MH):
         for x in range(MW):
@@ -548,14 +607,10 @@ def paint_land(land, S, navigator, gate_open, th, MW, MH):
                 for cu, cv_ in ((1, 1), (9, 2), (5, 9), (12, 9), (-3, 9)):
                     p.stamp(X + cu, Y + cv_, _CLUMP, pal)
             elif ch == "~":
-                water = th["water"]
-                p.rect(X, Y, X + 15, Y + 15, water)
-                hi = lighter(water, 0.5)
-                o = _h(x, y, 5)
-                p.rect(X + 2 + o, Y + 4, X + 5 + o, Y + 4, hi)
-                p.rect(X + 8 - o, Y + 11, X + 12 - o, Y + 11, hi)
-                if land.tile(x, y - 1) != "~":              # a bank along the top
-                    p.rect(X, Y, X + 15, Y + 1, darker(water, 0.75))
+                lay_gap(x, y)
+            elif ch == "b":
+                lay_gap(x, y)
+                lay_bridge(x, y)
             elif ch == "_":                                 # the town's paving
                 floor = th["floor"]
                 line = darker(floor, 0.86)
@@ -656,14 +711,21 @@ def _inn(p, X, Y, roof, shade):
         u += len(_GLYPH[ch][0]) + 1
 
 
+STALLKEEPER = {"hair": (112, 70, 44), "coat": (86, 120, 176), "skin": (238, 194, 154), "scarf": (240, 236, 226)}
+
+
 def _market(p, X, Y, shade):
     """A stall two tiles wide: a striped awning over a counter of goods."""
     wood, wood_hi, wood_lo = (150, 104, 62), (196, 146, 92), (104, 68, 40)
     red, white = (220, 70, 60), (248, 244, 236)
     p.rect(X + 1, Y + 15, X + 30, Y + 16, shade)
-    for u0 in (1, 28):                                      # posts
-        p.rect(X + u0, Y - 2, X + u0 + 2, Y + 15, wood)
-        p.rect(X + u0, Y - 2, X + u0, Y + 15, wood_hi)
+    for u0 in (1, 28):                                      # posts (tall, so the stallkeeper fits under the awning)
+        p.rect(X + u0, Y - 9, X + u0 + 2, Y + 15, wood)
+        p.rect(X + u0, Y - 9, X + u0, Y + 15, wood_hi)
+    # the stallkeeper: one of the townsfolk, standing behind the counter (it hides them from the chest down)
+    S = int(round(p.k * 2))
+    keeper = walker(STALLKEEPER, "down", 0, S)
+    keeper.blit(p.cv, int((X + 16) * p.k), int((Y + 13) * p.k))
     # counter
     p.rect(X + 1, Y + 7, X + 30, Y + 15, wood)
     p.rect(X + 1, Y + 7, X + 30, Y + 8, wood_hi)
@@ -684,11 +746,11 @@ def _market(p, X, Y, shade):
     # awning: stripes, with a scalloped edge
     for i in range(8):
         col = red if i % 2 == 0 else white
-        p.rect(X + i * 4, Y - 10, X + i * 4 + 3, Y - 3, col)
-        p.rect(X + i * 4, Y - 3, X + i * 4 + 3, Y - 3, darker(col, 0.8))
-        p.rect(X + i * 4, Y - 2, X + i * 4 + 3, Y - 1, col)
-        p.px(X + i * 4, Y - 1, None)
-        p.px(X + i * 4 + 3, Y - 1, None)
-    p.rect(X - 1, Y - 11, X + 32, Y - 11, INK)
-    p.rect(X - 1, Y - 11, X - 1, Y - 2, INK)
-    p.rect(X + 32, Y - 11, X + 32, Y - 2, INK)
+        p.rect(X + i * 4, Y - 17, X + i * 4 + 3, Y - 10, col)
+        p.rect(X + i * 4, Y - 10, X + i * 4 + 3, Y - 10, darker(col, 0.8))
+        p.rect(X + i * 4, Y - 9, X + i * 4 + 3, Y - 8, col)
+        p.px(X + i * 4, Y - 8, None)
+        p.px(X + i * 4 + 3, Y - 8, None)
+    p.rect(X - 1, Y - 18, X + 32, Y - 18, INK)
+    p.rect(X - 1, Y - 18, X - 1, Y - 9, INK)
+    p.rect(X + 32, Y - 18, X + 32, Y - 9, INK)

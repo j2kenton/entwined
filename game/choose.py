@@ -85,8 +85,11 @@ def _cards(cv, team, S, sel=None):
         _meter(cv, tx, y + 7, RIGHT - 1, mon)
 
 
-def _banner(cv, foe, wild):
-    """Across the top, in its own colour: what they'd be up against."""
+def _banner(cv, foe, wild, title=None):
+    """Across the top, in its own colour: what they'd be up against (or, just looking, a title)."""
+    if foe is None:
+        draw_mini(cv, 2, 1, title or "YOUR PARTY", (255, 214, 120))
+        return
     name = "%s L%d" % (foe.name, foe.level)
     for label, kind in (("AGAINST", "WILD " if wild else ""), ("AGAINST", ""), ("VS", "")):
         if mini_width(label + " " + kind + name) <= 96:
@@ -108,7 +111,7 @@ def master_picture(members, sel, foe, wild, S):
 def creature_picture(team, sel, foe, wild, owner, S):
     mon = team[sel]
     cv = _ground(owner.element if owner else mon.element, S).copy()
-    _banner(cv, foe, wild)
+    _banner(cv, foe, wild, title=("YOUR TEAM" if owner and owner.is_hero else (owner.name.upper() + "'S TEAM") if owner else None))
     tall = 32
     spr = creatures.frames(mon.sid, _look(mon), None, S, tall)[0]
     if spr.w > 31 * S:                              # a broad one: smaller, so all of it shows
@@ -141,6 +144,22 @@ def _first_line(head, sel, n, blink, cancel):
             (GOLD, " ▶" if blink else "  "), (DIM, "    " + hint)]
 
 
+def _nature(el):
+    good = R.ORDER[(R.ORDER.index(el) + 1) % 6]
+    return "%s: strong against %s, weak against %s." % (R.el_name(el), R.el_name(good), R.el_name(R.beater_of(el)))
+
+
+_GIFTS = None
+
+
+def _gift(m):
+    global _GIFTS
+    if _GIFTS is None:
+        _GIFTS = R.load("story")["gifts"]
+    name, what = _GIFTS[m.element]
+    return "%s.  %s" % (name, what)
+
+
 def _matchup(mine, foe):
     return "%s attacks: %s.   %s's %s attacks back: %s." % (
         R.el_name(mine), R.effect_word(R.mult(mine, foe.element)),
@@ -159,8 +178,9 @@ def _joins(foe, party):
     return "If it's befriended it joins %s team, whoever does the fighting." % whose
 
 
-def master(ui, members, foe, head, party=None, wild=False, tag=None):
-    """Which master's team goes in. Opens on you (or, if yours are all down, the first who can fight)."""
+def master(ui, members, foe, head, party=None, wild=False, tag=None, cancel=False, blocked=None, info=None):
+    """Which master's team goes in. Opens on you (or, if yours are all down, the first who can fight).
+    With no `foe`, it's just a look at your party (from the pack): anyone can be chosen, and Esc goes back."""
     pictures = {}
 
     def draw(sel):
@@ -168,36 +188,52 @@ def master(ui, members, foe, head, party=None, wild=False, tag=None):
             pictures[sel] = master_picture(members, sel, foe, wild, ui.S)
         return pictures[sel]
 
-    def blocked(sel):
+    if blocked is not None:
+        why = blocked
+        blocked = lambda sel: why(members[sel])
+    else:
+        blocked = lambda sel: default_block(sel)
+
+    def default_block(sel):
         m = members[sel]
+        if foe is None:
+            return None
         return None if m.standing else "%s nobody left standing." % ("You have" if m.is_hero else m.name + " has")
 
     def rows(sel, blink, note):
         m = members[sel]
         col = colour(m.element)
         ready = "%d of %d ready" % (m.standing, len(m.team)) if m.standing else "all fainted"
-        out = [_first_line(head, sel, len(members), blink, False),
+        hurt = sum(1 for c in m.team if c.alive and c.hp < c.max_hp)
+        if hurt:
+            ready += ", %d hurt" % hurt
+        about = _matchup(m.element, foe) if foe else (_nature(m.element) if m.is_hero else _gift(m))
+        out = [_first_line(head, sel, len(members), blink, cancel),
                [(col, "  " + m.name.upper()), (WHITE, " (you)" if m.is_hero else ""),
                 (WHITE, ", %s of %s" % (m.data["title"], m.data["land"])),
                 (GREY, "     Creatures: "), (WHITE if m.standing else RED, ready)],
-               [(GREY, "  " + _matchup(m.element, foe))]]
+               [(GREY, "  " + about)]]
         if wild:
             out.append([(GREY, "  " + _joins(foe, party or members))])
         if note:
             out.append([(RED, "  " + note)])
+        elif info:
+            out.append([(GOLD, "  " + info(m))])
         else:
             uses = R.TUNING["heal"]["uses"]
             out.append([(DIM, "  Healing touches left: %d of %d" % (m.heals, uses))])
         return out
 
-    ready = [i for i, m in enumerate(members) if m.standing]
+    ready = [i for i, m in enumerate(members) if m.standing or foe is None]
     start = next((i for i in ready if members[i].is_hero), ready[0] if ready else 0)
-    return members[ui.pager(draw, rows, len(members), start=start, blocked=blocked, tag=tag)]
+    i = ui.pager(draw, rows, len(members), start=start, blocked=blocked, cancel=cancel, tag=tag)
+    return None if i is None else members[i]
 
 
-def creature(ui, team, foe, head, owner=None, wild=False, cancel=False, blocked=None, tag=None):
+def creature(ui, team, foe, head, owner=None, wild=False, cancel=False, blocked=None, tag=None, start=None, info=None):
     """Which of a team's creatures goes in. Opens on the first one still standing.
-    Returns the creature, or None for "back" (only when `cancel`)."""
+    Returns the creature, or None for "back" (only when `cancel`).
+    With no `foe`, it's just a look at a team (from the pack): fainted ones can be chosen too."""
     pictures = {}
     cap = R.TUNING["level_cap"]
 
@@ -207,25 +243,34 @@ def creature(ui, team, foe, head, owner=None, wild=False, cancel=False, blocked=
         return pictures[sel]
 
     def no(sel):
-        if not team[sel].alive:
+        if not team[sel].alive and foe is not None:
             return "%s has fainted." % team[sel].name
         return blocked(sel) if blocked else None
 
     def rows(sel, blink, note):
         mon = team[sel]
         col = colour(mon.element)
-        health = [(GREY, "     Health: "), (WHITE, "%d/%d" % (mon.hp, mon.max_hp))] if mon.alive else [(RED, "     Fainted")]
+        if not mon.alive:
+            health = [(RED, "     Fainted: only a proper rest wakes it")]
+        elif mon.hp < mon.max_hp:
+            health = [(GREY, "     Health: "), (GOLD, "%d/%d, hurt" % (mon.hp, mon.max_hp))]
+        else:
+            health = [(GREY, "     Health: "), (WHITE, "%d/%d" % (mon.hp, mon.max_hp))]
         out = [_first_line(head, sel, len(team), blink, cancel),
                [(col, "  " + mon.name), (WHITE, "   level %d" % mon.level), (GREY, "     Nature: "),
                 (col, R.el_name(mon.element))] + health,
-               [(GREY, "  Knows: " + ", ".join(mv.name.title() for mv in mon.moves))],
-               [(GREY, "  " + _matchup(mon.element, foe))]]
+               [(GREY, "  Knows: " + ", ".join(mv.name.title() + ((" %d/%d" % (mon.pp[mv.key], mv.max_pp)) if mv.max_pp else "")
+                                                for mv in mon.moves))],
+               [(GREY, "  " + (_matchup(mon.element, foe) if foe else _nature(mon.element)))]]
         if note:
             out.append([(RED, "  " + note)])
+        elif info:
+            out.append([(GOLD, "  " + info(mon))])
         elif mon.level < cap:
             out.append([(DIM, "  %d to next level." % (R.xp_to_next(mon.level) - mon.xp))])
         return out
 
-    start = next((i for i in range(len(team)) if not no(i)), 0)
+    if start is None:
+        start = next((i for i in range(len(team)) if not no(i)), 0)
     i = ui.pager(draw, rows, len(team), start=start, blocked=no, cancel=cancel, tag=tag)
     return None if i is None else team[i]

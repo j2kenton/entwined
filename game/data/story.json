@@ -160,7 +160,7 @@
   "floor_enter": [
     [
       "narr",
-      "Floor {floor}. {nemesis} is waiting."
+      "Floor {floor}. {nemesis} is waiting somewhere up ahead, at the stairs."
     ]
   ],
   "ally_claims": [
@@ -187,26 +187,38 @@
   ],
   "sixth_reveal_first": [
     [
-      "narr",
-      "{nem_first} sends out one more creature. A {beater} one."
+      "ally",
+      "What? That's a {beater} creature!"
     ],
     [
       "ally",
-      "You're {element}, like me. No {beater} creature would ever follow you!"
+      "You're {element}, like me. No {beater} creature would ever follow you. It's not possible!"
     ],
     [
       "nemesis",
-      "It doesn't follow me. It keeps the others in line."
+      "And yet here it is."
+    ],
+    [
+      "ally",
+      "A sixth, too. A sixth never lasts. Five of a kind already fight each other half the time."
+    ],
+    [
+      "nemesis",
+      "Does it look like it's fighting anyone but you?"
+    ],
+    [
+      "ally",
+      "How? How did you get it to follow you?"
+    ],
+    [
+      "nemesis",
+      "Wouldn't you like to know."
     ]
   ],
   "sixth_reveal_later": [
     [
-      "narr",
-      "{nem_first} sends out one more creature. {Beater}."
-    ],
-    [
       "ally",
-      "Another one. All six of them, then."
+      "Another one. {Beater}, the nature that beats mine."
     ]
   ],
   "choose_sender": "Who faces {enemy} ({enemy_element})?",
@@ -224,64 +236,148 @@
   ],
   "final_enter": [
     [
+      "@focus",
+      [
+        10,
+        7
+      ]
+    ],
+    [
+      "@at",
+      "hero",
+      10,
+      11,
+      "up"
+    ],
+    [
+      "@at",
+      "sweetheart",
+      10,
+      5,
+      "down"
+    ],
+    [
+      "@shadow",
+      "sweetheart",
+      true
+    ],
+    [
+      "@walk",
+      "hero",
+      [
+        [
+          10,
+          9
+        ]
+      ]
+    ],
+    [
       "narr",
-      "The top of the Citadel. Night, and the Rift howling overhead. On the platform at the centre of the roof, someone is waiting.",
-      "roof:far"
+      "The top of the Citadel. Night, and the Rift howling overhead. On the platform at the centre of the roof, someone is waiting."
+    ],
+    [
+      "@allies",
+      "arrive"
     ],
     [
       "hero",
-      "{nem_first}! Where is {sweetheart}?",
-      "roof:far"
+      "{nem_first}! Where is {sweetheart}?"
     ],
     [
       "narr",
-      "No answer. Only a laugh, quickly smothered.",
-      "roof:far"
+      "No answer. Only a laugh, quickly smothered."
+    ],
+    [
+      "@walk",
+      "hero",
+      [
+        [
+          10,
+          8
+        ]
+      ]
+    ],
+    [
+      "@still"
+    ],
+    [
+      "@shadow",
+      "sweetheart",
+      false
     ],
     [
       "narr",
-      "You come closer. It isn't {nem_first}.",
-      "roof:near"
+      "You come closer. It isn't {nem_first}."
     ],
     [
       "hero",
-      "{sweetheart}? Is that you? Are you all right?",
-      "roof:near"
+      "{sweetheart}? Is that you? Are you all right?"
+    ],
+    [
+      "@at",
+      "nemesis",
+      12,
+      2,
+      "down"
+    ],
+    [
+      "@walk",
+      "nemesis",
+      [
+        [
+          12,
+          4
+        ],
+        [
+          11,
+          4
+        ],
+        [
+          11,
+          5
+        ]
+      ]
     ],
     [
       "nemesis",
-      "Of course {sw_they}'s all right. I'm only here keeping {sw_them} company.",
-      "roof:all"
+      "Of course {sw_they}'s all right. I'm only here keeping {sw_them} company."
+    ],
+    [
+      "@still"
+    ],
+    [
+      "@face",
+      "nemesis",
+      "down"
     ],
     [
       "hero",
-      "Let {sw_them} go.",
-      "roof:all"
+      "Let {sw_them} go."
     ],
     [
       "nemesis",
-      "Let {sw_them} go? {Sw_they} invited me. You're the one who broke in.",
-      "roof:all"
+      "Let {sw_them} go? {Sw_they} invited me. You're the one who broke in."
+    ],
+    [
+      "@face",
+      "hero",
+      "up"
     ],
     [
       "hero",
-      "{sweetheart}. Is that true?",
-      "roof:all"
+      "{sweetheart}. Is that true?"
     ],
     [
       "sweetheart",
-      "What can I say? {nem_first} is a very impressive {nem_man}.",
-      "roof:all"
+      "What can I say? {nem_first} is a very impressive {nem_man}."
     ],
     [
       "hero",
-      "Impressive? I could beat {nem_them} any day.",
-      "roof:all"
+      "Impressive? I could beat {nem_them} any day."
     ],
     [
       "nemesis",
-      "We'll see about that.",
-      "roof:all"
+      "We'll see about that."
     ]
   ],
   "final_no_creature": [
@@ -299,23 +395,23 @@
   "hybrid_reveal": [
     [
       "narr",
-      "{hybrid} ripples. Its whole body shifts."
+      "{hybrid} ripples, and its whole body changes. Half of it is {nature_a}; half is {nature_b}."
     ],
     [
       "nemesis",
-      "Did you think I'd stop at keeping one? Look closer, {hero}."
+      "The others each brought a creature of another nature. I went further. This is one creature with two natures in it."
     ],
     [
       "nemesis",
-      "Half of it is mine. You know whose the other half is."
+      "Half of it came from mine. You know where the other half came from."
     ],
     [
       "hero",
-      "...{sweetheart}'s."
+      "...from {sweetheart}'s."
     ],
     [
       "nemesis",
-      "Whatever you send, it becomes the half that hurts you most."
+      "Send whatever you like. It will always turn the half that beats it."
     ]
   ],
   "final_ally_cheer": [
@@ -326,127 +422,283 @@
   ],
   "outro": [
     [
-      "narr",
-      "{hybrid} falls. For a moment, nobody moves.",
+      "@focus",
       [
-        "hero",
-        "nemesis"
+        10,
+        7
       ]
     ],
     [
+      "@at",
       "hero",
-      "It's over, {nem_first}. How? How did you get it to follow you?",
+      10,
+      8,
+      "up"
+    ],
+    [
+      "@at",
+      "sweetheart",
+      9,
+      5,
+      "down"
+    ],
+    [
+      "@at",
+      "nemesis",
+      11,
+      5,
+      "down"
+    ],
+    [
+      "@allies",
+      "gather",
+      "up"
+    ],
+    [
+      "narr",
+      "{hybrid} falls. For a moment, nobody moves."
+    ],
+    [
+      "hero",
+      "It's over, {nem_first}. A sixth creature, every one of you, and never one of your own nature."
+    ],
+    [
+      "hero",
+      "How? How did you get them to follow you?"
+    ],
+    [
+      "@walk",
+      "nemesis",
       [
-        "hero",
-        "nemesis"
+        [
+          12,
+          5
+        ]
       ]
     ],
     [
       "nemesis",
-      "All right. All right! I'll tell you. Just...",
+      "All right. All right! I'll tell you. Just..."
+    ],
+    [
+      "@focus",
+      "nemesis"
+    ],
+    [
+      "@run",
+      "nemesis",
       [
-        "hero",
-        "nemesis"
+        [
+          13,
+          5
+        ],
+        [
+          17,
+          5
+        ]
       ]
     ],
     [
       "narr",
-      "{nem_first} runs for the battlements, and jumps.",
+      "{nem_first} runs for the battlements, and jumps."
+    ],
+    [
+      "@jump",
+      "nemesis",
       [
-        "hero"
+        18,
+        5
+      ]
+    ],
+    [
+      "@pause",
+      24
+    ],
+    [
+      "@focus",
+      "hero"
+    ],
+    [
+      "@run",
+      "hero",
+      [
+        [
+          13,
+          8
+        ],
+        [
+          17,
+          8
+        ],
+        [
+          17,
+          6
+        ]
       ]
     ],
     [
       "hero",
-      "No!",
-      [
-        "hero"
-      ]
+      "No!"
+    ],
+    [
+      "@still"
+    ],
+    [
+      "@face",
+      "hero",
+      "right"
     ],
     [
       "narr",
-      "You reach the edge. Just below it, a narrow ledge. Below that, a ladder, and {nem_first} already halfway down the tower.",
-      [
-        "hero"
-      ]
+      "You reach the edge. Just below it, a narrow ledge. Below that, a ladder, and {nem_first} already halfway down the tower."
     ],
     [
       "hero",
-      "Now I'll never know.",
+      "Now I'll never know."
+    ],
+    [
+      "@walk",
+      "sweetheart",
       [
-        "hero"
+        [
+          9,
+          7
+        ],
+        [
+          9,
+          8
+        ],
+        [
+          15,
+          8
+        ],
+        [
+          16,
+          8
+        ],
+        [
+          16,
+          6
+        ]
       ]
     ],
     [
       "sweetheart",
-      "{hero}.",
-      [
-        "hero",
-        "sweetheart"
-      ]
+      "{hero}."
+    ],
+    [
+      "@still"
+    ],
+    [
+      "@face",
+      "hero",
+      "left"
+    ],
+    [
+      "@face",
+      "sweetheart",
+      "right"
     ],
     [
       "sweetheart",
-      "{Nem_they} showed me everything. {Nem_they} never once asked what I'd do with it.",
-      [
-        "hero",
-        "sweetheart"
-      ]
+      "{Nem_they} showed me everything. {Nem_they} never once asked what I'd do with it."
     ],
     [
       "sweetheart",
-      "Then I watched you cross five lands and climb this tower without any of it.",
-      [
-        "hero",
-        "sweetheart"
-      ]
+      "Then I watched you cross five lands and climb this tower without any of it."
     ],
     [
       "sweetheart",
-      "{Nem_they} thinks it went over that wall with {nem_them}. It didn't. Ask me anything.",
+      "{Nem_they} thinks the secret went over that wall with {nem_them}. It didn't."
+    ],
+    [
+      "sweetheart",
+      "It's simple, once you see it. A creature of another nature will never follow you. But give it five of the nature it dominates, and it's drawn to them, the way opposites are. It doesn't follow you. It follows them, and keeps them in line."
+    ],
+    [
+      "sweetheart",
+      "Out in the lands, the pull's too faint to notice. Here on the Rift, it's strong enough to hold."
+    ],
+    [
+      "sweetheart",
+      "And two creatures drawn together like that, raised side by side, can have young that carry both natures. Mine and {nem_first}'s did."
+    ],
+    [
+      "sweetheart",
+      "Opposites. Like us."
+    ],
+    [
+      "@allies",
+      "stairs"
+    ],
+    [
+      "@walk",
+      "hero",
       [
-        "hero",
-        "sweetheart"
+        [
+          17,
+          8
+        ],
+        [
+          12,
+          8
+        ]
       ]
     ],
     [
       "narr",
-      "It's done. Your companions turn for the stairs, and you with them.",
-      [
-        "hero"
-      ]
+      "It's done. Your companions turn for the stairs, and you with them."
+    ],
+    [
+      "@stop",
+      "hero"
+    ],
+    [
+      "@face",
+      "hero",
+      "right"
     ],
     [
       "sweetheart",
-      "Wait.",
+      "Wait."
+    ],
+    [
+      "@walk",
+      "hero",
       [
-        "hero",
-        "sweetheart"
+        [
+          15,
+          8
+        ],
+        [
+          15,
+          6
+        ]
       ]
     ],
     [
       "narr",
-      "You turn, and walk back to {sw_them}. The others go on down.",
-      [
-        "hero",
-        "sweetheart"
-      ]
+      "You turn, and walk back to {sw_them}. The others go on down."
+    ],
+    [
+      "@allies",
+      "down"
+    ],
+    [
+      "@still"
+    ],
+    [
+      "@face",
+      "hero",
+      "right"
     ],
     [
       "sweetheart",
-      "I've kept this place alone long enough. Stay.",
-      [
-        "hero",
-        "sweetheart"
-      ]
+      "I've kept this place alone long enough. Stay."
     ],
     [
       "hero",
-      "One minute.",
-      [
-        "hero",
-        "sweetheart"
-      ]
+      "One minute."
     ]
   ],
   "end": {
@@ -493,8 +745,7 @@
     "master_gone": "{lord} is travelling with you? Then the road east is yours."
   },
   "sign": "{land}. Travellers: the town is safe ground. East of it, {master} {lord} challenges all comers. Nobody crosses without beating {lord_them}.",
-  "inn_ask": "A bed, a fire, and a place for your creatures. Stay a while?",
-  "inn_done": "Morning. Your creatures are rested, and your journey so far is safely remembered.",
+  "inn_done": "Morning. Your creatures are rested, and the journey is saved.",
   "market_ask": "What'll it be, traveller?",
   "market_full": "You've no room for that. Your satchel holds eight bundles of three.",
   "market_poor": "You haven't the coins for that. Masters pay up when you beat them, and I buy any herbs or Rift shards you find.",
@@ -509,7 +760,6 @@
   },
   "navigator": "There's a way through here. Most people walk straight past it.",
   "gate_shut": "The border gate is barred. Nobody crosses without the {master}'s word.",
-  "gate_ask": "Cross into {next_land}?",
   "gate_citadel": "Beyond the border, the road climbs to the Citadel. Inside there's no resting, and no way back out.",
   "lookout": "Hold on. Someone's waiting up ahead.",
   "forecast": {
@@ -527,34 +777,6 @@
   "forge": "Kael works two shards over the fire until they run together. A charm.",
   "lord_fall_back": "Fall back and get ready",
   "lord_ally": "Let an ally try",
-  "blocked": {
-    "wave": {
-      "scene": "A wall of fire fills the stairway from side to side. The stones around it are scorched black.",
-      "done": "Water roars up the stair. The fire hisses, sinks and dies."
-    },
-    "flame": {
-      "scene": "Thorned vines as thick as a wrist have grown right across the door. They're tinder-dry.",
-      "done": "The vines catch at once, curl and fall away as ash."
-    },
-    "root": {
-      "scene": "The bridge is gone. Across the gap, old roots trail from both edges, grey but not quite dead.",
-      "done": "The roots stir, stretch and knot together into a bridge."
-    },
-    "breeze": {
-      "scene": "The hall ahead is thick with choking smoke. Somewhere in it is the way up.",
-      "done": "One long breath of wind, and the smoke rolls out through the arrow-slits."
-    },
-    "soil": {
-      "scene": "The floor has fallen away into a pit. Loose rubble is heaped at its edge.",
-      "done": "The rubble shifts, settles and packs itself into steps."
-    },
-    "lightning": {
-      "scene": "An iron door, three hands thick. Beside it, copper coils run down into a silent machine.",
-      "done": "The coils sing. Deep in the wall, gears turn, and the door grinds open."
-    }
-  },
-  "blocked_ask": "Whose creatures can clear the way?",
-  "blocked_fail": "{trainer}'s creatures strain at it. Nothing gives, and the effort leaves them tired.",
   "trial_start": [
     [
       "narr",
@@ -611,15 +833,24 @@
     "ask": "Leave Entwined?",
     "saved": "Your journey is remembered from the last time you rested.",
     "stay": "Keep playing",
-    "leave": "Leave"
+    "leave": "Leave",
+    "safe": "Nothing will be lost: your journey was saved{ago}.",
+    "since": "Your journey was last saved{ago} ({what}). Anything since then won't be kept.",
+    "trial": "The quick taste isn't saved: you'd start it again from the beginning.",
+    "nothing": "There's no journey under way, so nothing will be lost.",
+    "not_kept": "This journey isn't being saved (it was started for a quick look).",
+    "none_yet": "This journey hasn't been saved yet: it saves when you first rest."
   },
   "bonded_ally": "{creature} goes to {trainer}'s side.",
   "who_wild": "Who takes on the wild {creature}?",
   "who_lord": "Who takes on {lord}?",
-  "gate_back": "Take the road back to {prev_land}?",
   "ready": {
     "no": "{hero}, I'll say it plainly. I don't think we're ready for that place. Not yet.",
-    "rest": "We'll get no rest in there. Best we go in fresh, and as strong as we can make ourselves."
+    "maybe": "{hero}, before we go in. A few things.",
+    "few": "{who} {have} hardly any creatures. Each of us can keep five: befriend more, out where each kind lives.",
+    "own": "Your own team needs more. Up on the roof it'll be you who faces {nem_first} first. There are {element} creatures to befriend back in {land}.",
+    "train": "And we need training. Our best creatures are around level {avg}; in there, theirs start at level {them}.",
+    "rest": "And rest at the inn first. There's no resting in there."
   },
   "own_first": [
     [
@@ -628,29 +859,34 @@
     ]
   ],
   "takes_over": "{creature} is down. Who takes over?",
-  "call_who": "Who steps in?",
+  "call_who": "Who goes in?",
   "breather": {
     "ask": "The stairs are quiet. A moment to see to the creatures before the next floor.",
     "satchel": "Open the satchel",
     "heal": "A healing touch",
     "teams": "Look over the teams",
-    "go": "Climb on"
+    "go": "Climb on",
+    "last": "This is the last stair. Above is the roof, and {nem_first}: the final fight. There's no coming back down to get ready, so do it now.",
+    "ask_last": "Last chance before the roof. See to the creatures?",
+    "go_last": "Climb to the roof"
   },
   "heal": {
     "who": "Whose healing touch?",
-    "which": "{trainer} can mend one of {their} own. Which?",
+    "which": "{trainer} can bring one of {their} own back to its feet. Which?",
     "none": "{trainer} has no healing touch left. Only a proper rest, or an elixir, brings it back.",
-    "no_need": "None of {trainer}'s creatures needs it. It can't wake one that has fainted.",
-    "done": "{trainer} lays a hand on {creature}. It recovers {n} HP.",
+    "no_need": "None of {trainer}'s creatures has passed out. (For the hurt ones, use a remedy.)",
+    "done": "{trainer} lays a hand on {creature}. It stirs, and gets back up, at half its health.",
     "elixir_who": "Whose healing touch should the elixir restore?",
     "elixir_done": "{trainer}'s healing touch is as strong as ever.",
     "elixir_full": "{trainer}'s healing touch is already at its strongest.",
-    "which_you": "You can mend one of your own. Which?",
+    "which_you": "You can bring one of your own back to its feet. Which?",
     "none_you": "You have no healing touch left. Only a proper rest, or an elixir, brings it back.",
-    "no_need_you": "None of your creatures needs it. It can't wake one that has fainted.",
-    "done_you": "You lay a hand on {creature}. It recovers {n} HP.",
+    "no_need_you": "None of your creatures has passed out. (For the hurt ones, use a remedy.)",
+    "done_you": "You lay a hand on {creature}. It stirs, and gets back up, at half its health.",
     "elixir_done_you": "Your healing touch is as strong as ever.",
-    "elixir_full_you": "Your healing touch is already at its strongest."
+    "elixir_full_you": "Your healing touch is already at its strongest.",
+    "nobody_hurt": "Nobody has passed out: there's no one for a healing touch to bring back.",
+    "nobody_can": "Nobody has a healing touch left to give. A proper rest, or an elixir, brings them back."
   },
   "market": {
     "supplies": "Supplies",
@@ -672,60 +908,87 @@
   },
   "outro_stairs": [
     [
-      "narr",
-      "You run down after them.",
+      "@run",
+      "hero",
       [
-        "hero",
-        "ally"
+        [
+          15,
+          8
+        ],
+        [
+          10,
+          8
+        ],
+        [
+          10,
+          11
+        ]
       ]
+    ],
+    [
+      "@still"
+    ],
+    [
+      "@down",
+      "hero"
+    ],
+    [
+      "@pause",
+      20
+    ],
+    [
+      "@map",
+      "landing"
+    ],
+    [
+      "@allies",
+      "gather",
+      "up"
+    ],
+    [
+      "@at",
+      "hero",
+      7,
+      1,
+      "down"
+    ],
+    [
+      "@walk",
+      "hero",
+      [
+        [
+          7,
+          3
+        ]
+      ]
+    ],
+    [
+      "narr",
+      "You run down after them."
     ],
     [
       "ally",
-      "There you are. We almost thought you were staying.",
-      [
-        "hero",
-        "ally"
-      ]
+      "There you are. We almost thought you were staying."
     ],
     [
       "hero",
-      "I am. My place is here now. Go back to your lands.",
-      [
-        "hero",
-        "ally"
-      ]
+      "I am. My place is here now. Go back to your lands."
     ],
     [
       "hero",
-      "...",
-      [
-        "hero",
-        "ally"
-      ]
+      "..."
     ],
     [
       "hero",
-      "But don't forget to come back in the spring.",
-      [
-        "hero",
-        "ally"
-      ]
+      "But don't forget to come back in the spring."
     ],
     [
       "ally2",
-      "What's in the spring?",
-      [
-        "hero",
-        "ally2"
-      ]
+      "What's in the spring?"
     ],
     [
       "hero",
-      "Our wedding.",
-      [
-        "hero",
-        "ally2"
-      ]
+      "Our wedding."
     ]
   ],
   "stall": {
@@ -743,8 +1006,6 @@
   "lure_mine": "Here, let me. It's one of mine.",
   "joins_kind": "The {El} creatures of {land} have someone to follow now. {lord} has room for {left} more.",
   "joins_kind_full": "The {El} creatures of {land} have someone to follow now, though {lord} already keeps five.",
-  "joins_coins": "{lord} presses a purse into your hand: {coins} coins for the road.",
-  "blocked_fail_you": "Your creatures strain at it. Nothing gives, and the effort leaves them tired.",
   "sign_open": "{land}. The road east is open, by {master} {lord}'s word.",
   "sign_home": "{land}. East: the border. Every land beyond has a Master of its own, and nobody crosses a land without beating its Master.",
   "arrive": "{land}. The town ahead is safe ground. Somewhere east of it, {master} {lord} will step into the road, and nobody leaves {land} without beating {lord_them}.",
@@ -753,5 +1014,303 @@
       "nemesis",
       "A pity, {ally}. I wanted it to be you. Send me whoever you have left, then."
     ]
-  ]
+  ],
+  "joins_lures": "{lord} adds three Sweet {El} lures, for the creatures of {land}.",
+  "room": {
+    "ask": "Your satchel is full: {n} {what} won't fit. Throw something out to make room?",
+    "throw": "Throw something out",
+    "leave": "Leave them",
+    "which": "Throw out what?",
+    "left": "{n} left behind.",
+    "nothing": "There's nothing else in your satchel to throw out.",
+    "all_in": "Everything fits in your satchel now."
+  },
+  "tips": {
+    "touch": "A creature that's passed out can be brought back on the road: press M, then Healing touch. Each master can do it twice between rests.",
+    "camp": "We're a long way from the inn. I can make camp right here, if you like: press M, then Make camp.",
+    "camp_you": "You're a long way from the inn. You could make camp right here: press M, then Make camp.",
+    "forge": "Two Rift shards! I can forge those into a charm: press M, then Forge a charm.",
+    "forge_you": "Two Rift shards. You could forge them into a charm: press M, then Forge a charm.",
+    "lure": "{creature} is tiring. Now's the time to hold out a lure: it's in your SATCHEL.",
+    "team": "{creature} is badly hurt. TEAM swaps in someone fresh (it uses your turn).",
+    "training": "Only creatures that take part in a fight grow stronger from it. To train one up, send it in first.",
+    "west": "The road west is always open. You can go back to an earlier land to train, and come back stronger."
+  },
+  "floor_saved_first": "Your journey is saved at the start of every floor. If a floor beats you, you can take it on again from here.",
+  "floor_saved": "Your journey is saved.",
+  "sixth_banner": "One more - {Beater}!",
+  "sixth_hint": "A {Beater} creature: strong against {element}, so {ally}'s team is at a disadvantage. Anyone can face this one: choose who suits it.",
+  "sixth_reveal_floor": {
+    "2": [
+      [
+        "ally",
+        "Again! A {beater} one, just for me. How are you all doing this?"
+      ],
+      [
+        "nemesis",
+        "One each, {ally}. One for every one of you."
+      ]
+    ],
+    "3": [
+      [
+        "ally",
+        "A {beater} creature, taking orders from you. It still isn't possible!"
+      ],
+      [
+        "nemesis",
+        "That's what everyone says. That's why nobody ever tries."
+      ]
+    ],
+    "4": [
+      [
+        "ally",
+        "{Beater}. Of course it is."
+      ],
+      [
+        "nemesis",
+        "You're learning. Not fast enough."
+      ]
+    ],
+    "5": [
+      [
+        "ally",
+        "Every floor, the one nature that beats us. Who taught you this?"
+      ],
+      [
+        "nemesis",
+        "Ask the one waiting on the roof."
+      ]
+    ]
+  },
+  "floor_map": {
+    "arrive": {
+      "breeze": "Feel that? {nem_first} always slept with every window open. Up here, with the Rift under us, the whole floor's a gale.",
+      "wave": "Water to the knees, and deeper further in. {nem_first} always did let the bath run over. The pale water's shallow enough to wade; the dark is too deep, unless a current carries you.",
+      "flame": "Feel that heat? {nem_first} never could leave a fire alone. Mind the floor: it's burning.",
+      "root": "Briars everywhere. {nem_first} let it all run wild, till the roots split the floor open.",
+      "soil": "{nem_first} has been quarrying the floor itself. Mind the cracks: they won't hold you twice.",
+      "lightning": "Dark, and the floor hums. Those iron plates are live: {nem_first} always kept the machines running. Light the braziers and we'll see further."
+    },
+    "powers": [
+      "Listen. This close to the Rift, our creatures can use their natures outside a fight. Need a hand? Just ask: Enter.",
+      "A pillar of earth, vines to hold on to, fire, water, a gust, a spark for a machine. One each. Use them as often as you like."
+    ],
+    "numbers": {
+      "1": "one",
+      "2": "two",
+      "3": "three",
+      "4": "four"
+    },
+    "loose": "And {nem_first} has let {n} of their creatures loose up here. If one sees you, it attacks. Keep out of their sight, or take them on one at a time.",
+    "wisps": "See those little whirlwinds riding the gusts? If one catches you, it'll throw you back to the last doorway.",
+    "goal": "{nem_first} waits at the stairs up.",
+    "loose_left": "Loose on this floor: {n} of {nem_first}'s creatures. Red floor: where they're looking.",
+    "loose_none": "None of the Master's creatures are loose any more.",
+    "spotted": "{creature} has seen you!",
+    "wisp": {
+      "breeze": "A whirlwind catches you and throws you back to the doorway!",
+      "wave": "A whirlpool drags you under and spits you out back at the doorway!",
+      "flame": "An ember flares in your face, and you stumble back to the doorway!",
+      "root": "A cloud of seed-puff bursts over you, and you stagger back to the doorway, sneezing!",
+      "soil": "A dust devil whirls you round and leaves you back at the doorway!",
+      "lightning": "A spark leaps at you, and you jump all the way back to the doorway!"
+    },
+    "help_ask": "Who should help?",
+    "power": {
+      "soil": "raise a pillar of earth",
+      "root": "grow vines to hold on to",
+      "flame": "set things alight, light a brazier, or a flame to see by",
+      "wave": "soak something, or spray out a fire",
+      "breeze": "blow brush along",
+      "lightning": "start a machine, or a flash to see by"
+    },
+    "aim": "Which way? Arrows choose the spot, Enter uses it there, Esc goes back.",
+    "tired": "{name} creatures are all too tired to help.",
+    "done": {
+      "soil": "{creature} raises a pillar of earth.",
+      "root": "{creature} grows a knot of vines out of the floor.",
+      "flame": "{creature} sets the brush alight, and it burns away.",
+      "wave": "{creature} soaks the brush through. It won't burn now.",
+      "breeze": "{creature} blows the brush along the floor.",
+      "lightning": "{creature} sends a spark into the machine. The vents change over.",
+      "soil_hole": "{creature} raises the earth, and it fills the hole level with the floor.",
+      "wave_fire": "{creature} sprays the fire out. It won't stay out long: six steps, or so.",
+      "lamp": "{creature} lights the brazier, and the dark draws back.",
+      "flare": "{creature} sets a flame dancing on the floor. It'll light the dark for a while.",
+      "flash": "{creature} lets off a flash of lightning. For a moment, the whole hall shows."
+    },
+    "pillar_sinks": "The old pillar sinks back into the floor.",
+    "no": {
+      "soil_no": "There's no room for a pillar there.",
+      "pillar_there": "There's a pillar there already.",
+      "root_no": "Vines won't grow there.",
+      "vine_there": "There are vines there already.",
+      "flame_no": "There's nothing there to burn.",
+      "flame_wet": "It's soaked through. It won't catch.",
+      "wave_no": "The water just splashes away. Nothing there needs soaking.",
+      "wave_wet": "It's soaked already.",
+      "breeze_no": "There's nothing there light enough to blow.",
+      "breeze_stuck": "It won't budge: something's in the way.",
+      "lightning_no": "There's no machine there.",
+      "soil_deep": "The water's too deep there for earth to reach the top.",
+      "root_hole": "There's nothing there for roots to grip.",
+      "breeze_rooted": "Those briars are rooted in the floor. No gust will shift them.",
+      "lamp_lit": "That brazier is burning already.",
+      "soil_iron": "Earth won't rise through the iron plates.",
+      "wave_grate": "The water just hisses off that grate. The bellows are blasting fire up through it."
+    },
+    "menu": [
+      "Floor plan",
+      "Ask {ally} for a hint",
+      "Your creatures",
+      "Satchel",
+      "Healing touch",
+      "Start this floor again",
+      "Back"
+    ],
+    "start_over": "Put everything on this floor back as it was, and go back to the stairs you came up by? (Creatures you've beaten stay beaten.)",
+    "plan": "The floor plan",
+    "plan_key": "White: you.  Red: a loose creature.  Gold: the Master.  Blue: gusts or currents.  Any key goes back.",
+    "hints": {
+      "breeze": [
+        [
+          "The gust across the middle will carry you. Let it, and see where it leaves you.",
+          "Ride the gust to the far wall. Then the brush by the door: fire would clear it, or a gust could blow it aside."
+        ],
+        [
+          "Two gusts side by side. If something solid stood in the near one, it would be calm past it.",
+          "Raise a pillar in the near gust, close to where it comes in: past the pillar it's calm. Then grow vines in the far one and hold on as you cross."
+        ],
+        [
+          "Four gusts in a row. Too many to cross. That machine on the north wall must work the vents.",
+          "Start the machine with a spark: these four stop and two others start. Cross those like the last room: a pillar in one, vines to hold in the other."
+        ],
+        [
+          "That hedge has to go. But think about what it's keeping out of the way.",
+          "Burn the hedge, and the gusts behind it start up. Grow vines in the one in front of {nem_first}, and hold on."
+        ]
+      ],
+      "wave": [
+        [
+          "The current would sweep you right past the way out. You need something to hold on to.",
+          "Grow vines in the current, just below the shallows on the far side, then step in: you'll hold on to them. Then wade out across the shallows."
+        ],
+        [
+          "The current won't stop where we need it to. Something solid in the shallows would stop it.",
+          "Raise a pillar in the shallow patch of the current: you'll fetch up just short of it. Then grow vines on the still water, and step over to the bank."
+        ],
+        [
+          "Too far to swim, and the current runs the wrong way. That machine must work the sluices.",
+          "Start the machine: the current that carries you north stops, and one starts across the lake, from the inlet."
+        ],
+        [
+          "{nem_first} is watching from across the water, but that driftwood's in the way. It's soaked through: it won't burn.",
+          "Blow the driftwood aside, and step into {nem_first}'s sight."
+        ]
+      ],
+      "flame": [
+        [
+          "Fire everywhere. A spray of water puts it out, a few tiles at a time, but not for long.",
+          "Spray the fire in front of you, then cross before it flares up again: six steps, no more."
+        ],
+        [
+          "Water won't touch those grates: the bellows blast fire up through them. The bellows are on the wall here.",
+          "Start the bellows: the grates and the corridor go cold, but the embers at the far end catch. Spray those when you get there."
+        ],
+        [
+          "The bellows light some patches and damp the others. Spray out what's burning as you go.",
+          "Spray each burning patch as you reach it, and catch your breath on the cold ground between. Then the kindling before {nem_first}: burn it, or blow it aside."
+        ]
+      ],
+      "root": [
+        [
+          "A hedge of briars. Fire runs through everything that touches it.",
+          "Set the hedge alight: it all goes up together."
+        ],
+        [
+          "Only one bridge over the crack, and the briars grow right up to it. Burn them, and the bridge burns too.",
+          "Soak the bridge first, so the fire stops at it. Then stand on it and burn the briars. (Or fill a hole in the crack with earth, and cross there.)"
+        ],
+        [
+          "Those briars hide {nem_first} from us, and we can't reach them across the pool.",
+          "Grow vines out on the water, touching the briars, and set the vines alight: they carry the fire. Then grow more, and cross."
+        ]
+      ],
+      "soil": [
+        [
+          "That boulder's in the gap. Walk into it to push it. And mind the cracks: they give way once you've crossed them.",
+          "Push the boulder on through the gap, out of the way."
+        ],
+        [
+          "The pit's two holes deep. A boulder pushed in fills one.",
+          "Push both boulders into the same column of the pit, one after the other; or one boulder, and let earth rise to fill the other hole. Mind the cracks behind them: you need to stand there to push."
+        ],
+        [
+          "A cutting across the room, and a boulder in {nem_first}'s line of sight.",
+          "Push the boulder on this side into the cutting to cross it, then push the other one out of {nem_first}'s way."
+        ]
+      ],
+      "lightning": [
+        [
+          "The plates are live. Earth won't rise through iron, but vines are wood.",
+          "Grow vines on the plate, and stand on them to cross."
+        ],
+        [
+          "Three plates deep: too wide for vines. The machine on the south wall must work them, but its own plate is live.",
+          "Grow vines on the plate in front of the machine, stand on them, and start it. The wide plates go dead; the one by the door comes alive. Vines again."
+        ],
+        [
+          "Two plates wide, and this room has a machine of its own.",
+          "Start this room's machine: the wide plates go dead, and the narrow one beyond comes alive. Vines across that."
+        ]
+      ]
+    },
+    "hazard": {
+      "fire": "The fire flares up again around you! You scramble back to the doorway.",
+      "shock": "The plate under you comes alive! You're thrown back to the doorway.",
+      "sink": "The water goes still and deep under you. You swim back to the doorway.",
+      "fall": "The floor gives way! You climb out and back to the doorway."
+    },
+    "lead": "This is {nem_first}'s floor, and I know {nem_first} better than any of you. I'll go first. Stay close, and follow my lead."
+  },
+  "pool": {
+    "wave": {
+      "say": "If we're sailing together, we share the hold. Here's my purse. Spend it well."
+    },
+    "flame": {
+      "say": "Charms are my trade. Take this one, and a couple of shards: I'll forge you more.",
+      "items": {
+        "charm": 1,
+        "shard": 2
+      },
+      "what": "a Charm, two Rift shards,"
+    },
+    "root": {
+      "say": "If we're doing this together, we'd best pool what we have. Here: I brewed these myself.",
+      "items": {
+        "remedy": 3
+      },
+      "what": "three Remedies, brewed herself,"
+    },
+    "breeze": {
+      "say": "I travel light. But what I have is yours."
+    },
+    "soil": {
+      "say": "Pack light, rest well. This'll do you a night's sleep, if you ever need one.",
+      "items": {
+        "elixir": 1
+      },
+      "what": "an Elixir"
+    },
+    "lightning": {
+      "say": "Storms drain you dry. These put the spark back.",
+      "items": {
+        "tonic": 2
+      },
+      "what": "two Tonics"
+    }
+  },
+  "pool_adds": "{lord} adds {what} and {coins} coins to the purse.",
+  "pool_adds_money": "{lord} adds {coins} coins to the purse.",
+  "pool_room": "Between your packs, you can carry {n} bundles now."
 }

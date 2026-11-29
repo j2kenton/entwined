@@ -104,14 +104,44 @@ class SixelEncoder:
             self.index[c] = i
         return i
 
+    def fit(self, colours):
+        """Make room for a picture's colours. While they fit beside the ones already registered,
+        they're added; otherwise the palette starts afresh with just this picture's (merged into
+        fewer shades if there are more than 256)."""
+        new = [c for c in colours if c not in self.index]
+        if not new:
+            return
+        if len(self.palette) + len(new) <= 256:
+            for c in new:
+                self.reg(c)
+            return
+        self.palette, self.index = [], {}
+        self.cache.clear()
+        if len(colours) <= 256:
+            for c in colours:
+                self.reg(c)
+            return
+        for step in (4, 8, 16, 32, 64):
+            merged = {c: tuple(min(255, v // step * step + step // 2) for v in c) for c in colours}
+            if len(set(merged.values())) <= 256:
+                break
+        for c, m in merged.items():
+            i = self.index.get(m)
+            if i is None:
+                i = len(self.palette)
+                self.palette.append(m)
+                self.index[m] = i
+            self.index[c] = i
+
     def encode(self, px, k):
         """px: rows of (r, g, b). Each pixel becomes k x k real pixels."""
         h, w = len(px), len(px[0])
         out_h, out_w = h * k, w * k
-        for row in px:                         # register any new colours
-            for c in set(row):
-                if c not in self.index:
-                    self.reg(c)
+        colours = set()
+        for row in px:
+            colours.update(row)
+        colours.discard(None)
+        self.fit(colours)
         parts = ["\x1bPq", '"1;1;%d;%d' % (out_w, out_h)]
         parts += ["#%d;2;%d;%d;%d" % (i, r * 100 // 255, g * 100 // 255, b * 100 // 255)
                   for i, (r, g, b) in enumerate(self.palette)]

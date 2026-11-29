@@ -62,6 +62,8 @@ def happened(save):
         return "Made camp"
     if kind == "joined":
         return "%s joined you" % R.HEROES[el]["name"]
+    if kind == "master":
+        return "Reached the stairs on floor %d" % (d["floor"] + 1)
     if kind == "floor":
         return ("Entered the Citadel", "Climbed to floor 2", "Climbed to floor 3", "Climbed to floor 4",
                 "Climbed to floor 5", "Reached the roof")[min(5, d["floor"])]

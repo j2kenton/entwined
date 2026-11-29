@@ -107,15 +107,15 @@ def face(party, foe, rng, first=None):
 
 
 def breather(party, touches):
-    """Between floors: each trainer mends their most hurt creatures while their touches last."""
+    """Between floors: each trainer brings creatures back from passing out (at half health) while their touches last."""
     amount = T["heal"]["amount"]
     for el, team in party.items():
         while touches[el] > 0:
-            hurt = [m for m in team if m.alive and m.ratio <= 1 - amount]
-            if not hurt:
+            down = [m for m in team if not m.alive]
+            if not down:
                 break
-            m = min(hurt, key=lambda m: m.ratio)
-            m.hp = min(m.max_hp, m.hp + int(round(m.max_hp * amount)))
+            m = max(down, key=lambda m: m.level)
+            m.hp = max(1, int(round(m.max_hp * amount)))
             touches[el] -= 1
 
 

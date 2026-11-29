@@ -23,6 +23,9 @@ HEAL_SPARKS = [(150, 255, 170), (255, 255, 255), (110, 220, 140)]
 BOND_SPARKS = [(255, 170, 200), (255, 220, 235), (255, 255, 255), (255, 120, 170)]
 
 
+_TIPS = None              # the tips' words, read once
+
+
 def el_colour(element):
     return tuple(R.ELEMENTS["colour"][element])
 
@@ -87,6 +90,9 @@ class Battle:
         self.fx = random.Random(4)           # for particle scatter only
         self.enemy, self.player = Side(True), Side(False)
         self.parts = []
+        self.lines = []           # [points, colour, frames left, thickness]
+        self.tip = None           # the story's way of giving a tip, once a journey: tip(key, text)
+        self.texts = []           # [x, y, text, colour, frames left, rise]
         self.shake = 0
         self.reveal = 1.0
         self.banner = None
@@ -115,7 +121,7 @@ class Battle:
                 other = [f for f in mon.forms if f != mon.element][0]
             else:
                 variant = "shadow"           # until it shows its second nature
-        frames = creatures.frames(mon.sid, variant, other, self.S, 34 if side.far else 44)
+        frames = creatures.frames(mon.sid, variant, other, self.S, 34 if side.far else 38)
         side.frames = frames if side.far else [f.flipped() for f in frames]
         side.white = side.frames[0].silhouette((255, 255, 255))
 
@@ -135,6 +141,13 @@ class Battle:
             if p.life > 0:
                 alive.append(p)
         self.parts = alive
+        for ln in self.lines:
+            ln[2] -= 1
+        self.lines = [ln for ln in self.lines if ln[2] > 0]
+        for t in self.texts:
+            t[1] += t[5]
+            t[4] -= 1
+        self.texts = [t for t in self.texts if t[4] > 0]
         for side in (self.enemy, self.player):
             if side.mon:
                 side.hp_shown += (side.hp_target - side.hp_shown) * 0.14
@@ -157,12 +170,19 @@ class Battle:
             y = int(round((fy + side.dy + b + side.sink) * S))
             clip = int(round((fy + 1.5) * S)) if side.sink else None
             spr.blit(cv, x, y, clip_y=clip)
+            if self.panels and not self.details:       # its bar right after it: theirs stays behind your creature
+                self.draw_bar(cv, side)
         for p in self.parts:
             if p.r <= 0.7:
                 cv.set(p.x, p.y, p.col)
             else:
                 cv.ellipse(p.x, p.y, p.r, p.r, p.col)
-        if self.panels:
+        for pts, col, life, w in self.lines:              # streaks, bolts, vines, claw marks
+            for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+                cv.thick_line(x0, y0, x1, y1, w or 0.55, col)     # never thinner than a pixel of the picture
+        for x, y, txt, col, life, vy in self.texts:
+            draw_mini(cv, x, y, txt, col, shadow=(30, 30, 50))
+        if self.panels and self.details:                   # INFO: the full cards
             self.draw_panels(cv)
         if self.banner:
             txt, col = self.banner
@@ -182,6 +202,69 @@ class Battle:
                 if (int(y / S) % 6) / 6 >= self.reveal:
                     cv.px[y] = blank
         return cv
+
+    details = False          # showing the full cards (INFO)
+
+    def draw_bar(self, cv, side):
+        """Just a health bar under a creature, and its numbers beside it."""
+        if True:
+            if not (side.on or (side.mon and side.sink)):
+                return
+            fx, fy = side.foot
+            w = 24 if side.far else 28
+            x0 = int(round(fx + side.dx - w / 2))
+            y = int(round(min(fy + 2.5, H - 4)))
+            t = side.hp_shown
+            cv.rect(x0 - 1, y - 1, x0 + w, y + 2, (10, 8, 14))
+            cv.rect(x0, y, x0 + w - 1, y + 1, (60, 50, 62))
+            n = int(round(w * max(0.0, min(1.0, t))))
+            if t > 0:
+                n = max(1, n)                              # any health left shows as at least a sliver
+            if n > 0:
+                col = (96, 222, 112) if t > 0.5 else ((250, 206, 70) if t > 0.2 else (240, 72, 60))
+                cv.rect(x0, y, x0 + n - 1, y + 1, col)
+                cv.rect(x0, y, x0 + n - 1, y, mix(col, (255, 255, 255), 0.35))
+            hp = min(side.mon.max_hp, int(math.ceil(t * side.mon.max_hp - 1e-6)))
+            txt = "%d/%d" % (hp, side.mon.max_hp)
+            if side.far:                                   # theirs underneath their bar; yours to the right of yours
+                tx, ty = x0 + (w - mini_width(txt)) // 2, y + 4
+            else:
+                tx, ty = x0 + w + 3, y - 2
+            cv.rect(tx - 2, ty - 1, tx + mini_width(txt) + 1, ty + 5, (18, 14, 26))    # a dark plate: readable on sand or snow
+            draw_mini(cv, tx, ty, txt, (236, 236, 244))
+
+    def show_info(self):
+        """INFO: both creatures' cards, and in words what each is and how they fare against each other."""
+        p, e = self.player.mon, self.enemy.mon
+
+        def who(mon, whose):
+            hp = min(mon.max_hp, mon.hp)
+            return [(GREY, "  %s: " % whose), (el_colour(mon.element), mon.name),
+                    (GREY, ", %s %s creature, level %d. Health %d of %d."
+                     % ("an" if R.el_name(mon.element)[0] in "AEIOU" else "a", R.el_name(mon.element), mon.level, hp, mon.max_hp))]
+        mine, theirs = R.mult(p.element, e.element), R.mult(e.element, p.element)
+        fare = [(GREY, "  Your %s attacks are %s against it; its %s attacks are %s against yours."
+                 % (R.el_name(p.element), R.effect_word(mine), R.el_name(e.element), R.effect_word(theirs)))]
+        notes = []
+        for mon in (p, e):
+            if mon.boosted:
+                notes.append("%s is powered up." % mon.name)
+            if mon.acc_stage < 0:
+                notes.append("%s's accuracy is down %d%%." % (mon.name, round((1 - 0.75 ** -mon.acc_stage) * 100)))
+        rows = [who(p, "Yours"), who(e, "Theirs"), fare,
+                [(GREY, "  " + " ".join(notes))] if notes else [],
+                [(DIM, "  Enter or Esc goes back.")]]
+        self.details = True
+        was, self.ui.cancel = self.ui.cancel, -1
+        self.ui.take()
+        try:
+            while True:
+                self.ui.frame(self.draw(), rows)
+                if any(k in ("enter", "back", "down") for k in self.ui.take()):
+                    return
+        finally:
+            self.details = False
+            self.ui.cancel = was
 
     def draw_panels(self, cv):
         def panel(x0, y0, x1, y1, accent):
@@ -207,28 +290,26 @@ class Battle:
             return min(side.mon.max_hp, int(math.ceil(side.hp_shown * side.mon.max_hp - 1e-6)))
 
         e, p = self.enemy, self.player
+        def card(side, y, left=None, right=None, ink=(255, 240, 220), shade=(40, 30, 40)):
+            """A creature's panel: narrow and three lines tall (name; health; level and numbers),
+            held to `left` or to `right`, so it stays beside its own creature."""
+            mon = side.mon
+            w = max(42, 3 + mini_width(mon.name) + 3)            # just wide enough for the name
+            x0 = left if left is not None else right - w
+            x1 = x0 + w
+            panel(x0, y, x1, y + 20, el_colour(mon.element))
+            draw_mini(cv, x0 + 3, y + 2, mon.name, ink, shadow=shade)
+            draw_mini(cv, x0 + 3, y + 8, "HP", (255, 200, 80))
+            bar(x0 + 11, y + 9, x1 - 2 - (x0 + 11), side.hp_shown)
+            draw_mini(cv, x0 + 3, y + 14, "L%d" % mon.level, (200, 200, 214))
+            txt = "%d/%d" % (shown_hp(side), mon.max_hp)
+            draw_mini(cv, x1 - 2 - mini_width(txt), y + 14, txt, (230, 230, 240))
+
+        # each creature's panel beside it: yours above your creature, the opponent's below theirs
         if e.on or (e.mon and e.sink):
-            col = el_colour(e.mon.element)
-            panel(2, 1, 52, 21, col)                       # three lines of 5, a clear row between each
-            draw_mini(cv, 5, 3, e.mon.name, (255, 240, 220), shadow=(40, 30, 40))
-            cv.rect(46, 3, 49, 6, col)
-            cv.set(47, 4, mix(col, (255, 255, 255), 0.6))
-            draw_mini(cv, 5, 9, "HP", (255, 200, 80))
-            bar(13, 10, 36, e.hp_shown)
-            draw_mini(cv, 5, 15, "L%d" % e.mon.level, (200, 196, 210))
-            txt = "%d/%d" % (shown_hp(e), e.mon.max_hp)
-            draw_mini(cv, 50 - mini_width(txt), 15, txt, (230, 226, 236))
+            card(e, 34, right=98)
         if p.on or (p.mon and p.sink):
-            col = el_colour(p.mon.element)
-            panel(48, 38, 98, 58, col)
-            cv.rect(51, 40, 54, 43, col)
-            cv.set(52, 41, mix(col, (255, 255, 255), 0.6))
-            draw_mini(cv, 57, 40, p.mon.name, (230, 244, 255), shadow=(20, 30, 50))
-            draw_mini(cv, 51, 46, "HP", (255, 200, 80))
-            bar(59, 47, 36, p.hp_shown)
-            draw_mini(cv, 51, 52, "L%d" % p.mon.level, (200, 206, 220))
-            txt = "%d/%d" % (shown_hp(p), p.mon.max_hp)
-            draw_mini(cv, 96 - mini_width(txt), 52, txt, (220, 230, 240))
+            card(p, 1, left=2, ink=(230, 244, 255), shade=(20, 30, 50))
 
     # =====================================================================
     # Small helpers
@@ -486,18 +567,20 @@ class Battle:
                 acts.append(("move", m))
             rows = [cells[i:i + 2] for i in range(0, len(cells), 2)]
             extra, extra_acts = [], []
-            if len(R.living(self.team)) > 1:
+            if self.can_call:                          # anyone in the party: whose team, then which creature
+                extra.append([(WHITE, "TEAM")])
+                extra_acts.append(("call",))
+            elif len(R.living(self.team)) > 1:        # just your own creatures
                 extra.append([(WHITE, "TEAM")])
                 extra_acts.append(("team",))
             if self.bag is not None and self.satchel_keys():
                 extra.append([(WHITE, "SATCHEL")])
                 extra_acts.append(("satchel",))
-            if self.can_call:
-                extra.append([(WHITE, "COMPANION")])
-                extra_acts.append(("call",))
             if self.wild:
                 extra.append([(WHITE, "RUN")])
                 extra_acts.append(("run",))
+            extra.append([(WHITE, "INFO")])
+            extra_acts.append(("info",))
             if extra:
                 rows.append(extra)
             n_move_rows = len(rows) - (1 if extra else 0)
@@ -513,8 +596,9 @@ class Battle:
                         "satchel": ("A remedy, a charm, or a lure to hold out to this creature. It uses your turn."
                                     if self.wild else
                                     "Use something from your satchel. It uses your turn."),
-                        "call": "Hand the fight to someone else in your party. It uses your turn.",
-                        "run": "Slip away from this fight."}[a[0]]
+                        "call": "Swap in another creature: one of these, or a companion's. It uses your turn.",
+                        "run": "Slip away from this fight.",
+                        "info": "Names, levels, health, and how the two of them fare. It doesn't use your turn."}[a[0]]
                 return [(GREY, "  " + text)]
 
             def blocked(r, c):
@@ -548,6 +632,8 @@ class Battle:
             elif a[0] == "run":
                 if self.confirm_run(e):
                     return a
+            elif a[0] == "info":
+                self.show_info()
             else:
                 return a
 
@@ -590,6 +676,17 @@ class Battle:
         owner = next((m for m in (self.party or []) if m.team is team), None)
         return choose.creature(self.ui, team, e, "Who goes in against %s?" % e.name, owner=owner, wild=self.wild,
                                cancel=not forced, blocked=blocked, tag=("teammate", team, self, forced))
+
+    def tips_now(self, p, e):
+        """In the middle of a fight: what you might not know you can do right now."""
+        global _TIPS
+        if _TIPS is None:
+            _TIPS = R.load("story")["tips"]
+        t = _TIPS
+        if self.wild and e.alive and e.ratio < 0.5 and self.lure_problem(e) is None:
+            self.tip("lure", t["lure"].replace("{creature}", e.name))
+        if p.alive and p.ratio < 0.3 and len(R.living(self.team)) > 1:
+            self.tip("team", t["team"].replace("{creature}", p.name))
 
     def satchel_keys(self):
         """What in the satchel could be used in this fight (lures only against a wild creature)."""
@@ -644,8 +741,12 @@ class Battle:
         tgt = self.enemy if mine else self.player
         cols = sparks(res["element"])
         self.say("%s used %s!" % (user.name, mv.name), hold=4)
+        from . import movefx
+        own = mv.kind == "attack" and movefx.play(self, mv, att, tgt, res["hit"], cols, crit=res["crit"])
         if mv.kind == "attack":
-            if mv.anim == "stream":
+            if own:
+                pass
+            elif mv.anim == "stream":
                 self.anim_stream(att, tgt, res["hit"], cols, big=res["crit"] or mv.big)
             elif mv.anim == "dash":
                 self.anim_dash(att, tgt, res["hit"], cols)
@@ -679,23 +780,27 @@ class Battle:
             if mine:
                 self.stats["guards"] += 1
             sound.fx("guard")
-            self.anim_guard(att, cols)
+            if not movefx.play(self, mv, att, tgt, True, cols):
+                self.anim_guard(att, cols)
             self.say("%s braces itself!" % user.name)
         elif mv.kind == "heal":
             sound.fx("heal")
-            self.anim_rise(att, HEAL_SPARKS)
+            if not movefx.play(self, mv, att, tgt, True, cols):
+                self.anim_rise(att, HEAL_SPARKS)
             self.land(att)
             self.wait(10)
             self.say("%s recovered %d HP!" % (user.name, res["heal"]) if res["heal"]
                      else "But %s is already at full health!" % user.name)
         elif mv.kind == "boost":
             sound.fx("boost")
-            self.anim_rise(att, cols, flash=True)
+            if not movefx.play(self, mv, att, tgt, True, cols):
+                self.anim_rise(att, cols, flash=True)
             self.say("%s can't power up any further!" % user.name if res["no_effect"]
                      else "%s is powering up! Its next attack will hit harder." % user.name)
         elif mv.kind == "hinder":
             sound.fx("cloud")
-            self.anim_cloud(att, tgt, mv.tint or cols)
+            if not movefx.play(self, mv, att, tgt, True, mv.tint or cols):
+                self.anim_cloud(att, tgt, mv.tint or cols)
             self.say("%s's accuracy can't fall any lower!" % target.name if res["no_effect"]
                      else "%s gets in %s's eyes! Its accuracy fell!" % (mv.what or "It", target.name))
 
@@ -728,7 +833,7 @@ class Battle:
         foe_owner      the other trainer's name (None for a wild creature)
         party          everyone travelling with you (decides who a wild creature could join)
         stop_on_faint  hand back as soon as one of yours faints, so someone else can be chosen
-        can_call       offer "COMPANION": hand the fight to another trainer
+        can_call       TEAM can hand the fight to another trainer (whose team, then which creature)
         foe_first      the creature you send in takes a blow before it can act
                        (it came in for someone else mid-fight: the swap used your turn)
         pick_fresh     when the foe is newly out and one of yours is still standing there,
@@ -762,8 +867,12 @@ class Battle:
                 if not p.alive:
                     self.stats["fainted"] += 1
                     self.faint(self.player)
-                    self.say("%s can't battle any more!" % p.name)
+                    self.say("%s passed out!" % p.name)
                     return "fainted" if R.living(team) else "lose"
+        elif lead is not None and lead in team and lead.alive:
+            if lead is not self.player.mon:                  # the creature already chosen goes in
+                self.recall_player("%s, come back!" % self.player.mon.name)
+                self.enter(lead, go % lead.name)
         elif pick_fresh and new_foe and len(R.living(team)) > 1:
             first = self.choose_teammate(forced=True, stay=True)
             if first is not self.player.mon:
@@ -792,6 +901,7 @@ class Battle:
             elif action[0] == "item":
                 key = action[1]
                 self.bag[key] -= 1
+                self.say("You use a %s on %s." % (R.ITEMS[key]["name"].lower(), p.name), hold=6)
                 msg = R.use_item(key, p)
                 self.anim_rise(self.player, sparks(p.element) if key == "charm" else HEAL_SPARKS, flash=key == "charm")
                 self.land(self.player)
@@ -819,9 +929,11 @@ class Battle:
                     self.act(R.use_move(user, target, mv, self.rng, self.weather))
                     self.stats["min_ratio"] = min(self.stats["min_ratio"], p.ratio)
             p.guard = e.guard = False
+            if self.tip and controller is None:
+                self.tips_now(p, e)
             if not e.alive:
                 self.faint(self.enemy)
-                self.say("%s can't battle any more!" % e.name)
+                self.say("%s passed out!" % e.name)
                 if xp:
                     self.give_xp(e)
                 left = R.living(foes)
@@ -832,7 +944,7 @@ class Battle:
             if not p.alive:
                 self.stats["fainted"] += 1
                 self.faint(self.player)
-                self.say("%s can't battle any more!" % p.name)
+                self.say("%s passed out!" % p.name)
                 if not R.living(team):
                     return "lose"
                 if stop_on_faint:

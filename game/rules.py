@@ -113,7 +113,9 @@ def stat_scale(level):
 
 
 def xp_to_next(level):
-    return 10 + 5 * (level - TUNING["start_level"])
+    """Experience to the next level (never less than at the starting level: a young wild creature
+    doesn't shoot up a level for every scrap of experience)."""
+    return 10 + 5 * max(0, level - TUNING["start_level"])
 
 
 def xp_for(enemy, trainer=False):
@@ -147,8 +149,8 @@ class Mon:
         hp, atk, df, spd = self.base
         scale = stat_scale(self.level)
         self.max_hp = int(round(hp * scale))
-        self.atk = atk * scale
-        self.df, self.spd = df, spd
+        self.atk = atk * scale              # health, attack and defence grow with every level;
+        self.df, self.spd = df * scale, spd # speed is the species' own
 
     # ----- state ----------------------------------------------------------
     def clear_status(self):
