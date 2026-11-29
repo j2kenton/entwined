@@ -1,0 +1,72 @@
+# Does the game run on a Mac, and does its sound play there? Run by hand from the Actions tab.
+# (GitHub's Macs have no speakers, so this shows that every sound is accepted and played through to
+# the end by the Mac's own player, not that it was heard.)
+name: Mac check
+
+on:
+  workflow_dispatch:
+
+jobs:
+  mac:
+    runs-on: macos-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Sound
+        run: |
+          python - <<'EOF'
+          import glob, os, shutil, subprocess, sys, time, wave
+          sys.path.insert(0, ".")
+          from game.engine import sound
+
+          print("system:", sys.platform, "python", sys.version.split()[0])
+          print("afplay:", shutil.which("afplay"))
+          print("a way to play sound:", sound.can_play())
+          t = time.time()
+          sound.prepare()
+          print("sound files made in %.1fs, in %s" % (time.time() - t, sound.folder()))
+          print("the game's own start():", sound.start(), "player:", sound._S.player)
+
+          problems = []
+          for path in sorted(glob.glob(os.path.join(sound.folder(), "*.wav"))):
+              name = os.path.basename(path)[:-4]
+              with wave.open(path) as w:
+                  secs = w.getnframes() / w.getframerate()
+              play = min(secs, 2.0)                       # (the long themes: just their first two seconds)
+              args = ["afplay"] + (["-t", "2"] if secs > 2 else []) + [path]
+              t = time.time()
+              r = subprocess.run(args, capture_output=True, text=True, timeout=60)
+              took = time.time() - t
+              ok = r.returncode == 0 and took >= play * 0.8   # it took as long as the sound: it really played
+              print("%-4s %-12s %5.2fs of sound, played in %5.2fs  %s" % ("ok" if ok else "FAIL", name, play, took,
+                                                                        (r.stderr or "").strip()))
+              if not ok:
+                  problems.append(name)
+
+          if sound._S.on:                                  # and through the game itself: music, an effect, quieter
+              sound.music("road")
+              sound.fx("select")
+              time.sleep(4)
+              looping = bool(sound._S.loop and sound._S.loop.is_alive())
+              print("music still looping after 4s:", looping)
+              print("volume now:", sound.cycle(), "(quieter copies made:",
+                    len(glob.glob(os.path.join(sound.folder(), "*-*.wav"))), ")")
+              time.sleep(2)
+              looping = looping and bool(sound._S.loop and sound._S.loop.is_alive())
+              sound.close()
+              if not looping:
+                  problems.append("music loop")
+          else:
+              problems.append("start()")
+          print("problems:", problems or "none")
+          sys.exit(1 if problems else 0)
+          EOF
+
+      - name: The game plays through
+        run: |
+          python -c "import sys; sys.path.insert(0, 'tools'); import playtest; from game import rules as R; [print(h, s, playtest.run_trial(h, s, 1)[0].st.losses) for h in R.ORDER for s in (1, 2)]"
+          python tools/climb.py
