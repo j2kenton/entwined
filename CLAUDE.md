@@ -8,7 +8,7 @@ is, and [ENTWINED_DESIGN.md](ENTWINED_DESIGN.md) for the design.
 **Entwined** is a classic-style creature-battling adventure that plays in the terminal with
 pixel art: Python 3 (written against 3.14; runs on 3.10 or newer, checked on GitHub), **standard
 library only**, developed on Windows. Repository: `j2kenton/entwined` on GitHub (public, MIT),
-branch `master`; the latest release is 0.9. Run it with `python -m game` (or `play`), from the
+branch `master`; releases since 0.9 (`gh release list`). Run it with `python -m game` (or `play`), from the
 repository's root.
 
 ## How the owner wants work done
