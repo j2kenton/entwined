@@ -32,9 +32,11 @@ def check(path):
         taste = """
 from pathlib import Path
 import sys
+root = Path.cwd().resolve()
+sys.path.insert(0, str(root))
 import game
-if Path(game.__file__).resolve().parent != Path.cwd() / 'game':
-    raise RuntimeError('The robot must play the extracted game')
+if not Path(game.__file__).parent.samefile(root / 'game'):
+    raise RuntimeError(f'The robot loaded {game.__file__}, expected the game in {root}')
 sys.path.insert(0, sys.argv[1])
 import playtest
 from game import rules as R
