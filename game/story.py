@@ -25,7 +25,7 @@ from . import timeline
 from .art import backdrops, creatures, trainers
 from .battle import Battle, el_colour, sparks
 from .engine import sound
-from .engine.canvas import Canvas, darker, draw_text, mix, text_width
+from .engine.canvas import Canvas, darker, draw_mini, draw_text, mini_width, mix, text_width
 from .engine.ui import DIM, GOLD, GREY, INNER, WHITE, wrap
 
 STORY = R.load("story")
@@ -35,10 +35,10 @@ COUNT = ["none", "one", "two", "three", "four", "five"]
 class Stage:
     """A story picture: a backdrop with up to three figures standing on it."""
 
-    def __init__(self, ui, backdrop, title=None):
+    def __init__(self, ui, backdrop, branded=False):
         self.ui = ui
         self.kind = backdrop
-        self.title = title
+        self.branded = branded
         self.cv = None
         self.show()
 
@@ -55,10 +55,13 @@ class Stage:
             else:
                 spr = creatures.frames(what, "normal", None, s, 30)[0]
                 (spr.flipped() if not flip else spr).blit(cv, int(x * s), int(57 * s))
-        if self.title:
-            text, size, y, col = self.title
-            x = (100 - text_width(text) * size) // 2
-            draw_text(cv, x, y, text, col, shadow=(20, 10, 30), size=size)
+        if self.branded:
+            title, subtitle = "ENTWINED", "MASTERS OF THE RIFT"
+            shadow = (20, 10, 30)
+            draw_text(cv, (cv.lw - text_width(title) * 2) // 2, 18, title,
+                      (255, 214, 120), shadow=shadow, size=2)
+            draw_mini(cv, (cv.lw - mini_width(subtitle)) // 2, 35, subtitle,
+                      (255, 230, 180), shadow=shadow)
         self.cv = cv
 
     def draw(self):
@@ -332,7 +335,7 @@ class Game:
     # Title, intro, choosing a hero
     # =====================================================================
     def title_menu(self):
-        st = Stage(self.ui, "title", title=("ENTWINED", 2, 20, (255, 214, 120)))
+        st = Stage(self.ui, "title", branded=True)
         sound.music("title")
         m = STORY["menu"]
         journeys = S.journeys(self.save_dir)
@@ -2005,8 +2008,8 @@ class Game:
         ui.pause(lambda: self.last_scene, 60, [])
         ui.take()
 
-    def closing(self, title, lines, last):
-        st = Stage(self.ui, "title", title=(title, 2, 20, (255, 214, 120)))
+    def closing(self, lines, last):
+        st = Stage(self.ui, "title", branded=True)
         rows = [[(WHITE, "  " + line)] for line in lines][:4]
         rows += [[]] * (4 - len(rows)) + [[(GOLD, "  " + last)]]
         self.ui.take()
@@ -2055,7 +2058,7 @@ class Game:
             self.citadel()
             self.outro()
             end = STORY["trial_end"]
-            self.closing(end["title"], wrap(end["line"], INNER - 4)[:3], end["again"])
+            self.closing(wrap(end["line"], INNER - 4)[:3], end["again"])
         finally:
             self.trial = False
 

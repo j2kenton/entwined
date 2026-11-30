@@ -1,4 +1,4 @@
-# Entwined — Game Design Doc (draft)
+# Entwined: Masters of the Rift — Game Design Doc (draft)
 
 > **Status:** the full journey is built in `game/`, and released as 0.9 on GitHub. Section 10.4 is how it plays now, 10.5 is the story as it now stands and 10.6 the latest changes; earlier sections are the history, and where they disagree with these three, these three win. This doc is still a working draft.
 > Names marked *(placeholder)* are stand-ins until we pick real ones.
@@ -543,7 +543,7 @@ Decided together after the first full journey. These replace the matching rules 
 
 ## 11. Open questions (none are blockers)
 
-1. **The game's name is *Entwined*** (decided). Before a 1.0 release, check the name: a 2014 PlayStation game called *Entwined* exists, so a subtitle may be needed. (0.9 is out on GitHub already.) (The old working title, "Riftbound", is used by Riot Games.)
+1. *(Settled: the game is called **Entwined: Masters of the Rift**. The subtitle distinguishes it from the 2014 PlayStation game.)*
 2. *(Settled: how the villains got a sixth of another nature to follow them: see 5.)*
 3. The Root hero's best answer to their hybrid keeps a slight edge, and Flame is a touch weaker overall. Keep, or tune? (see 2.3)
 4. Rename the **Obsidian Citadel**? Obsidian is an overused "special material".
@@ -602,7 +602,7 @@ More variations (round 3):
 | **Bound by Nature: Rivals** | Classic title-and-subtitle style |
 
 ### Decided so far
-- **Game name: *Entwined*.**
+- **Game name: *Entwined: Masters of the Rift*.**
 - Keep the name **"Masters"** for now.
 - Use **your variant of the element wheel**, with realism exceptions (2.3).
 - **Element names:** Wave, Flame, Root, Breeze, Soil, Lightning (2.4).

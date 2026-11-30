@@ -1,4 +1,6 @@
-"""Entwined: play it with
+"""Entwined: Masters of the Rift
+
+Play it with
 
     python -m game              (from the repo root; or use play.bat / play.sh)
 

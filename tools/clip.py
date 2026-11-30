@@ -303,7 +303,7 @@ def walk(ui, sc, path):
 def title(ui):
     """The Citadel under the Rift, and the name."""
     from game.story import Stage
-    st = Stage(ui, "title", title=("ENTWINED", 2, 20, (255, 214, 120)))
+    st = Stage(ui, "title", branded=True)
     ui.pause(st.draw, 50, [])
 
 

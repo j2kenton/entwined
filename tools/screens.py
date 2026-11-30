@@ -43,7 +43,7 @@ def side(b, which, mon, ratio=1.0):
 
 
 # 1. the title
-Stage(ui, "title", title=("ENTWINED", 2, 20, (255, 214, 120))).draw().save_png(OUT + "title.png", scale=3)
+Stage(ui, "title", branded=True).draw().save_png(OUT + "title.png", scale=3)
 
 # 2. walking a land
 land = W.Land("breeze", 313)

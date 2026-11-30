@@ -1,11 +1,11 @@
-# Working on Entwined
+# Working on Entwined: Masters of the Rift
 
 This file is for whoever works on the code next, person or AI (Claude Code reads it automatically;
 other tools can be pointed at it). It says how the owner wants work done, how the code fits
 together, how to test it, and where things stand. Read [README.md](README.md) for what the game
 is, and [ENTWINED_DESIGN.md](ENTWINED_DESIGN.md) for the design.
 
-**Entwined** is a classic-style creature-battling adventure that plays in the terminal with
+**Entwined: Masters of the Rift** is a classic-style creature-battling adventure that plays in the terminal with
 pixel art: Python 3 (written against 3.14; runs on 3.10 or newer, checked on GitHub), **standard
 library only**, developed on Windows. Repository: `j2kenton/entwined` on GitHub (public, MIT),
 branch `master`; releases since 0.9 (`gh release list`). Run it with `python -m game` (or `play`), from the
@@ -77,7 +77,7 @@ give each its own `TMP`/`TEMP`.
 **On GitHub** (`gh` is installed and signed in): `checks.yml` runs on every push (see the
 results with `gh run list`); `mac-check.yml` is run by hand (`gh workflow run mac-check.yml`) and
 plays every sound with `afplay` on a Mac. **A release:** `gh release create vX.Y.Z --title
-"Entwined X.Y" --notes-file NOTES.md`; `release.yml` then adds `entwined-vX.Y.Z.zip` (just
+"Entwined: Masters of the Rift X.Y" --notes-file NOTES.md`; `release.yml` then adds `entwined-vX.Y.Z.zip` (just
 `game/`, the launchers, the README and the licence). Release notes are for players, and spoiler-free.
 
 **Looking at a move's effect:** `move_gif` in `tools/screens.py` shows how: a battle is built
@@ -211,7 +211,7 @@ nature's creatures to befriend); lure prices; how long a journey takes; a few na
    with players' feedback in hand.
 3. The first minute: without Sixel, the game needs a 100 x 37 window, taller than a default
    terminal (design doc 11.10): a clearer message, or a compact layout.
-4. Before a 1.0: check the name (11.1), and decide on "Obsidian Citadel" and the flagged names.
+4. Before a 1.0: decide on "Obsidian Citadel" and the flagged names.
 
 **Rough edges known:** the Dynamo (dark floor) is still the slowest floor to draw (about 7 to 8 ms a
 frame in HD, against 1 to 4 for the rest; the Furnace's flames and the darkness are drawn from

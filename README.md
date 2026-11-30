@@ -1,4 +1,4 @@
-# Entwined
+# Entwined: Masters of the Rift
 
 ![Python 3](https://img.shields.io/badge/python-3-3776ab) ![No dependencies](https://img.shields.io/badge/dependencies-none-brightgreen) ![Plays offline](https://img.shields.io/badge/plays-offline-brightgreen) ![MIT licence](https://img.shields.io/badge/licence-MIT-blue) ![Windows, Mac, Linux](https://img.shields.io/badge/runs%20on-Windows%20%7C%20Mac%20%7C%20Linux-lightgrey) ![Plays in your terminal](https://img.shields.io/badge/plays%20in-your%20terminal-8a5cf6)
 
@@ -43,8 +43,6 @@ cd entwined
 Further down, `play` means whichever of these you use: for example, `play --quiet` is `.\play --quiet` in PowerShell, or `./play.sh --quiet` on a Mac.
 
 **For the pictures above, use a terminal that can draw real pixels:** Windows Terminal 1.22 or newer, iTerm2 or WezTerm on a Mac, WezTerm, foot or Konsole on Linux. Any other terminal plays the whole game too, in a coarser retro look. [See the difference.](#pictures-hd-or-retro)
-
-> **An early version.** The whole journey is here, start to finish, and it remembers your progress. The art and writing are still being polished.
 
 ## The story so far
 

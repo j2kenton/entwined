@@ -1,4 +1,4 @@
-# On every push: the quick taste for every hero on Windows, Mac and Linux; every Citadel floor
+# On every push: the release ZIP's quick taste on Windows, Mac and Linux; every Citadel floor
 # solvable; the robot climbs the Citadel to THE END for every hero.
 name: Checks
 
@@ -8,8 +8,22 @@ on:
   workflow_dispatch:
 
 jobs:
+  package:
+    name: Build release ZIP
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Package the game as players download it
+        run: git archive --format=zip --prefix=entwined/ -o entwined.zip HEAD game play.bat play.sh README.md LICENSE
+      - uses: actions/upload-artifact@v7
+        with:
+          name: entwined-zip
+          path: entwined.zip
+          if-no-files-found: error
+
   taste:
-    name: Quick taste (${{ matrix.os }}, Python ${{ matrix.python }})
+    name: Release ZIP (${{ matrix.os }}, Python ${{ matrix.python }})
+    needs: package
     strategy:
       fail-fast: false
       matrix:
@@ -25,8 +39,11 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: ${{ matrix.python }}
-      - name: Every hero, at both picture scales
-        run: python -c "import sys; sys.path.insert(0, 'tools'); import playtest; from game import rules as R; [print(h, s, 'losses:', playtest.run_trial(h, s, 1)[0].st.losses) for h in R.ORDER for s in (1, 2)]"
+      - uses: actions/download-artifact@v7
+        with:
+          name: entwined-zip
+      - name: Check the launcher and every hero at both picture scales
+        run: python tools/check_zip.py entwined.zip
 
   citadel:
     name: Citadel floors and the climb
