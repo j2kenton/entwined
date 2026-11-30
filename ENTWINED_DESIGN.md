@@ -1,6 +1,6 @@
 # Entwined — Game Design Doc (draft)
 
-> **Status:** the full journey is built in `game/`. Section 10.4 is how it plays now and 10.5 is the story as it now stands; earlier sections are the history, and where they disagree with those two, those two win. This doc is still a working draft.
+> **Status:** the full journey is built in `game/`, and released as 0.9 on GitHub. Section 10.4 is how it plays now, 10.5 is the story as it now stands and 10.6 the latest changes; earlier sections are the history, and where they disagree with these three, these three win. This doc is still a working draft.
 > Names marked *(placeholder)* are stand-ins until we pick real ones.
 > **Platform:** a game that plays in the terminal, with truecolor pixel-art graphics.
 > **Prototypes** (`prototype/`): concept art, a battle clip and a playable battle. They're for getting a feel only and aren't kept in sync with this doc.
@@ -173,7 +173,7 @@ Every hero has a personal **gift**: a down-to-earth talent, not magic and not ga
 | Bram (Soil) | **Campbuilder** | Makes camp on the road (once per land): a rest and save point anywhere outside the Citadel |
 | Juno (Lightning) | **Storm-reader** | Reads the day's weather, which gives a small boost to one nature in battle (it turns at every rest) |
 
-When a Master joins, they also **pool what they have**: a gift that suits them (Kael a Charm and two Rift shards, Willow three Remedies, Bram an Elixir, Juno two Tonics; Marisol and Soren money only), money (30 coins for the first Master, 10 more for each after, less the gift's shop worth, never below 10), and three Sweet lures for their land's creatures. Each companion's pack adds two bundles to what the party can carry.
+When a Master joins, they also **pool what they have**: a gift that suits them (Kael a Charm and two Rift shards, Willow three Remedies, Bram an Elixir, Juno two Tonics; Marisol and Soren money only), money (30 coins for the first Master, 10 more for each after, less the gift's shop worth, never below 10), and five Sweet lures for their land's creatures. Each companion's pack adds two bundles to what the party can carry.
 
 ### 4.5 Items and the satchel *(built)*
 - You carry a **satchel** of **bundles**, up to 3 of the same item to a bundle: 8 bundles alone, and each companion's pack adds 2 (18 with all five). Deciding what to carry is part of the strategy; when something won't fit, you choose what to leave.
@@ -182,10 +182,10 @@ When a Master joins, they also **pool what they have**: a gift that suits them (
   - **Tonic:** restores every use of a creature's moves.
   - **Charm:** in battle, the creature's next attack hits half again as hard.
   - **Elixir:** restores every use of one master's healing touch.
-  - **Lures:** three grades for each nature's wild creatures; the tastier, the likelier a worn-down creature joins.
+  - **Lures:** three grades for each nature's wild creatures; the tastier, the likelier a worn-down creature joins. You set out with three Plain lures for your own kind.
   - **Herbs and Rift shards**, found on the road: Willow brews herbs into remedies, Kael forges two shards into a charm.
 - **Using an item in battle takes your turn,** as in the classics. Outside a fight, a creature's page offers "Use an item on it" first.
-- **Getting items:** the market in each land's town (for coins), what Masters pool when they join, things found on the road, and Willow's and Kael's talents. Wild fights pay no coins; selling finds does.
+- **Getting items:** the market in each land's town (for coins), what Masters pool when they join (five Sweet lures each, among other things), things found on the road, and Willow's and Kael's talents. Wild fights pay no coins; coins lie about on the road (four spots a land), and selling finds pays too.
 - **When it's too hard,** you go back and train, restock, or change tactics. That's the classic loop.
 
 ---
@@ -309,7 +309,7 @@ How:
 
 - **HD**: real pixels, drawn with Sixel graphics, in terminals that support it (Windows Terminal 1.22+, iTerm2, WezTerm, foot, Konsole). **Retro**: coloured half-block characters everywhere else, at a quarter of the detail. The picture is 100 x 60 logical pixels above a 5-line text box; HD draws each logical pixel as 2 x 2 and the terminal enlarges that by whole steps.
 - **The lands, the Citadel's floors and the roof** are top-down tile maps (16 pixels to a tile in HD), like the classic handheld games. Only one character is drawn on a Citadel floor; companions follow you in the lands; the roof scenes show everyone.
-- **Battles:** turn-based, pixel-art creatures, a health bar and numbers under each, move menus, and an effect drawn for every move.
+- **Battles:** turn-based, pixel-art creatures, a health bar and numbers under each, move menus, and an effect drawn for every move. An attack plays in three beats, so it's always plain who hits whom: the attacker winds up, something crosses the field, and the blow lands on the target (it blinks and is knocked back). Effects are outlined shapes, like the creatures, and stand at a depth on the field, behind or in front of each creature.
 - **Music and sound effects** are made by the game itself, and played with what the system has (Windows' own sound, `afplay` on a Mac, `paplay`, `pw-play` or `aplay` on Linux).
 - Keyboard only.
 
@@ -449,7 +449,7 @@ Decided together after the first full journey. These replace the matching rules 
 **Befriending**
 - A wild creature will only join **a master of its own nature** who is in your party and has room (five each). Before a land's Master joins you, its creatures can only be fought for experience; afterwards that Master can take them in.
 - Weaken it, then **offer a lure**. The nearer it is to fainting and the tastier the lure, the likelier it accepts, with luck involved. It's healed when it joins. A refused lure is gone.
-- **Lures** come in one kind per nature and three grades (Plain, Sweet, Rich), each costing more. A land's market sells the lures for that land's creatures.
+- **Lures** come in one kind per nature and three grades (Plain, Sweet, Rich), each costing more. A land's market sells the lures for that land's creatures. You set out with three Plain lures for your own kind.
 
 **Fighting and growing**
 - **Anyone in your party can take a fight.** Meeting a wild creature or a Master, you choose whose team goes in.
@@ -468,7 +468,7 @@ Decided together after the first full journey. These replace the matching rules 
 - Each nature lays its land out its own way (one builder, different bones): Tidewell's sea channels and bridges, Ember Peaks' switchbacks and lava rivers, Thornwood's narrow winding paths and looping side trail, Skyreach's chasms of sky and rope bridges to ledges, Stonehollow's wide canyon floor and side canyons, Stormcrag's open plateau of rock spires. The road always runs west to east, the town comes before the Master, and every clearing can be walked to.
 - Wild creatures are only ever of their land's own nature.
 - Crossing a land's border needs no confirming (the way back is always open); only the Citadel's gate warns, since there's no way back out.
-- A beaten Master hands over three Sweet lures for their land's creatures; if the satchel is full you can throw something out to make room.
+- A beaten Master hands over five Sweet lures for their land's creatures; if the satchel is full you can throw something out to make room.
 
 **Saves**
 - Made on arriving somewhere new, resting (the inn, or Bram's camp), a Master joining, and reaching each Citadel floor. Every save is kept, in the order it was made.
@@ -491,9 +491,9 @@ Decided together after the first full journey. These replace the matching rules 
 - Master levels 7, 9, 10, 12, 13 (lowered from 7, 9, 11, 13, 14 when levels started to count, which keeps the journey's win rates where they were). The first three Masters fall to almost anyone; the last two (four and five creatures of natures that have the edge on you) are rarely beaten with your own team but reliably beaten by the companion whose nature suits.
 - Citadel levels: floors 16, the one more 17, your nemesis 17, the hybrid 18. Now training shows: a party at level 16 with four creatures each clears it in one climb almost every time, at level 15 about 83%, at level 14 about 20%; with three each, about 27% at level 16 and 84% at level 17. (Before levels counted, it was cleared every time at any of these.)
 - The quick taste's Master: level 14 against your 12 (it was 18 when levels mattered less).
-- **Pooling:** a Master who joins pools what they have: Kael a Charm and two Rift shards, Willow three Remedies, Bram an Elixir, Juno two Tonics; Marisol and Soren (whose talents are nothing you can carry) money only. The gift's shop worth comes out of the money they'd have given (30, 40, 50, 60 or 70 coins by when they join), never below 10. Their three Sweet lures stay. Each companion's pack adds two bundles to what you can carry: 8 alone, 18 with all five.
+- **Pooling:** a Master who joins pools what they have: Kael a Charm and two Rift shards, Willow three Remedies, Bram an Elixir, Juno two Tonics; Marisol and Soren (whose talents are nothing you can carry) money only. The gift's shop worth comes out of the money they'd have given (30, 40, 50, 60 or 70 coins by when they join), never below 10. Their five Sweet lures stay. Each companion's pack adds two bundles to what you can carry: 8 alone, 18 with all five.
 - In the lands, a wild creature that bumps into one of your companions attacks, as it would you.
-- Lure prices 6, 12, 20 coins. You start with 20 coins; Masters pay 30 to 70; a cache holds 15.
+- Lure prices 6, 12, 20 coins. You start with 20 coins, two Remedies and three Plain lures for your own kind; Masters pay 30 to 70; each land has four spots of coins to find (5 to 10 each, plus a coin for each land so far) and a cache that holds 15.
 - Healing: two touches each between rests, each bringing a creature back from passing out at half health.
 
 ### 10.5 The story and the titles, as they now stand
@@ -524,19 +524,26 @@ Decided together after the first full journey. These replace the matching rules 
 
 **Eyes.** Every creature has the same kind of eye: dark, with a small highlight. No solid-coloured eyes, glowing eyes or coloured rims: they read as mistakes. A creature that needs a dark head gets a paler face so the eye still shows.
 
-**Sound.** Five looping themes (title, road, battle, Citadel, wedding) and about two dozen effects, all written as notes in `game/engine/sound.py` and turned into sound files on first run. Windows plays them with what it has built in, music and effects together; a Mac with `afplay`, and Linux with `paplay`, `pw-play` or `aplay` (whichever is there and can be heard), music looping in the background and effects over it. With nothing to play on, the game is silent. The Citadel keeps its own theme through its fights; after the last fight there is silence until the wedding. None of it has been heard by its author, only checked to play.
+**Sound.** Five looping themes (title, road, battle, Citadel, wedding) and about two dozen effects, all written as notes in `game/engine/sound.py` and turned into sound files on first run. Windows plays them with what it has built in, music and effects together; a Mac with `afplay`, and Linux with `paplay`, `pw-play` or `aplay` (whichever is there and can be heard), music looping in the background and effects over it. With nothing to play on, the game is silent. The Citadel keeps its own theme through its fights; after the last fight there is silence until the wedding. Heard on Windows and on Ubuntu; on a Mac, every sound has been checked to play through with `afplay` (on GitHub's Macs, which have no speakers), but not yet heard.
 
 **The walking map** is drawn at sixteen pixels to a tile in HD, the size classic handheld games used, from small hand-made pixel grids (`game/art/tiles.py`): a person who is plainly a person from all four sides, a house for the inn with its name over the door, a striped market stall, a signpost, a chest, plants, and for each land its own trees or rocks, ground and long growth. The first version was drawn at half that detail and nothing on it could be recognised.
 
 **Dark versions** are not the same drawing in darker colours. Each keeps its black eyes but glares from under heavy lids, loses its blush and its smile, and has changes of its own: barbs for bobbles, thorns for leaves, horns for a curl, spikes on a shell, a splintered crown, a blighted leaf, and so on. Everything added is in the creature's own colours, dulled. Nothing white or bright pink sits on top: that read as stuck on.
 
-**Not in yet:** levelling-up animations or evolutions, more than three kinds of creature per nature, field powers outside the Citadel, walking inside the Citadel, sound.
+**Not in yet:** levelling-up animations or evolutions, more than three kinds of creature per nature, field powers outside the Citadel.
+
+### 10.6 After the full journey: polish and the first release (November 2026)
+
+- **Every move's effect redrawn** in the style described in section 9: three beats (wind-up, crossing, the blow on the target only), outlined shapes, layered by depth. Waves rise between the two creatures and crash onto the target; Magma Burst is a broad spray of molten globs; Flame Dash's flames are behind the charging creature; Thorn Guard and Kindle ring the creature all round. Moves a creature uses on itself stay on it; hindering moves (soot, mud, dazzle...) reach the target's face and land no blow.
+- **Lures and coins** (open question 12): you set out with three Plain lures for your own kind, each Master gives five Sweet lures instead of three, and each land has a fourth spot of coins. Wild fights still pay nothing. In the robot's full journeys (one per hero, before and after) parties befriended 153 creatures instead of 135, with the same number of losses; the number of turns moved too much from hero to hero to say whether journeys got shorter.
+- **Sound on Mac and Linux**, with the system's own player.
+- **Released as 0.9 on GitHub** (a zip of just the game, made by a GitHub workflow when a release is published), with checks on every push on Windows, Mac and Linux. 0.9 rather than 1.0 until the name is checked (open question 1).
 
 ---
 
 ## 11. Open questions (none are blockers)
 
-1. **The game's name is *Entwined*** (decided). Before any public release, check the name: a 2014 PlayStation game called *Entwined* exists, so a subtitle may be needed. (The old working title, "Riftbound", is used by Riot Games.)
+1. **The game's name is *Entwined*** (decided). Before a 1.0 release, check the name: a 2014 PlayStation game called *Entwined* exists, so a subtitle may be needed. (0.9 is out on GitHub already.) (The old working title, "Riftbound", is used by Riot Games.)
 2. *(Settled: how the villains got a sixth of another nature to follow them: see 5.)*
 3. The Root hero's best answer to their hybrid keeps a slight edge, and Flame is a touch weaker overall. Keep, or tune? (see 2.3)
 4. Rename the **Obsidian Citadel**? Obsidian is an overused "special material".
@@ -547,7 +554,7 @@ Decided together after the first full journey. These replace the matching rules 
 9. Even out the hardest Master match-ups, or keep them as fights that need an ally? (see 10.2)
 10. In text-block mode the game needs a 100 x 37 window, taller than a default terminal (120 x 30). Fine as a fallback, or worth a compact layout?
 11. **How hard should the Citadel be?** Its levels are fixed. Since levels started to count (7% a level), training shows: a party at level 16 with four creatures each clears it in one climb almost every time, at level 15 about 83%, at 14 about 20%. Balance is parked for now (the healing touch's revive and healing moves outside fights make it easier).
-12. **Coins.** Lures cost coins and wild fights don't pay any. Early on there's only enough for a few attempts. Should wild fights pay a little, lures be cheaper, or is scarcity right?
+12. **Coins.** Lures cost coins and wild fights don't pay any. *(Decided: you start with three Plain lures for your own kind, Masters give five Sweet lures instead of three, and each land has a fourth spot of coins to find. Wild fights still don't pay, and the gift's worth still comes out of a Master's money.)*
 13. **Training time.** With only fighters earning experience, a full party is a lot of creatures to train. The robot player needs five to ten times as many turns as before. Too long?
 14. *(Settled: creatures do earn experience inside the Citadel.)*
 15. A team can hold two of the same kind of creature. Keep that, or add more kinds first?

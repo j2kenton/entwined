@@ -50,7 +50,7 @@ class State:
         self.floor = 0            # Citadel floor reached (0-5)
         self.climbing = False     # inside the Citadel
         self.at_master = False    # on a floor you walk through: already at its Master
-        self.bag = {"remedy": 2}
+        self.bag = {"remedy": 2, "lure_%s_1" % hero: 3}      # (three Plain lures for your own kind)
         self.coins = 20
         self.lands = {}           # stage -> what's remembered about that land
         self.lead = 0             # who fought last (the menus start on them)

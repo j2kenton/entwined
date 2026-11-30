@@ -489,7 +489,7 @@ class Land:
                 and not (abs(x - tx) <= 6 and ty - 7 <= y <= ty + 7) and abs(x - lx) > 2]
         r.shuffle(free)
         self.pickups = {}
-        for i, kind in enumerate(["herb", "herb", "herb", "shard", "shard", "coins", "bundle", "coins", "herb", "coins"]):
+        for i, kind in enumerate(["herb", "herb", "herb", "shard", "shard", "coins", "bundle", "coins", "herb", "coins", "coins"]):
             if i < len(free):
                 self.pickups[free[i]] = kind
         self.pickups[self.chest] = "chest"

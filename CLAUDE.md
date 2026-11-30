@@ -6,9 +6,10 @@ together, how to test it, and where things stand. Read [README.md](README.md) fo
 is, and [ENTWINED_DESIGN.md](ENTWINED_DESIGN.md) for the design.
 
 **Entwined** is a classic-style creature-battling adventure that plays in the terminal with
-pixel art: Python 3 (written against 3.14), **standard library only**, developed on Windows.
-Repository: `j2kenton/entwined` on GitHub, branch `master`. Run it with `python -m game` (or
-`play`), from the repository's root.
+pixel art: Python 3 (written against 3.14; runs on 3.10 or newer, checked on GitHub), **standard
+library only**, developed on Windows. Repository: `j2kenton/entwined` on GitHub (public, MIT),
+branch `master`; the latest release is 0.9. Run it with `python -m game` (or `play`), from the
+repository's root.
 
 ## How the owner wants work done
 
@@ -70,6 +71,20 @@ through `RobotUI`, which answers menus by their `tag`; new menus need a tag, and
 may need handling there.
 
 Saves live in `~/.entwined/journey-<nature>.json`. The `--from`/`--floor` options never touch them.
+The robot saves into the system temp folder, so two robot runs of the same hero at once collide:
+give each its own `TMP`/`TEMP`.
+
+**On GitHub** (`gh` is installed and signed in): `checks.yml` runs on every push (see the
+results with `gh run list`); `mac-check.yml` is run by hand (`gh workflow run mac-check.yml`) and
+plays every sound with `afplay` on a Mac. **A release:** `gh release create vX.Y.Z --title
+"Entwined X.Y" --notes-file NOTES.md`; `release.yml` then adds `entwined-vX.Y.Z.zip` (just
+`game/`, the launchers, the README and the licence). Release notes are for players, and spoiler-free.
+
+**Looking at a move's effect:** `move_gif` in `tools/screens.py` shows how: a battle is built
+headless, one move is played with `b.act(R.use_move(...))`, and the frames become a GIF
+(`tools/gif.py animate()`). The user must know the move (`mon.pp[key] = 99` gives it one). Check
+it both ways round (yours using it, and used on you, by swapping the two), hitting and missing,
+and look at the frames before showing the owner.
 
 ## How the code fits together
 
@@ -105,6 +120,15 @@ climbs floors 0 to 4 (`floor(k)`: `walk_floor` on the map, then the Master at th
 the battle, the "one more" creature) and the roof (`top_floor`: the nemesis, then the hybrid),
 then `outro()` (the roof scenes, the stairs, the wedding) and `end()`.
 
+### The working environment
+
+- **Windows and PowerShell.** `python -c "..."` with quotes inside gets mangled by PowerShell: write
+  a small script file instead. Text files are CRLF in the working tree (git converts); when
+  rewriting a file from Python, keep its line endings (`newline=""`).
+- **Linux sound was tested on WSL Ubuntu** (`wsl -d Ubuntu`) and on the owner's shared cloud box
+  (`ssh ensemble-box`). That box is used for other work: stay out of its dev container and
+  `/workspace`, and ask before changing anything there.
+
 ### Things worth knowing
 
 - **Pictures.** A canvas is 100 x 60 logical pixels at scale `S` (2 in HD, 1 in retro); art in
@@ -138,11 +162,18 @@ then `outro()` (the roof scenes, the stairs, the wedding) and `end()`.
   `fight(...)` returns `"win"`, `"lose"`, `"ran"`, `"bonded"`, `"fainted"` or `"call"` (TEAM asked to
   bring in someone from the party; `story.face` then shows the "who goes in" pages).
 
-## Where things stand (29 November 2026)
+## Where things stand (30 November 2026)
 
-The whole game plays from the title to THE END for every hero. Recent work, newest first (see
-`git log` for detail):
+The whole game plays from the title to THE END for every hero, and 0.9 is released on GitHub.
+Recent work, newest first (see `git log` for detail):
 
+- Lures and coins (the owner's choice of options): you set out with three Plain lures for your
+  own kind (`State.__init__`), each Master gives five Sweet lures instead of three
+  (`lord_encounter`), and each land has a fourth spot of coins (`Land` pickups in `world.py`).
+  Wild fights still pay nothing, and a Master's gift still comes out of their money (both
+  declined). Robot journeys before and after: 153 creatures befriended instead of 135, losses the
+  same; turns too noisy from hero to hero to compare (the robot trains everyone to level 20).
+- Release 0.9, and the README points to its zip; Python 3.10 or newer.
 - Checks on GitHub: on every push, the quick taste for every hero on Windows, Mac and Linux,
   every floor, and the climb (`.github/workflows/checks.yml`); a Mac sound check run by hand
   (`mac-check.yml`); publishing a release adds a zip of the game to it (`release.yml`).
@@ -172,6 +203,15 @@ nature's creatures to befriend); lure prices; how long a journey takes; a few na
 (see the design doc, 11).
 
 **Open questions** are listed in the design doc, section 11.
+
+**Suggested next** (discussed with the owner; each is their call):
+1. Real people playing it: the robot proves it can be finished, not that it's fun or clear. A
+   friend may try it on a Mac (sound there hasn't been heard yet).
+2. Pacing: training time and how hard the Citadel is (design doc 11.11 and 11.13), best decided
+   with players' feedback in hand.
+3. The first minute: without Sixel, the game needs a 100 x 37 window, taller than a default
+   terminal (design doc 11.10): a clearer message, or a compact layout.
+4. Before a 1.0: check the name (11.1), and decide on "Obsidian Citadel" and the flagged names.
 
 **Rough edges known:** the Dynamo (dark floor) is still the slowest floor to draw (about 7 to 8 ms a
 frame in HD, against 1 to 4 for the rest; the Furnace's flames and the darkness are drawn from

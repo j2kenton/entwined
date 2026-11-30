@@ -25,7 +25,7 @@ A creature-battling adventure in the spirit of the classic handheld games, drawn
 
 ## Play it in 30 seconds
 
-You need **Python 3** ([download](https://www.python.org/downloads/)). There are no dependencies to install, and once it's downloaded it plays offline.
+You need **Python 3.10 or newer** ([download](https://www.python.org/downloads/)). There are no dependencies to install, and once it's downloaded it plays offline.
 
 Download the zip from the [latest release](https://github.com/j2kenton/entwined/releases/latest) and unzip it, then open a terminal in the `entwined` folder. Or, with git:
 
@@ -93,7 +93,7 @@ Every land is laid out in its own way: islands and bridges in Tidewell, lava riv
 
 - **Six natures**, each strong against the next: Wave → Flame → Root → Breeze → Soil → Lightning → Wave.
 - **Wild creatures** roam the long growth off the road, and each land has only its own kind. Any of them will fight you, which is how your creatures grow: only the ones that take part in a fight learn from it.
-- **Befriending.** A wild creature will only join a master of its own nature. Wear it down, then offer a lure. The weaker it is and the tastier the lure, the likelier it accepts. Each team holds up to five.
+- **Befriending.** A wild creature will only join a master of its own nature. Wear it down, then offer a lure. The weaker it is and the tastier the lure, the likelier it accepts. You set out with three lures for your own kind, and coins for more lie about on the road. Each team holds up to five.
 - **Towns.** Walk in through the inn's door to rest: the night passes, everyone is healed, and the journey is saved. The market sells remedies, tonics, charms and elixirs, and lures for the creatures of that land, in three grades. Your satchel only holds so much.
 - **Each land is kept by a Master of its nature,** and they don't wait at the gate. Beat them and they join you with their own creatures and a talent: one spots hidden paths, one brews herbs, one makes camp, and so on. They pool what they have: a gift that suits them, money, and a few lures for their land's creatures, and each companion's pack adds room to carry more. The first Master you meet has a single creature; the last has five. Once a Master is with you, the creatures of their nature will listen to them, so their team can grow too.
 - **Your companions walk behind you** through the lands, and a wild creature that bumps into one of them attacks.
@@ -198,6 +198,7 @@ For anyone curious, or wanting to change things:
 | `prototype/` | The first experiments: concept art, a battle clip and a one-battle demo |
 | `screens/` | The pictures and the clip on this page, drawn by the game's own code |
 | `tools/clip.py` | Records that clip again, by playing the real game with scripted key presses |
+| `.github/workflows/` | Checks GitHub runs on every push (the quick taste on Windows, Mac and Linux, every floor, the climb), a Mac sound check run by hand, and the zip added to each release |
 
 To jump to a later part without playing up to it (your saved journey is left alone):
 

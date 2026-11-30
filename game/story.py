@@ -1380,7 +1380,7 @@ class Game:
             left = R.TEAM_MAX - len(lord_team)         # the wild creatures here will follow them now
             b.say(STORY["joins_kind" if left else "joins_kind_full"].format(El=R.el_name(lord_el), left=COUNT[left]),
                   speaker=lord_sp, wait=True)
-            items = dict(items, **{"lure_%s_2" % lord_el: 3})     # and three Sweet lures, for their land's creatures
+            items = dict(items, **{"lure_%s_2" % lord_el: 5})     # and five Sweet lures, for their land's creatures
             what = pool.get("what", []) + [STORY["pool_lures"].format(El=R.el_name(lord_el)), "%d coins" % coins]
             b.say(STORY["pool_adds"].format(lord=lord["name"], what=", ".join(what[:-1]) + " and " + what[-1],
                                             n=st.slots), wait=True)
