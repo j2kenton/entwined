@@ -9,7 +9,7 @@ A creature-battling adventure in the spirit of the classic handheld games, drawn
 <p align="center">
   <img src="screens/battle.png" width="32%" alt="A wild Gustwing, worn down, facing your Emberkit among the spires">
   <img src="screens/land.png" width="32%" alt="Walking through long growth where wild creatures roam, two companions following behind">
-  <img src="screens/citadel.png" width="32%" alt="Inside the Citadel: Kael crosses the Furnace on a strip of burning floor a spray of water has just put out, a step from where a dark creature is looking">
+  <img src="screens/citadel.png" width="32%" alt="Inside the Citadel: Bram approaches a boulder blocking a narrow gap in the Quarry, with cracked stone underfoot and a dark creature watching">
 </p>
 
 - **Six heroes, six journeys.** Each hero is bonded to one nature, and their road runs from the land they're strongest against to the one that beats them, so the journey is different for every hero.

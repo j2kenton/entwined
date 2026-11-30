@@ -71,31 +71,19 @@ b.team, b.foes, b.wild, b.panels = st.team, [b.enemy.mon], True, True
 b.draw().save_png(OUT + "battle.png", scale=3)
 
 
-# 4. inside the Citadel: the Furnace, Kael halfway across a strip of burning floor a spray of water
-# has just put out, a step from where one of the Master's loose creatures is looking
+# 4. inside the Citadel: the Quarry, Bram approaching the boulder that blocks a narrow gap,
+# with cracked floor between him and it
 from game import floors as F
-L = F.Layout("flame")
-team = R.make_team("flame", 16, 5, "shadow")
-sc = F.Scene(ui, L, R.HEROES["flame"]["look"], R.HEROES["flame"]["nemesis"]["look"],
+L = F.Layout("soil")
+team = R.make_team("soil", 16, 5, "shadow")
+sc = F.Scene(ui, L, R.HEROES["soil"]["look"], R.HEROES["soil"]["nemesis"]["look"],
              [F.Loose(sp, m) for sp, m in zip(L.creature_spots, team[1:])], L.wisp_paths[:1], L.name.upper())
 sc.rows = lambda: []
 sc.banner = 0
-pos, pz = L.start, L.fresh()
-for a in L.solve_from(pos, pz, 0):
-    if a[0] == "go":
-        path, pz = L.step(pz, pos, a[1])
-        pos = path[-1]
-        continue
-    sc.pos = sc.from_pos = pos                  # the first power the floor needs: water, on the fire ahead
-    sc.pz, sc.facing = pz, a[2]
-    sc.use(a[1], a[2])
-    break
-dx, dy = F.DIRS[sc.facing]
-sc.pos = sc.from_pos = (pos[0] + dx, pos[1] + dy)
-for _ in range(6):
-    ui.tick += 1
-    sc.tick_world()
+sc.pos = sc.from_pos = (6, 19)
+sc.pz, sc.facing = L.fresh(), "up"
 sc.draw().save_png(OUT + "citadel.png", scale=3)
+ui.tick += 6                                      # keep the later animated screenshots on their established frames
 
 
 # 5. two moves in motion, as looping GIFs (an effect is made to be seen moving: frozen, it's only

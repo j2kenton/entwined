@@ -492,6 +492,12 @@ def paint_land(land, S, navigator, gate_open, th, MW, MH):
             for du, dv in ((6, 7), (7, 8), (8, 8), (9, 9)):
                 p.px(X + du, Y + dv, glow)
 
+    def ripple(X, Y, x, y, w, col):
+        """A small blue wave crest, shaped so it cannot read as a white cloud."""
+        p.px(X + x, Y + y + 1, col)
+        p.rect(X + x + 1, Y + y, X + x + w - 2, Y + y, col)
+        p.px(X + x + w - 1, Y + y + 1, col)
+
     def lay_deep(x, y):
         X, Y = x * U, y * U
         deep = th["deep"]
@@ -499,12 +505,13 @@ def paint_land(land, S, navigator, gate_open, th, MW, MH):
         if el in ("wave", "breeze"):
             hi = lighter(deep, 0.45)
             if _h(x, y, 2) == 0:
-                p.rect(X + 2, Y + 4, X + 6, Y + 4, hi)
-                p.rect(X + 9, Y + 11, X + 13, Y + 11, hi)
-            if el == "breeze" and _h(x, y, 5) == 0:         # a cloud below the cliffs
-                p.rect(X + 3, Y + 8, X + 12, Y + 11, (255, 255, 255))
-                p.rect(X + 5, Y + 6, X + 10, Y + 7, (255, 255, 255))
-                p.rect(X + 3, Y + 12, X + 12, Y + 12, (220, 230, 246))
+                if el == "wave":
+                    hi = mix(deep, (210, 235, 250), 0.28)
+                    ripple(X, Y, 2, 4, 5, hi)
+                    ripple(X, Y, 9, 10, 5, hi)
+                else:
+                    p.rect(X + 2, Y + 4, X + 6, Y + 4, hi)
+                    p.rect(X + 9, Y + 11, X + 13, Y + 11, hi)
         elif el == "flame":
             if _h(x, y, 3) == 0:
                 for i in range(6):
@@ -519,19 +526,20 @@ def paint_land(land, S, navigator, gate_open, th, MW, MH):
         if el == "breeze":
             sky = th["deep"]
             p.rect(X, Y, X + 15, Y + 15, sky)
-            if _h(x, y, 3) == 0:                            # a cloud drifting below
-                p.rect(X + 3, Y + 8, X + 12, Y + 11, (255, 255, 255))
-                p.rect(X + 5, Y + 6, X + 10, Y + 7, (255, 255, 255))
-                p.rect(X + 3, Y + 12, X + 12, Y + 12, (220, 230, 246))
             if land.tile(x, y - 1) not in "~b":             # the cliff edge above the drop
                 p.rect(X, Y, X + 15, Y + 2, darker(th["ground"], 0.7))
             return
         water = th["water"]
         p.rect(X, Y, X + 15, Y + 15, water)
-        hi = lighter(water, 0.5)
         o = _h(x, y, 5)
-        p.rect(X + 2 + o, Y + 4, X + 5 + o, Y + 4, hi)
-        p.rect(X + 8 - o, Y + 11, X + 12 - o, Y + 11, hi)
+        if el == "wave":
+            hi = mix(water, (210, 235, 250), 0.28)
+            ripple(X, Y, 2 + o, 4, 4, hi)
+            ripple(X, Y, 8 - o, 10, 5, hi)
+        else:
+            hi = lighter(water, 0.5)
+            p.rect(X + 2 + o, Y + 4, X + 5 + o, Y + 4, hi)
+            p.rect(X + 8 - o, Y + 11, X + 12 - o, Y + 11, hi)
         if el == "flame" and _h(x, y, 2) == 0:              # lava: a hot bright fleck
             p.rect(X + 6, Y + 7, X + 7, Y + 8, (255, 230, 150))
         if land.tile(x, y - 1) not in "~b":                 # a bank along the top

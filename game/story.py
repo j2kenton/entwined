@@ -605,6 +605,8 @@ class Game:
                         ui.say(world.draw, "A wild %s blunders into %s!" % (ev[1].mon.name, who.name), wait=False, hold=24)
                 self.wild_battle(world, ev[1])
             elif kind == "lord":
+                if not world.lord_seen:
+                    self.lord_arrives(world, lord, extra)
                 world.lord_seen = True
                 if self.lord_encounter(st.stage - 1, el, world):
                     world.lord_look = None
@@ -707,6 +709,14 @@ class Game:
         far = [t for t in came if t[0] - here[0] >= 14]   # out of view, to the east
         start = min(far, key=lambda t: len(back(t))) if far else max(came, key=lambda t: (t[0], -len(back(t))))
         return back(start)[:-1]                        # stopping beside you, not on you
+
+    def lord_arrives(self, world, lord, extra):
+        """A land's Master runs in along the road, visibly, before the challenge cuts to its close-up."""
+        cut = cutscene.Cut(self.ui, {"lord": lord["look"]}, world=world)
+        cut.paths["lord"] = self.way_in(world)
+        lines = [["@arrive", "lord"]] + STORY["lord_appears"]
+        cut.play(lines, lambda draw, text, who: self.ui.say(draw, text, speaker=self.speaker(who)),
+                 lambda text: self.fmt(text, **extra))
 
     def pickup(self, world, kind, pos):
         st, ui = self.st, self.ui
@@ -1303,7 +1313,8 @@ class Game:
             stg.show(("trainer", self.hero_data["look"]))
             self.play("land_enter", stage=stg, **extra)
         stg.show(("trainer", self.hero_data["look"]), ("trainer", lord["look"]))
-        self.play("lord_appears", stage=stg, **extra)
+        if world is None:                              # in a full journey, they have just run in on the map
+            self.play("lord_appears", stage=stg, **extra)
         ui.say(stg.draw, lord["challenge"], speaker=lord_sp)
         if self.trial:
             lord_team = [R.make_mon(lord_el, level=T["trial"]["lord_level"])]
