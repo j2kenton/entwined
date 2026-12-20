@@ -9,7 +9,7 @@ back and played on from an older save.
 from . import rules as R
 from . import state as S
 from .art import backdrops, creatures, trainers
-from .choose import CARD, INK, LEFT, LINE, RIGHT, colour
+from .choose import INK, LINE, colour, party_rows as _party
 from .engine.canvas import darker, draw_mini, lighter, mini_width, mix
 from .engine.ui import DIM, GOLD, GREY, WHITE
 
@@ -124,25 +124,6 @@ def _ground(d, S):
     return _grounds[key]
 
 
-def _party(cv, st, S):
-    """A row for each master: their name, and their creatures as they were (fainted ones in shadow)."""
-    for i, m in enumerate(st.party):
-        y = 10 + i * 7
-        col = colour(m.element)
-        cv.rect(LEFT, y, RIGHT, y + 5, CARD)
-        cv.rect(LEFT, y, LEFT, y + 5, col)
-        draw_mini(cv, LEFT + 2, y + 1, m.name.upper(), lighter(col, 0.3))
-        for j, mon in enumerate(m.team):
-            spr = creatures.frames(mon.sid, "normal", None, S, 5)[0]
-            if spr.w > 6 * S:                       # a broad one: smaller, so it keeps to its place
-                spr = creatures.frames(mon.sid, "normal", None, S, max(3, int(5 * 6 * S / spr.w)))[0]
-            spr = spr.flipped()
-            if not mon.alive:
-                spr = spr.silhouette((70, 62, 80))
-            x = RIGHT - 3 - (len(m.team) - 1 - j) * 6.5
-            spr.blit(cv, int(x * S) - spr.w // 2 + spr.anchor[0], int((y + 5) * S))
-
-
 def _layout(saves):
     """Where each dot (and each going-back arrow) sits along the strip, before scrolling:
     the latest save on the left, going back in time to the right."""
@@ -207,7 +188,7 @@ def picture(saves, sel, S, states, current=None):
         cv.rect(97 - w - 2, 0, 99, 7, GOLD_MARK)
         draw_mini(cv, 97 - w, 1, "LATEST", INK)
     trainers.sprite(R.HEROES[d["hero"]]["look"], S).blit(cv, int(16 * S), int(64 * S))
-    _party(cv, states(sel), S)
+    _party(cv, states(sel).party, S)
     _strip(cv, saves, sel, current)
     return cv
 

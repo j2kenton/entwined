@@ -4,8 +4,13 @@ which of their creatures goes first.
 Both pages share one layout, so the second reads as a closer look at the first:
 on the left, whoever is being considered; on the right, that master's creatures
 with their level and health; along the top, what they'd be up against.
+
+The same layout, adapted, chooses a saved journey at the title: the hero on
+the left, everyone travelling with them and their creatures on the right.
+Looking at your party in the pack uses the fight pages with no foe.
 """
 from . import rules as R
+from . import state as ST
 from .art import backdrops, creatures, trainers
 from .engine.canvas import darker, draw_mini, lighter, mini_width, mix
 from .engine.ui import DIM, GOLD, GREY, RED, WHITE
@@ -96,6 +101,41 @@ def _banner(cv, foe, wild, title=None):
             break
     draw_mini(cv, 2, 1, label, (236, 200, 204))
     draw_mini(cv, 2 + mini_width(label + " "), 1, kind + name, lighter(colour(foe.element), 0.25))
+
+
+def party_rows(cv, party, S):
+    """A row for each master: their name, and their creatures (fainted ones in shadow).
+    The save pages use this: a whole party at a glance, where the fight pages
+    give one master's creatures a card each."""
+    for i, m in enumerate(party):
+        y = 10 + i * 7
+        col = colour(m.element)
+        cv.rect(LEFT, y, RIGHT, y + 5, CARD)
+        cv.rect(LEFT, y, LEFT, y + 5, col)
+        draw_mini(cv, LEFT + 2, y + 1, m.name.upper(), lighter(col, 0.3))
+        for j, mon in enumerate(m.team):
+            spr = creatures.frames(mon.sid, _look(mon), None, S, 5)[0]
+            if spr.w > 6 * S:                       # a broad one: smaller, so it keeps to its place
+                spr = creatures.frames(mon.sid, _look(mon), None, S, max(3, int(5 * 6 * S / spr.w)))[0]
+            spr = spr.flipped()
+            if not mon.alive:
+                spr = spr.silhouette((70, 62, 80))
+            x = RIGHT - 3 - (len(m.team) - 1 - j) * 6.5
+            spr.blit(cv, int(x * S) - spr.w // 2 + spr.anchor[0], int((y + 5) * S))
+
+
+def journey_picture(journal, S):
+    """A saved journey as the fight pages show a master: the hero at full size on
+    the left over their own land, the whole party on the right, and across the
+    top where the journey has got to."""
+    d = journal.saves[journal.current]["state"]
+    ground = d["hero"] if d["stage"] == 0 else R.land_order(d["hero"])[min(d["stage"], 5) - 1]
+    cv = _ground(ground, S).copy()          # the land the journey has reached, dimmed
+    where = "JOURNEY'S END" if journal.finished else ST.describe(d)[0].upper()
+    draw_mini(cv, 2, 1, where, (255, 214, 120))
+    trainers.sprite(R.HEROES[d["hero"]]["look"], S).blit(cv, int(16 * S), int(64 * S))
+    party_rows(cv, ST.State.from_dict(d).party, S)
+    return cv
 
 
 def master_picture(members, sel, foe, wild, S):
@@ -274,3 +314,33 @@ def creature(ui, team, foe, head, owner=None, wild=False, cancel=False, blocked=
         start = next((i for i in range(len(team)) if not no(i)), 0)
     i = ui.pager(draw, rows, len(team), start=start, blocked=no, cancel=cancel, tag=tag)
     return None if i is None else team[i]
+
+
+def journey(ui, journals, head, line, tag=None):
+    """Which saved journey, on the fight pages' layout: the hero on the left,
+    their party on the right. `line(journal)` says the journey in a sentence.
+    Returns the journal, or None for "back" (Esc)."""
+    pictures = {}
+
+    def draw(sel):
+        if sel not in pictures:
+            pictures[sel] = journey_picture(journals[sel], ui.S)
+        return pictures[sel]
+
+    def rows(sel, blink, note):
+        j = journals[sel]
+        d = j.saves[j.current]["state"]
+        hero = R.HEROES[d["hero"]]
+        when = ST.last_played(j)
+        saves = "%d save%s" % (len(j.saves), "" if len(j.saves) == 1 else "s")
+        out = [_first_line(head, sel, len(journals), blink, True),
+               [(colour(d["hero"]), "  " + hero["name"].upper()),
+                (WHITE, ", %s of %s" % (hero["title"], hero["land"])),
+                (GREY, "     " + saves + (", last played %s" % when if when else ""))],
+               [(GREY, "  " + line(j))]]
+        if note:
+            out.append([(RED, "  " + note)])
+        return out
+
+    i = ui.pager(draw, rows, len(journals), start=0, cancel=True, tag=tag)
+    return None if i is None else journals[i]

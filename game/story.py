@@ -384,20 +384,14 @@ class Game:
         return "%s: %s, %s.%s" % (R.HEROES[d["hero"]]["name"], where, who, "  Last played %s." % when if when else "")
 
     def pick_journey(self, draw, journeys, earlier=False):
-        """Whose journey: skipped when there's only one. Returns a Journal, or None."""
+        """Whose journey, on the same page as choosing who fights: the hero on
+        the left, their party on the right. Shown even when there's only one,
+        so carrying on starts by seeing who you're carrying on as.
+        Returns a Journal, or None (Esc, back to the title)."""
         els = [el for el in R.ORDER if el in journeys and (not earlier or len(journeys[el].saves) > 1)]
-        if len(els) == 1:
-            return journeys[els[0]]
-        cells = []
-        for el in els:
-            j = journeys[el]
-            where = "journey's end" if j.finished else S.describe(j.saves[j.current]["state"])[0]
-            cells.append([(el_colour(el), R.HEROES[el]["name"].upper().ljust(9)), (GREY, where)])
-        cells.append([(GREY, "Back")])
-        i = self.ui.menu(draw, [(GREY, "  " + STORY["menu"]["which"])], cells, cols=3, col_width=32,
-                         desc=lambda i: [(GREY, "  " + (self.journey_line(journeys[els[i]]) if i < len(els) else "Go back."))],
-                         tag=("journey", els))
-        return journeys[els[i]] if i < len(els) else None
+        head = STORY["menu"]["earlier_ask"] if earlier else STORY["menu"]["which"]
+        return choose.journey(self.ui, [journeys[el] for el in els], head,
+                              self.journey_line, tag=("journey", els))
 
     def choose_point(self, journal, start=None):
         """Pick a save to go back to, on the timeline. Returns its number, or None."""
