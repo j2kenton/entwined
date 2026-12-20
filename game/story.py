@@ -920,9 +920,7 @@ class Game:
     def pack(self, world):
         st, ui = self.st, self.ui
         while True:
-            opts = ["Map", "Creatures", "Satchel", "Healing touch"]
-            if st.allies:
-                opts.append("Companions")
+            opts = ["Map", "Party", "Satchel", "Healing touch"]
             if st.has("soil"):
                 opts.append("Make camp")
             if st.has("flame") and st.bag.get("shard", 0) >= 2:
@@ -933,17 +931,12 @@ class Game:
                                 tag=("pack", opts))]
             if pick == "Map":
                 townmap.show(ui, world, st, W.THEMES[world.land.element])
-            elif pick == "Creatures":
+            elif pick == "Party":
                 self.look_at_party()
             elif pick == "Satchel":
                 self.pack_satchel(world.draw)
             elif pick == "Healing touch":
                 self.heal_touch(world.draw)
-            elif pick == "Companions":
-                allies = st.allies
-                cells = [[(el_colour(m.element), m.name.ljust(9)), (GREY, STORY["gifts"][m.element][0])] for m in allies]
-                ui.menu(world.draw, [(GREY, "  Travelling with you")], cells + [[(GREY, "Back")]], cols=2,
-                        desc=lambda i: [(GREY, "  " + (STORY["gifts"][allies[i].element][1] if i < len(allies) else "Go back."))])
             elif pick == "Make camp":
                 if st.here["camp_used"]:
                     ui.say(world.draw, STORY["camp_used"])
@@ -977,13 +970,14 @@ class Game:
         return st.party[i] if i < len(st.party) else None
 
     def look_at_party(self):
-        """The pack's Creatures: the same pages as choosing who fights. Whose team, then their creatures;
-        choosing a creature offers to use something from the satchel on it, put it first, or let it go."""
+        """The pack's Party: people and creatures on the same pages as choosing who fights.
+        First the party itself, one page per person (their gift, their creatures, how many are
+        ready); Enter looks at that person's creatures, where choosing one offers to use
+        something from the satchel on it, put it first, or let it go. Esc steps back."""
         st, ui = self.st, self.ui
-        alone = not st.allies
         while True:
-            member = st.me if alone else choose.master(ui, st.party, None, "Whose team?", cancel=True,
-                                                       tag=("browse_member", st.party))
+            member = choose.master(ui, st.party, None, "Your party", cancel=True,
+                                   tag=("browse_member", st.party))
             if member is None:
                 return
             pos = 0
@@ -1025,8 +1019,6 @@ class Game:
                                 ["Keep it", "Let it go"], tag=("release",)) == 1:
                         team.remove(mon)
                         pos = 0
-            if alone:
-                return
 
     def item_on(self, draw, mon):
         """Use something from the satchel on one creature (only what would do it some good can be chosen)."""
