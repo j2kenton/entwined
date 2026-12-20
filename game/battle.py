@@ -249,8 +249,8 @@ class Battle:
             w = 24 if side.far else 28
             x0 = int(round(fx + side.dx - w / 2))
             lv = "L%d" % side.mon.level
-            if not side.far:                               # room for your level to its left
-                x0 = max(x0, mini_width(lv) + 9)
+            if not side.far:                               # room for your level to its left, flush against the bar
+                x0 = max(x0, mini_width(lv) + 6)
             y = int(round(min(fy + 2.5, H - 4)))
             t = side.hp_shown
             cv.rect(x0 - 1, y - 1, x0 + w, y + 2, (10, 8, 14))
@@ -271,7 +271,7 @@ class Battle:
             if side.far:
                 lx, ly = x0 + (w - mini_width(lv)) // 2, ty + 7
             else:
-                lx, ly = x0 - 6 - mini_width(lv), y - 2
+                lx, ly = x0 - 3 - mini_width(lv), y - 2    # its plate touches the bar, like the numbers on the right
             for t_, (px, py), col in ((txt, (tx, ty), (236, 236, 244)), (lv, (lx, ly), (200, 200, 214))):
                 cv.rect(px - 2, py - 1, px + mini_width(t_) + 1, py + 5, (18, 14, 26))    # a dark plate: readable on sand or snow
                 draw_mini(cv, px, py, t_, col)
